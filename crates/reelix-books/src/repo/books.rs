@@ -63,7 +63,7 @@ pub async fn load(db: &Db, f: BookFilter<'_>) -> Result<Vec<BookDto>> {
         sql.push_str(&format!(" AND b.author_id IN ({})", placeholders(ids.len())));
     }
     sql.push_str(" ORDER BY a.sort_name, b.release_date IS NULL, b.release_date, b.sort_title");
-    let mut q = sqlx::query(&sql);
+    let mut q = sqlx::query(sqlx::AssertSqlSafe(sql.clone()));
     for id in f
         .ids
         .unwrap_or_default()
@@ -195,7 +195,9 @@ pub async fn set_monitored(db: &Db, ids: &[i64], format: Option<BookFormat>, mon
             .collect::<Vec<_>>()
             .join(", ")
     );
-    let mut q = sqlx::query(&sql).bind(monitored).bind(now_ms());
+    let mut q = sqlx::query(sqlx::AssertSqlSafe(sql.clone()))
+        .bind(monitored)
+        .bind(now_ms());
     for id in ids {
         q = q.bind(id);
     }
@@ -244,7 +246,7 @@ async fn credits_of(db: &Db, book_ids: &[i64]) -> Result<HashMap<i64, Vec<BookCr
          WHERE c.book_id IN ({}) ORDER BY c.book_id, c.position",
         placeholders(book_ids.len())
     );
-    let mut q = sqlx::query(&sql);
+    let mut q = sqlx::query(sqlx::AssertSqlSafe(sql.clone()));
     for id in book_ids {
         q = q.bind(id);
     }

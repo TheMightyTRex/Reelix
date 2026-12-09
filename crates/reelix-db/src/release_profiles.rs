@@ -27,17 +27,21 @@ fn map(row: &SqliteRow) -> Result<ReleaseProfile> {
 
 impl ReleaseProfileRepo<'_> {
     pub async fn list(&self) -> Result<Vec<ReleaseProfile>> {
-        let rows = sqlx::query(&format!("SELECT {COLS} FROM release_profiles ORDER BY id"))
-            .fetch_all(self.db.pool())
-            .await?;
+        let rows = sqlx::query(sqlx::AssertSqlSafe(format!(
+            "SELECT {COLS} FROM release_profiles ORDER BY id"
+        )))
+        .fetch_all(self.db.pool())
+        .await?;
         rows.iter().map(map).collect()
     }
 
     pub async fn get(&self, id: i64) -> Result<Option<ReleaseProfile>> {
-        let row = sqlx::query(&format!("SELECT {COLS} FROM release_profiles WHERE id = ?"))
-            .bind(id)
-            .fetch_optional(self.db.pool())
-            .await?;
+        let row = sqlx::query(sqlx::AssertSqlSafe(format!(
+            "SELECT {COLS} FROM release_profiles WHERE id = ?"
+        )))
+        .bind(id)
+        .fetch_optional(self.db.pool())
+        .await?;
         row.as_ref().map(map).transpose()
     }
 

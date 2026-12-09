@@ -96,7 +96,7 @@ pub async fn refs_of(db: &Db, book_ids: &[i64]) -> Result<HashMap<i64, Vec<BookS
          JOIN book_series s ON s.id = l.series_id WHERE l.book_id IN ({}) ORDER BY s.title",
         placeholders(book_ids.len())
     );
-    let mut q = sqlx::query(&sql);
+    let mut q = sqlx::query(sqlx::AssertSqlSafe(sql.clone()));
     for id in book_ids {
         q = q.bind(id);
     }

@@ -151,7 +151,7 @@ pub async fn load(db: &Db, ids: Option<&[i64]>, profiles: &ProfileCache) -> Resu
         ),
         None => format!("{base} ORDER BY m.sort_title"),
     };
-    let mut q = sqlx::query(&sql);
+    let mut q = sqlx::query(sqlx::AssertSqlSafe(sql.clone()));
     for id in ids.unwrap_or_default() {
         q = q.bind(id);
     }
@@ -194,7 +194,7 @@ pub async fn load(db: &Db, ids: Option<&[i64]>, profiles: &ProfileCache) -> Resu
 /// request. Load the page itself with [`load`].
 pub async fn load_light(db: &Db) -> Result<Vec<MovieDto>> {
     let sql = format!("SELECT {LIGHT_COLS} FROM movies m ORDER BY m.sort_title");
-    let mut movies: Vec<MovieDto> = sqlx::query(&sql)
+    let mut movies: Vec<MovieDto> = sqlx::query(sqlx::AssertSqlSafe(sql.clone()))
         .fetch_all(db.pool())
         .await?
         .iter()
@@ -239,7 +239,7 @@ pub async fn released_between(
             OR (physical_release >= ?1 AND physical_release <= ?2)){}",
         if unmonitored { "" } else { " AND monitored = 1" }
     );
-    Ok(sqlx::query_scalar(&sql)
+    Ok(sqlx::query_scalar(sqlx::AssertSqlSafe(sql.clone()))
         .bind(a)
         .bind(b)
         .fetch_all(db.pool())

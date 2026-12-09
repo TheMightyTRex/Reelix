@@ -129,7 +129,7 @@ pub struct RequestFilter {
 }
 
 impl RequestFilter {
-    fn push(&self, q: &mut QueryBuilder<'_, Sqlite>) {
+    fn push(&self, q: &mut QueryBuilder<Sqlite>) {
         // Book/music rows share the table (M8/M9) but are not `RequestRow`s.
         q.push(" WHERE media_kind IN ('movie', 'series')");
         if !self.statuses.is_empty() {
@@ -380,7 +380,7 @@ pub struct IssueFilter {
 }
 
 impl IssueFilter {
-    fn push(&self, q: &mut QueryBuilder<'_, Sqlite>) {
+    fn push(&self, q: &mut QueryBuilder<Sqlite>) {
         // Book/music rows share the table (M8/M9) but are not `RequestRow`s.
         q.push(" WHERE media_kind IN ('movie', 'series')");
         if let Some(s) = self.status {
@@ -442,7 +442,7 @@ impl IssueRepo<'_> {
     }
 
     pub async fn get(&self, id: i64) -> Result<Option<IssueRow>> {
-        let row = sqlx::query(&format!("{ISSUE_SELECT} WHERE i.id = ?"))
+        let row = sqlx::query(sqlx::AssertSqlSafe(format!("{ISSUE_SELECT} WHERE i.id = ?")))
             .bind(id)
             .fetch_optional(self.0.pool())
             .await?;

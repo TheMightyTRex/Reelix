@@ -35,9 +35,9 @@ fn map(r: &SqliteRow) -> Result<TrackDto> {
 
 /// Tracks of one release, in disc/track order.
 pub async fn of_release(db: &Db, release_id: i64) -> Result<Vec<TrackDto>> {
-    let rows = sqlx::query(&format!(
+    let rows = sqlx::query(sqlx::AssertSqlSafe(format!(
         "SELECT {COLS} FROM tracks WHERE release_id = ? ORDER BY disc_number, track_number"
-    ))
+    )))
     .bind(release_id)
     .fetch_all(db.pool())
     .await?;
@@ -46,9 +46,9 @@ pub async fn of_release(db: &Db, release_id: i64) -> Result<Vec<TrackDto>> {
 
 /// Every track of an album (all releases).
 pub async fn of_album(db: &Db, album_id: i64) -> Result<Vec<TrackDto>> {
-    let rows = sqlx::query(&format!(
+    let rows = sqlx::query(sqlx::AssertSqlSafe(format!(
         "SELECT {COLS} FROM tracks WHERE album_id = ? ORDER BY release_id, disc_number, track_number"
-    ))
+    )))
     .bind(album_id)
     .fetch_all(db.pool())
     .await?;
@@ -115,7 +115,7 @@ pub async fn replace(db: &Db, album_id: i64, release_id: i64, tracks: &[NewTrack
         "DELETE FROM tracks WHERE release_id = ? AND id NOT IN ({})",
         placeholders(keep.len())
     );
-    let mut q = sqlx::query(&sql).bind(release_id);
+    let mut q = sqlx::query(sqlx::AssertSqlSafe(sql.clone())).bind(release_id);
     for id in &keep {
         q = q.bind(id);
     }
@@ -133,7 +133,9 @@ pub async fn link_file(db: &Db, track_ids: &[i64], file_id: Option<i64>) -> Resu
         "UPDATE tracks SET track_file_id = ?, updated_at = ? WHERE id IN ({})",
         placeholders(track_ids.len())
     );
-    let mut q = sqlx::query(&sql).bind(file_id).bind(now_ms());
+    let mut q = sqlx::query(sqlx::AssertSqlSafe(sql.clone()))
+        .bind(file_id)
+        .bind(now_ms());
     for id in track_ids {
         q = q.bind(id);
     }

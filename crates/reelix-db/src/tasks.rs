@@ -57,28 +57,30 @@ impl TaskRepo<'_> {
     }
 
     pub async fn list(&self) -> Result<Vec<ScheduledTask>> {
-        let rows = sqlx::query(&format!(
+        let rows = sqlx::query(sqlx::AssertSqlSafe(format!(
             "SELECT {TASK_COLS} FROM scheduled_tasks ORDER BY name, kind"
-        ))
+        )))
         .fetch_all(self.db.pool())
         .await?;
         rows.iter().map(map_task).collect()
     }
 
     pub async fn get(&self, kind: &str) -> Result<Option<ScheduledTask>> {
-        let row = sqlx::query(&format!("SELECT {TASK_COLS} FROM scheduled_tasks WHERE kind = ?"))
-            .bind(kind)
-            .fetch_optional(self.db.pool())
-            .await?;
+        let row = sqlx::query(sqlx::AssertSqlSafe(format!(
+            "SELECT {TASK_COLS} FROM scheduled_tasks WHERE kind = ?"
+        )))
+        .bind(kind)
+        .fetch_optional(self.db.pool())
+        .await?;
         row.as_ref().map(map_task).transpose()
     }
 
     /// Enabled tasks whose `next_run <= now`.
     pub async fn due(&self, now_ms: i64) -> Result<Vec<ScheduledTask>> {
-        let rows = sqlx::query(&format!(
+        let rows = sqlx::query(sqlx::AssertSqlSafe(format!(
             "SELECT {TASK_COLS} FROM scheduled_tasks WHERE enabled = 1 AND next_run IS NOT NULL AND next_run <= ?
              ORDER BY next_run"
-        ))
+        )))
         .bind(now_ms)
         .fetch_all(self.db.pool())
         .await?;

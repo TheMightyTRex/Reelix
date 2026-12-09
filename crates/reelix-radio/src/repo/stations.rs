@@ -25,9 +25,9 @@ fn map(r: &SqliteRow) -> Result<RadioStationDto> {
 
 /// Every station, by name.
 pub async fn list(db: &Db) -> Result<Vec<RadioStationDto>> {
-    sqlx::query(&format!(
+    sqlx::query(sqlx::AssertSqlSafe(format!(
         "SELECT {COLS} FROM radio_stations st ORDER BY st.name COLLATE NOCASE, st.id"
-    ))
+    )))
     .fetch_all(db.pool())
     .await?
     .iter()
@@ -36,10 +36,12 @@ pub async fn list(db: &Db) -> Result<Vec<RadioStationDto>> {
 }
 
 pub async fn get(db: &Db, id: i64) -> Result<Option<RadioStationDto>> {
-    let row = sqlx::query(&format!("SELECT {COLS} FROM radio_stations st WHERE st.id = ?"))
-        .bind(id)
-        .fetch_optional(db.pool())
-        .await?;
+    let row = sqlx::query(sqlx::AssertSqlSafe(format!(
+        "SELECT {COLS} FROM radio_stations st WHERE st.id = ?"
+    )))
+    .bind(id)
+    .fetch_optional(db.pool())
+    .await?;
     row.as_ref().map(map).transpose()
 }
 

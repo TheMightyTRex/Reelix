@@ -32,10 +32,10 @@ fn map(r: &SqliteRow) -> Result<RadioSeriesDto> {
 
 /// Series of a show: numbered series in order, then unnumbered, then the specials.
 pub async fn for_show(db: &Db, show_id: i64) -> Result<Vec<RadioSeriesDto>> {
-    sqlx::query(&format!(
+    sqlx::query(sqlx::AssertSqlSafe(format!(
         "SELECT {COLS} FROM radio_series x WHERE x.show_id = ? \
          ORDER BY x.kind = 'specials', x.number IS NULL, x.number, x.id"
-    ))
+    )))
     .bind(show_id)
     .fetch_all(db.pool())
     .await?
@@ -45,14 +45,16 @@ pub async fn for_show(db: &Db, show_id: i64) -> Result<Vec<RadioSeriesDto>> {
 }
 
 pub async fn require(db: &Db, id: i64) -> Result<RadioSeriesDto> {
-    sqlx::query(&format!("SELECT {COLS} FROM radio_series x WHERE x.id = ?"))
-        .bind(id)
-        .fetch_optional(db.pool())
-        .await?
-        .as_ref()
-        .map(map)
-        .transpose()?
-        .ok_or_else(|| RadioError::NotFound(format!("radio series {id} not found")))
+    sqlx::query(sqlx::AssertSqlSafe(format!(
+        "SELECT {COLS} FROM radio_series x WHERE x.id = ?"
+    )))
+    .bind(id)
+    .fetch_optional(db.pool())
+    .await?
+    .as_ref()
+    .map(map)
+    .transpose()?
+    .ok_or_else(|| RadioError::NotFound(format!("radio series {id} not found")))
 }
 
 /// Inserts or updates a series from the provider and returns its id. A series the source
