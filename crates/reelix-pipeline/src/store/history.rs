@@ -288,11 +288,11 @@ pub async fn list(db: &Db, f: &HistoryFilter, offset: i64, limit: i64) -> Result
         }};
     }
     let count_sql = format!("SELECT COUNT(*) FROM history{wh}");
-    let total: i64 = bind_all!(sqlx::query_scalar(&count_sql))
+    let total: i64 = bind_all!(sqlx::query_scalar(sqlx::AssertSqlSafe(count_sql.clone())))
         .fetch_one(db.pool())
         .await?;
     let sql = format!("SELECT {COLS} FROM history{wh} ORDER BY date DESC, id DESC LIMIT ? OFFSET ?");
-    let rows: Vec<Row> = bind_all!(sqlx::query_as(&sql))
+    let rows: Vec<Row> = bind_all!(sqlx::query_as(sqlx::AssertSqlSafe(sql.clone())))
         .bind(limit)
         .bind(offset)
         .fetch_all(db.pool())
@@ -302,9 +302,9 @@ pub async fn list(db: &Db, f: &HistoryFilter, offset: i64, limit: i64) -> Result
 
 /// The grab history rows for a download, oldest first.
 pub async fn grabs_for_download(db: &Db, download_id: &str) -> Result<Vec<HistoryEntry>> {
-    let rows: Vec<Row> = sqlx::query_as(&format!(
+    let rows: Vec<Row> = sqlx::query_as(sqlx::AssertSqlSafe(format!(
         "SELECT {COLS} FROM history WHERE download_id = ? AND event_type = 'grabbed' ORDER BY id"
-    ))
+    )))
     .bind(download_id)
     .fetch_all(db.pool())
     .await?;
@@ -320,9 +320,11 @@ pub async fn prune(db: &Db, older_than_ms: i64) -> Result<u64> {
 }
 
 pub async fn get(db: &Db, id: i64) -> Result<Option<HistoryEntry>> {
-    let row: Option<Row> = sqlx::query_as(&format!("SELECT {COLS} FROM history WHERE id = ?"))
-        .bind(id)
-        .fetch_optional(db.pool())
-        .await?;
+    let row: Option<Row> = sqlx::query_as(sqlx::AssertSqlSafe(format!(
+        "SELECT {COLS} FROM history WHERE id = ?"
+    )))
+    .bind(id)
+    .fetch_optional(db.pool())
+    .await?;
     Ok(row.map(Into::into))
 }

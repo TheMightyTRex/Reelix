@@ -125,9 +125,9 @@ impl QualityProfileRepo<'_> {
     /// Profiles of one family (seeding its built-in profiles on first access).
     pub async fn list_family(&self, family: QualityFamily) -> Result<Vec<QualityProfile>> {
         self.ensure_family(family).await?;
-        let rows = sqlx::query(&format!(
+        let rows = sqlx::query(sqlx::AssertSqlSafe(format!(
             "SELECT {COLS} FROM quality_profiles WHERE media_kind = ? ORDER BY id"
-        ))
+        )))
         .bind(family.as_str())
         .fetch_all(self.db.pool())
         .await?;
@@ -139,9 +139,11 @@ impl QualityProfileRepo<'_> {
         for f in QualityFamily::ALL {
             self.ensure_family(f).await?;
         }
-        let rows = sqlx::query(&format!("SELECT {COLS} FROM quality_profiles ORDER BY id"))
-            .fetch_all(self.db.pool())
-            .await?;
+        let rows = sqlx::query(sqlx::AssertSqlSafe(format!(
+            "SELECT {COLS} FROM quality_profiles ORDER BY id"
+        )))
+        .fetch_all(self.db.pool())
+        .await?;
         rows.iter().map(map).collect()
     }
 
@@ -156,10 +158,12 @@ impl QualityProfileRepo<'_> {
     /// A profile of any family.
     pub async fn get_any(&self, id: i64) -> Result<Option<QualityProfile>> {
         self.ensure().await?;
-        let row = sqlx::query(&format!("SELECT {COLS} FROM quality_profiles WHERE id = ?"))
-            .bind(id)
-            .fetch_optional(self.db.pool())
-            .await?;
+        let row = sqlx::query(sqlx::AssertSqlSafe(format!(
+            "SELECT {COLS} FROM quality_profiles WHERE id = ?"
+        )))
+        .bind(id)
+        .fetch_optional(self.db.pool())
+        .await?;
         row.as_ref().map(map).transpose()
     }
 

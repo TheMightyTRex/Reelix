@@ -68,7 +68,7 @@ impl MusicMetadataProvider for NoMusicBrainz {
 }
 
 async fn exec(db: &Db, sql: &str) {
-    sqlx::query(sql)
+    sqlx::query(sqlx::AssertSqlSafe(sql.to_string()))
         .execute(db.pool())
         .await
         .unwrap_or_else(|e| panic!("{e}\n{sql}"));

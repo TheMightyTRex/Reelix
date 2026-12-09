@@ -83,7 +83,7 @@ struct EpFact {
 /// and sorting a list; load the page itself with [`hydrate`].
 pub async fn load_light(db: &Db) -> Result<Vec<SeriesDto>> {
     let sql = format!("SELECT {COLS} FROM series ORDER BY sort_title");
-    let mut list: Vec<SeriesDto> = sqlx::query(&sql)
+    let mut list: Vec<SeriesDto> = sqlx::query(sqlx::AssertSqlSafe(sql.clone()))
         .fetch_all(db.pool())
         .await?
         .iter()
@@ -120,7 +120,7 @@ pub async fn load(db: &Db, ids: Option<&[i64]>, today: NaiveDate) -> Result<Vec<
         ),
         None => format!("SELECT {COLS} FROM series ORDER BY sort_title"),
     };
-    let mut q = sqlx::query(&sql);
+    let mut q = sqlx::query(sqlx::AssertSqlSafe(sql.clone()));
     for id in ids.unwrap_or_default() {
         q = q.bind(id);
     }
@@ -145,7 +145,7 @@ pub async fn load(db: &Db, ids: Option<&[i64]>, today: NaiveDate) -> Result<Vec<
         ),
         None => "SELECT series_id, season_number, monitored, title, overview, poster, air_date FROM seasons ORDER BY season_number".into(),
     };
-    let mut q = sqlx::query(&season_sql);
+    let mut q = sqlx::query(sqlx::AssertSqlSafe(season_sql.clone()));
     for id in filter.unwrap_or_default() {
         q = q.bind(id);
     }
@@ -173,7 +173,7 @@ pub async fn load(db: &Db, ids: Option<&[i64]>, today: NaiveDate) -> Result<Vec<
         ),
         None => "SELECT series_id, season_number, air_date, monitored, episode_file_id FROM episodes".into(),
     };
-    let mut q = sqlx::query(&ep_sql);
+    let mut q = sqlx::query(sqlx::AssertSqlSafe(ep_sql.clone()));
     for id in filter.unwrap_or_default() {
         q = q.bind(id);
     }
@@ -199,7 +199,7 @@ pub async fn load(db: &Db, ids: Option<&[i64]>, today: NaiveDate) -> Result<Vec<
         ),
         None => "SELECT id, size FROM episode_files".into(),
     };
-    let mut q = sqlx::query(&size_sql);
+    let mut q = sqlx::query(sqlx::AssertSqlSafe(size_sql.clone()));
     for id in filter.unwrap_or_default() {
         q = q.bind(id);
     }
@@ -456,7 +456,7 @@ pub async fn delete_seasons_except(db: &Db, series_id: i64, keep: &[u32]) -> Res
         "DELETE FROM seasons WHERE series_id = ? AND season_number NOT IN ({})",
         placeholders(keep.len())
     );
-    let mut q = sqlx::query(&sql).bind(series_id);
+    let mut q = sqlx::query(sqlx::AssertSqlSafe(sql.clone())).bind(series_id);
     for k in keep {
         q = q.bind(*k as i64);
     }
@@ -501,7 +501,7 @@ pub async fn episodes_where(db: &Db, where_sql: &str, binds: &[i64]) -> Result<V
     let sql = format!(
         "SELECT {EP_COLS} FROM episodes WHERE {where_sql} ORDER BY series_id, season_number, episode_number"
     );
-    let mut q = sqlx::query(&sql);
+    let mut q = sqlx::query(sqlx::AssertSqlSafe(sql.clone()));
     for b in binds {
         q = q.bind(b);
     }
@@ -538,9 +538,9 @@ pub async fn missing_episodes_page(
             ""
         }
     );
-    let total: i64 = sqlx::query_scalar(&format!(
+    let total: i64 = sqlx::query_scalar(sqlx::AssertSqlSafe(format!(
         "SELECT COUNT(*) FROM episodes e JOIN series s ON s.id = e.series_id WHERE {filter}"
-    ))
+    )))
     .bind(date_str(Some(today)))
     .fetch_one(db.pool())
     .await?;
@@ -560,7 +560,7 @@ pub async fn missing_episodes_page(
          ORDER BY {key}, s.title {dir}, e.season_number {dir}, e.episode_number {dir}
          LIMIT ? OFFSET ?"
     );
-    let rows = sqlx::query(&sql)
+    let rows = sqlx::query(sqlx::AssertSqlSafe(sql.clone()))
         .bind(date_str(Some(today)))
         .bind(limit.map_or(-1, i64::from))
         .bind(offset as i64)
@@ -585,7 +585,7 @@ pub async fn episodes_with_files(db: &Db) -> Result<HashMap<i64, Vec<EpisodeDto>
 pub async fn episodes_between(db: &Db, start: NaiveDate, end: NaiveDate) -> Result<Vec<EpisodeDto>> {
     let sql =
         format!("SELECT {EP_COLS} FROM episodes WHERE air_date >= ? AND air_date <= ? ORDER BY air_date");
-    sqlx::query(&sql)
+    sqlx::query(sqlx::AssertSqlSafe(sql.clone()))
         .bind(date_str(Some(start)))
         .bind(date_str(Some(end)))
         .fetch_all(db.pool())
@@ -652,7 +652,7 @@ pub async fn delete_episodes(db: &Db, ids: &[i64]) -> Result<()> {
         return Ok(());
     }
     let sql = format!("DELETE FROM episodes WHERE id IN ({})", placeholders(ids.len()));
-    let mut q = sqlx::query(&sql);
+    let mut q = sqlx::query(sqlx::AssertSqlSafe(sql.clone()));
     for id in ids {
         q = q.bind(id);
     }
@@ -668,7 +668,9 @@ pub async fn set_episodes_monitored(db: &Db, ids: &[i64], monitored: bool) -> Re
         "UPDATE episodes SET monitored = ?, updated_at = ? WHERE id IN ({})",
         placeholders(ids.len())
     );
-    let mut q = sqlx::query(&sql).bind(monitored).bind(now_ms());
+    let mut q = sqlx::query(sqlx::AssertSqlSafe(sql.clone()))
+        .bind(monitored)
+        .bind(now_ms());
     for id in ids {
         q = q.bind(id);
     }
@@ -683,7 +685,9 @@ pub async fn set_episode_file(db: &Db, ids: &[i64], file_id: Option<i64>) -> Res
         "UPDATE episodes SET episode_file_id = ?, updated_at = ? WHERE id IN ({})",
         placeholders(ids.len())
     );
-    let mut q = sqlx::query(&sql).bind(file_id).bind(now_ms());
+    let mut q = sqlx::query(sqlx::AssertSqlSafe(sql.clone()))
+        .bind(file_id)
+        .bind(now_ms());
     for id in ids {
         q = q.bind(id);
     }

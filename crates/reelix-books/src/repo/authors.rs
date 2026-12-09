@@ -62,7 +62,7 @@ pub async fn load(db: &Db, ids: Option<&[i64]>) -> Result<Vec<AuthorDto>> {
         ),
         None => format!("SELECT {COLS} FROM authors ORDER BY sort_name"),
     };
-    let mut q = sqlx::query(&sql);
+    let mut q = sqlx::query(sqlx::AssertSqlSafe(sql.clone()));
     for id in ids.unwrap_or_default() {
         q = q.bind(id);
     }

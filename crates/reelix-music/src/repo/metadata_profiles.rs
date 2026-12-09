@@ -22,14 +22,14 @@ const SELECT: &str =
     "SELECT id, name, primary_types, secondary_types, release_statuses FROM metadata_profiles";
 
 pub async fn list(db: &Db) -> Result<Vec<MetadataProfileDto>> {
-    let rows = sqlx::query(&format!("{SELECT} ORDER BY id"))
+    let rows = sqlx::query(sqlx::AssertSqlSafe(format!("{SELECT} ORDER BY id")))
         .fetch_all(db.pool())
         .await?;
     rows.iter().map(map).collect()
 }
 
 pub async fn get(db: &Db, id: i64) -> Result<Option<MetadataProfileDto>> {
-    let row = sqlx::query(&format!("{SELECT} WHERE id = ?"))
+    let row = sqlx::query(sqlx::AssertSqlSafe(format!("{SELECT} WHERE id = ?")))
         .bind(id)
         .fetch_optional(db.pool())
         .await?;

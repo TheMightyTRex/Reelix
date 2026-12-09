@@ -60,6 +60,7 @@ When releasing, rename `Unreleased` to the version and date (`## [0.2.0] - 2026-
 
 ### Security
 - **One TLS stack.** librespot's proxy connector (`hyper-proxy2`) pulled in rustls 0.22 and rustls-webpki 0.102, which have known advisories (RUSTSEC-2026-0346, -0349 and the webpki ones). A copy of `hyper-proxy2` moved to hyper-rustls 0.27 is now patched in (`vendor/hyper-proxy2`), so only rustls 0.23 is built, and the deny.toml exceptions for them are gone.
+- **Dependency advisories fixed (9 December 2026).** SQLx is now 0.9, which allows `libsqlite3-sys` 0.40 and its bundled SQLite 3.54 or newer (RUSTSEC-2026-0459, a database opened beside a `-wal` file with a different page size could return stale memory). `serde_json` 1.0.157 fixes RUSTSEC-2026-0649, -0650 and -0659, `curve25519-dalek` 5.1.0 fixes the AVX-512 scalar multiplication bug (RUSTSEC-2026-0620), and the yanked `serde`, `serde_core`, `serde_derive` and `pin-project-lite` releases are replaced. Dynamic SQL strings are now marked with `sqlx::AssertSqlSafe`, as SQLx 0.9 requires; the queries themselves are unchanged. `quick-xml` 0.38 and `rsa` 0.9 stay, pinned by librespot, with the reasons in `deny.toml`.
 
 ## [0.8.7] - 2026-11-09
 

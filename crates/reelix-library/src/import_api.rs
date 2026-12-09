@@ -441,7 +441,7 @@ impl Importer<'_> {
             "SELECT id, title, year FROM {table} WHERE id IN ({})",
             placeholders(ids.len())
         );
-        let mut q = sqlx::query_as::<_, (i64, String, Option<i64>)>(&sql);
+        let mut q = sqlx::query_as::<_, (i64, String, Option<i64>)>(sqlx::AssertSqlSafe(sql.clone()));
         for id in ids {
             q = q.bind(id);
         }
