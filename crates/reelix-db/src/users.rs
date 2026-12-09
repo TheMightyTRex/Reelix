@@ -82,18 +82,20 @@ impl UserRepo<'_> {
     }
 
     pub async fn get(&self, id: i64) -> Result<Option<User>> {
-        let row = sqlx::query(&format!("SELECT {USER_COLS} FROM users u WHERE u.id = ?"))
-            .bind(id)
-            .fetch_optional(self.db.pool())
-            .await?;
+        let row = sqlx::query(sqlx::AssertSqlSafe(format!(
+            "SELECT {USER_COLS} FROM users u WHERE u.id = ?"
+        )))
+        .bind(id)
+        .fetch_optional(self.db.pool())
+        .await?;
         row.as_ref().map(map_user).transpose()
     }
 
     /// Looks a user up by username (case-insensitive), returning the password hash too.
     pub async fn find_credentials(&self, username: &str) -> Result<Option<(User, Option<String>)>> {
-        let row = sqlx::query(&format!(
+        let row = sqlx::query(sqlx::AssertSqlSafe(format!(
             "SELECT {USER_COLS}, u.password_hash FROM users u WHERE u.username = ?"
-        ))
+        )))
         .bind(username)
         .fetch_optional(self.db.pool())
         .await?;
@@ -104,9 +106,11 @@ impl UserRepo<'_> {
     }
 
     pub async fn list(&self) -> Result<Vec<User>> {
-        let rows = sqlx::query(&format!("SELECT {USER_COLS} FROM users u ORDER BY u.id"))
-            .fetch_all(self.db.pool())
-            .await?;
+        let rows = sqlx::query(sqlx::AssertSqlSafe(format!(
+            "SELECT {USER_COLS} FROM users u ORDER BY u.id"
+        )))
+        .fetch_all(self.db.pool())
+        .await?;
         rows.iter().map(map_user).collect()
     }
 }

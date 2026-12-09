@@ -76,9 +76,9 @@ impl DelayProfileRepo<'_> {
     /// All profiles, by `order` then id.
     pub async fn list(&self) -> Result<Vec<DelayProfile>> {
         self.ensure().await?;
-        let rows = sqlx::query(&format!(
+        let rows = sqlx::query(sqlx::AssertSqlSafe(format!(
             "SELECT {COLS} FROM delay_profiles ORDER BY sort_order, id"
-        ))
+        )))
         .fetch_all(self.db.pool())
         .await?;
         rows.iter().map(map).collect()
@@ -86,10 +86,12 @@ impl DelayProfileRepo<'_> {
 
     pub async fn get(&self, id: i64) -> Result<Option<DelayProfile>> {
         self.ensure().await?;
-        let row = sqlx::query(&format!("SELECT {COLS} FROM delay_profiles WHERE id = ?"))
-            .bind(id)
-            .fetch_optional(self.db.pool())
-            .await?;
+        let row = sqlx::query(sqlx::AssertSqlSafe(format!(
+            "SELECT {COLS} FROM delay_profiles WHERE id = ?"
+        )))
+        .bind(id)
+        .fetch_optional(self.db.pool())
+        .await?;
         row.as_ref().map(map).transpose()
     }
 

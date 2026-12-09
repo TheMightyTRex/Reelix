@@ -128,9 +128,9 @@ pub async fn list(db: &Db, offset: i64, limit: i64) -> Result<(Vec<BlocklistEntr
     let total: i64 = sqlx::query_scalar("SELECT COUNT(*) FROM blocklist")
         .fetch_one(db.pool())
         .await?;
-    let rows: Vec<Row> = sqlx::query_as(&format!(
+    let rows: Vec<Row> = sqlx::query_as(sqlx::AssertSqlSafe(format!(
         "SELECT {COLS} FROM blocklist ORDER BY date DESC, id DESC LIMIT ? OFFSET ?"
-    ))
+    )))
     .bind(limit)
     .bind(offset)
     .fetch_all(db.pool())
@@ -144,9 +144,9 @@ pub async fn for_media(
     movie_id: Option<i64>,
     series_id: Option<i64>,
 ) -> Result<Vec<BlocklistEntry>> {
-    let rows: Vec<Row> = sqlx::query_as(&format!(
+    let rows: Vec<Row> = sqlx::query_as(sqlx::AssertSqlSafe(format!(
         "SELECT {COLS} FROM blocklist WHERE (?1 IS NOT NULL AND movie_id = ?1) OR (?2 IS NOT NULL AND series_id = ?2)"
-    ))
+    )))
     .bind(movie_id)
     .bind(series_id)
     .fetch_all(db.pool())
@@ -160,11 +160,11 @@ pub async fn for_content(db: &Db, c: &ContentRef) -> Result<Vec<BlocklistEntry>>
     if c.is_empty() {
         return Ok(Vec::new());
     }
-    let rows: Vec<Row> = sqlx::query_as(&format!(
+    let rows: Vec<Row> = sqlx::query_as(sqlx::AssertSqlSafe(format!(
         "SELECT {COLS} FROM blocklist WHERE (?1 IS NOT NULL AND book_id = ?1 AND (book_format IS NULL OR ?2 IS NULL \
          OR book_format = ?2)) OR (?3 IS NOT NULL AND album_id = ?3) \
          OR (?4 IS NOT NULL AND radio_episode_id = ?4)"
-    ))
+    )))
     .bind(c.book_id)
     .bind(c.format_str())
     .bind(c.album_id)

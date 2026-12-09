@@ -33,10 +33,10 @@ impl SessionRepo<'_> {
 
     /// The session's user, unless the session is missing or expired.
     pub async fn find_user(&self, token_hash: &str, now_ms: i64) -> Result<Option<User>> {
-        let row = sqlx::query(&format!(
+        let row = sqlx::query(sqlx::AssertSqlSafe(format!(
             "SELECT {USER_COLS} FROM sessions s JOIN users u ON u.id = s.user_id
              WHERE s.token_hash = ? AND s.expires_at > ?"
-        ))
+        )))
         .bind(token_hash)
         .bind(now_ms)
         .fetch_optional(self.db.pool())

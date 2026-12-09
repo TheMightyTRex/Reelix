@@ -100,12 +100,16 @@ impl QualityProfileRepo<'_> {
             f => format!("quality_profiles.{}", f.as_str()),
         };
         let mut tx = self.db.pool().begin().await?;
-        if claim_seed(&mut tx, &key).await? {
+        let seeded = claim_seed(&mut tx, &key).await?;
+        if seeded {
             for p in default_profiles_for(family) {
                 insert(&mut tx, &QualityProfile { family, ..p }).await?;
             }
         }
         tx.commit().await?;
+        if seeded {
+            self.db.profiles_changed();
+        }
         Ok(())
     }
 
@@ -121,9 +125,9 @@ impl QualityProfileRepo<'_> {
     /// Profiles of one family (seeding its built-in profiles on first access).
     pub async fn list_family(&self, family: QualityFamily) -> Result<Vec<QualityProfile>> {
         self.ensure_family(family).await?;
-        let rows = sqlx::query(&format!(
+        let rows = sqlx::query(sqlx::AssertSqlSafe(format!(
             "SELECT {COLS} FROM quality_profiles WHERE media_kind = ? ORDER BY id"
-        ))
+        )))
         .bind(family.as_str())
         .fetch_all(self.db.pool())
         .await?;
@@ -135,9 +139,11 @@ impl QualityProfileRepo<'_> {
         for f in QualityFamily::ALL {
             self.ensure_family(f).await?;
         }
-        let rows = sqlx::query(&format!("SELECT {COLS} FROM quality_profiles ORDER BY id"))
-            .fetch_all(self.db.pool())
-            .await?;
+        let rows = sqlx::query(sqlx::AssertSqlSafe(format!(
+            "SELECT {COLS} FROM quality_profiles ORDER BY id"
+        )))
+        .fetch_all(self.db.pool())
+        .await?;
         rows.iter().map(map).collect()
     }
 
@@ -152,10 +158,12 @@ impl QualityProfileRepo<'_> {
     /// A profile of any family.
     pub async fn get_any(&self, id: i64) -> Result<Option<QualityProfile>> {
         self.ensure().await?;
-        let row = sqlx::query(&format!("SELECT {COLS} FROM quality_profiles WHERE id = ?"))
-            .bind(id)
-            .fetch_optional(self.db.pool())
-            .await?;
+        let row = sqlx::query(sqlx::AssertSqlSafe(format!(
+            "SELECT {COLS} FROM quality_profiles WHERE id = ?"
+        )))
+        .bind(id)
+        .fetch_optional(self.db.pool())
+        .await?;
         row.as_ref().map(map).transpose()
     }
 
@@ -165,6 +173,7 @@ impl QualityProfileRepo<'_> {
         let mut conn = self.db.pool().acquire().await?;
         let id = insert(&mut conn, p).await.map_err(|e| conflict(e, &p.name))?;
         drop(conn);
+        self.db.profiles_changed();
         Ok(self.get_any(id).await?.unwrap_or_else(|| p.clone()))
     }
 
@@ -192,6 +201,7 @@ impl QualityProfileRepo<'_> {
         .execute(self.db.pool())
         .await
         .map_err(|e| conflict(e, &p.name))?;
+        self.db.profiles_changed();
         if res.rows_affected() == 0 {
             return Ok(None);
         }
@@ -203,6 +213,7 @@ impl QualityProfileRepo<'_> {
             .bind(id)
             .execute(self.db.pool())
             .await?;
+        self.db.profiles_changed();
         Ok(res.rows_affected() > 0)
     }
 }

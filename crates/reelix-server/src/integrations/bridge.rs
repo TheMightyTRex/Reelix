@@ -126,7 +126,7 @@ pub async fn load(db: &Db, kind: MediaKind, id: Option<i64>) -> sqlx::Result<Vec
         "SELECT id, title, year, tmdb_id, imdb_id, {tvdb}, images, overview, path FROM {table}{}",
         filter("id")
     );
-    let q = sqlx::query_as::<_, MediaRow>(&sql);
+    let q = sqlx::query_as::<_, MediaRow>(sqlx::AssertSqlSafe(sql.clone()));
     let media = match id {
         Some(i) => q.bind(i),
         None => q,
@@ -137,7 +137,7 @@ pub async fn load(db: &Db, kind: MediaKind, id: Option<i64>) -> sqlx::Result<Vec
         "SELECT id, {owner}, relative_path, size, quality, release_group, scene_name FROM {files_table}{}",
         filter(owner)
     );
-    let q = sqlx::query_as::<_, FileRow>(&sql);
+    let q = sqlx::query_as::<_, FileRow>(sqlx::AssertSqlSafe(sql.clone()));
     let files = match id {
         Some(i) => q.bind(i),
         None => q,
@@ -151,7 +151,7 @@ pub async fn load(db: &Db, kind: MediaKind, id: Option<i64>) -> sqlx::Result<Vec
              ORDER BY season_number, episode_number",
             if id.is_some() { " AND series_id = ?1" } else { "" }
         );
-        let q = sqlx::query_as::<_, EpisodeRow>(&sql);
+        let q = sqlx::query_as::<_, EpisodeRow>(sqlx::AssertSqlSafe(sql.clone()));
         match id {
             Some(i) => q.bind(i),
             None => q,
@@ -221,10 +221,12 @@ pub async fn load(db: &Db, kind: MediaKind, id: Option<i64>) -> sqlx::Result<Vec
 
 async fn file_owner(db: &Db, kind: MediaKind, file_id: i64) -> sqlx::Result<Option<i64>> {
     let (_, files_table, owner) = kind_table(kind);
-    sqlx::query_scalar(&format!("SELECT {owner} FROM {files_table} WHERE id = ?"))
-        .bind(file_id)
-        .fetch_optional(db.pool())
-        .await
+    sqlx::query_scalar(sqlx::AssertSqlSafe(format!(
+        "SELECT {owner} FROM {files_table} WHERE id = ?"
+    )))
+    .bind(file_id)
+    .fetch_optional(db.pool())
+    .await
 }
 
 /// A file deletion waiting for [`UPGRADE_GRACE`].
@@ -554,11 +556,11 @@ impl LibraryRefresher {
             Some(f) => ("t.id = ?", f),
             None => ("t.album_id = ?", album_id),
         };
-        let rows: Vec<TrackFileRow> = sqlx::query_as(&format!(
+        let rows: Vec<TrackFileRow> = sqlx::query_as(sqlx::AssertSqlSafe(format!(
             "SELECT t.relative_path, ar.path, t.updated_at FROM track_files t
              JOIN albums al ON al.id = t.album_id JOIN artists ar ON ar.id = al.artist_id
              WHERE {filter} AND t.updated_at > ? ORDER BY t.updated_at DESC"
-        ))
+        )))
         .bind(key)
         .bind(self.music_seen)
         .fetch_all(self.db.pool())
@@ -771,7 +773,10 @@ mod tests {
     }
 
     async fn exec(db: &Db, sql: &str) {
-        sqlx::query(sql).execute(db.pool()).await.unwrap();
+        sqlx::query(sqlx::AssertSqlSafe(sql.to_string()))
+            .execute(db.pool())
+            .await
+            .unwrap();
     }
 
     async fn seed_books(db: &Db) {

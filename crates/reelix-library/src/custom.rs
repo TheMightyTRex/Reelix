@@ -122,7 +122,9 @@ impl LibraryService {
     /// Folders of every movie and series: `(id, title, path)`.
     async fn taken_folders(&self, table: &str) -> Result<Vec<(i64, String, String)>> {
         let sql = format!("SELECT id, title, path FROM {table}");
-        Ok(sqlx::query_as(&sql).fetch_all(self.db.pool()).await?)
+        Ok(sqlx::query_as(sqlx::AssertSqlSafe(sql.clone()))
+            .fetch_all(self.db.pool())
+            .await?)
     }
 
     /// Checks the root folder and the folder of a new custom film or series; returns the root

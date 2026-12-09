@@ -39,17 +39,21 @@ const BUILTIN_KEY: &str = "custom_formats.builtin";
 
 impl CustomFormatRepo<'_> {
     pub async fn list(&self) -> Result<Vec<CustomFormat>> {
-        let rows = sqlx::query(&format!("SELECT {COLS} FROM custom_formats ORDER BY name"))
-            .fetch_all(self.db.pool())
-            .await?;
+        let rows = sqlx::query(sqlx::AssertSqlSafe(format!(
+            "SELECT {COLS} FROM custom_formats ORDER BY name"
+        )))
+        .fetch_all(self.db.pool())
+        .await?;
         rows.iter().map(map).collect()
     }
 
     pub async fn get(&self, id: i64) -> Result<Option<CustomFormat>> {
-        let row = sqlx::query(&format!("SELECT {COLS} FROM custom_formats WHERE id = ?"))
-            .bind(id)
-            .fetch_optional(self.db.pool())
-            .await?;
+        let row = sqlx::query(sqlx::AssertSqlSafe(format!(
+            "SELECT {COLS} FROM custom_formats WHERE id = ?"
+        )))
+        .bind(id)
+        .fetch_optional(self.db.pool())
+        .await?;
         row.as_ref().map(map).transpose()
     }
 
@@ -80,6 +84,7 @@ impl CustomFormatRepo<'_> {
         .execute(self.db.pool())
         .await
         .map_err(|e| conflict(e, &f.name))?;
+        self.db.profiles_changed();
         let mut out = f.clone();
         out.id = res.last_insert_rowid();
         out.name = f.name.trim().to_string();
@@ -99,6 +104,7 @@ impl CustomFormatRepo<'_> {
         .execute(self.db.pool())
         .await
         .map_err(|e| conflict(e, &f.name))?;
+        self.db.profiles_changed();
         if res.rows_affected() == 0 {
             return Ok(None);
         }
@@ -116,6 +122,7 @@ impl CustomFormatRepo<'_> {
             remove_format_scores(&mut tx, id).await?;
         }
         tx.commit().await?;
+        self.db.profiles_changed();
         Ok(res.rows_affected() > 0)
     }
 

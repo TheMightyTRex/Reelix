@@ -115,8 +115,8 @@ pub async fn insert_content(
     Ok(id)
 }
 
-async fn query(db: &Db, sql: &str, bind: Option<i64>) -> Result<Vec<PendingRelease>> {
-    let mut q = sqlx::query_as::<_, Row>(sql);
+async fn query(db: &Db, sql: String, bind: Option<i64>) -> Result<Vec<PendingRelease>> {
+    let mut q = sqlx::query_as::<_, Row>(sqlx::AssertSqlSafe(sql));
     if let Some(v) = bind {
         q = q.bind(v);
     }
@@ -128,7 +128,7 @@ async fn query(db: &Db, sql: &str, bind: Option<i64>) -> Result<Vec<PendingRelea
 pub async fn all(db: &Db) -> Result<Vec<PendingRelease>> {
     query(
         db,
-        &format!("SELECT {COLS} FROM pending_releases ORDER BY release_at"),
+        format!("SELECT {COLS} FROM pending_releases ORDER BY release_at"),
         None,
     )
     .await
@@ -138,10 +138,19 @@ pub async fn all(db: &Db) -> Result<Vec<PendingRelease>> {
 pub async fn due(db: &Db, now_ms: i64) -> Result<Vec<PendingRelease>> {
     query(
         db,
-        &format!("SELECT {COLS} FROM pending_releases WHERE release_at <= ? ORDER BY release_at"),
+        format!("SELECT {COLS} FROM pending_releases WHERE release_at <= ? ORDER BY release_at"),
         Some(now_ms),
     )
     .await
+}
+
+/// Whether any pending release is due; one cheap read for the scheduler.
+pub async fn any_due(db: &Db, now_ms: i64) -> Result<bool> {
+    let n: i64 = sqlx::query_scalar("SELECT EXISTS (SELECT 1 FROM pending_releases WHERE release_at <= ?)")
+        .bind(now_ms)
+        .fetch_one(db.pool())
+        .await?;
+    Ok(n != 0)
 }
 
 pub async fn delete(db: &Db, id: i64) -> Result<bool> {

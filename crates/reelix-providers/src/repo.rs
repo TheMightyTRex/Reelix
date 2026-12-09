@@ -51,17 +51,17 @@ const COLS: &str =
 pub(crate) async fn list(db: &Db, kind: Option<ProviderKind>) -> Result<Vec<ProviderRow>> {
     let rows = match kind {
         Some(k) => {
-            sqlx::query(&format!(
+            sqlx::query(sqlx::AssertSqlSafe(format!(
                 "SELECT {COLS} FROM providers WHERE kind = ? ORDER BY priority, name COLLATE NOCASE, id"
-            ))
+            )))
             .bind(k.as_str())
             .fetch_all(db.pool())
             .await?
         }
         None => {
-            sqlx::query(&format!(
+            sqlx::query(sqlx::AssertSqlSafe(format!(
                 "SELECT {COLS} FROM providers ORDER BY kind, priority, name COLLATE NOCASE, id"
-            ))
+            )))
             .fetch_all(db.pool())
             .await?
         }
@@ -70,11 +70,13 @@ pub(crate) async fn list(db: &Db, kind: Option<ProviderKind>) -> Result<Vec<Prov
 }
 
 pub(crate) async fn get(db: &Db, kind: ProviderKind, id: i64) -> Result<Option<ProviderRow>> {
-    let row = sqlx::query(&format!("SELECT {COLS} FROM providers WHERE id = ? AND kind = ?"))
-        .bind(id)
-        .bind(kind.as_str())
-        .fetch_optional(db.pool())
-        .await?;
+    let row = sqlx::query(sqlx::AssertSqlSafe(format!(
+        "SELECT {COLS} FROM providers WHERE id = ? AND kind = ?"
+    )))
+    .bind(id)
+    .bind(kind.as_str())
+    .fetch_optional(db.pool())
+    .await?;
     row.as_ref().map(decode).transpose()
 }
 
