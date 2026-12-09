@@ -149,7 +149,7 @@ pub async fn list(db: &Db, book_ids: Option<&[i64]>) -> Result<Vec<FileRow>> {
         ),
         None => format!("SELECT {COLS} FROM book_files ORDER BY id"),
     };
-    let mut q = sqlx::query(&sql);
+    let mut q = sqlx::query(sqlx::AssertSqlSafe(sql.clone()));
     for id in book_ids.unwrap_or_default() {
         q = q.bind(id);
     }
@@ -157,17 +157,19 @@ pub async fn list(db: &Db, book_ids: Option<&[i64]>) -> Result<Vec<FileRow>> {
 }
 
 pub async fn get(db: &Db, id: i64) -> Result<Option<FileRow>> {
-    let r = sqlx::query(&format!("SELECT {COLS} FROM book_files WHERE id = ?"))
-        .bind(id)
-        .fetch_optional(db.pool())
-        .await?;
+    let r = sqlx::query(sqlx::AssertSqlSafe(format!(
+        "SELECT {COLS} FROM book_files WHERE id = ?"
+    )))
+    .bind(id)
+    .fetch_optional(db.pool())
+    .await?;
     r.as_ref().map(map).transpose()
 }
 
 pub async fn for_book(db: &Db, book_id: i64, format: BookFormat) -> Result<Option<FileRow>> {
-    let r = sqlx::query(&format!(
+    let r = sqlx::query(sqlx::AssertSqlSafe(format!(
         "SELECT {COLS} FROM book_files WHERE book_id = ? AND format = ?"
-    ))
+    )))
     .bind(book_id)
     .bind(format.as_str())
     .fetch_optional(db.pool())

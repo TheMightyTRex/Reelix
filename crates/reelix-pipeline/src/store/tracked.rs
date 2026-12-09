@@ -192,17 +192,19 @@ pub async fn set_content(db: &Db, id: i64, c: &ContentRef) -> Result<()> {
 }
 
 pub async fn get(db: &Db, id: i64) -> Result<Option<TrackedDownload>> {
-    let row: Option<Row> = sqlx::query_as(&format!("SELECT {COLS} FROM tracked_downloads WHERE id = ?"))
-        .bind(id)
-        .fetch_optional(db.pool())
-        .await?;
+    let row: Option<Row> = sqlx::query_as(sqlx::AssertSqlSafe(format!(
+        "SELECT {COLS} FROM tracked_downloads WHERE id = ?"
+    )))
+    .bind(id)
+    .fetch_optional(db.pool())
+    .await?;
     Ok(row.map(Into::into))
 }
 
 pub async fn by_download(db: &Db, client_id: i64, download_id: &str) -> Result<Option<TrackedDownload>> {
-    let row: Option<Row> = sqlx::query_as(&format!(
+    let row: Option<Row> = sqlx::query_as(sqlx::AssertSqlSafe(format!(
         "SELECT {COLS} FROM tracked_downloads WHERE download_client_id = ? AND download_id = ?"
-    ))
+    )))
     .bind(client_id)
     .bind(download_id)
     .fetch_optional(db.pool())
@@ -223,10 +225,10 @@ pub async fn download_ids_of(db: &Db, client_id: i64) -> Result<std::collections
 
 /// Downloads still in the queue (see [`TrackedState::is_active`]), oldest first.
 pub async fn active(db: &Db) -> Result<Vec<TrackedDownload>> {
-    let rows: Vec<Row> = sqlx::query_as(&format!(
+    let rows: Vec<Row> = sqlx::query_as(sqlx::AssertSqlSafe(format!(
         "SELECT {COLS} FROM tracked_downloads \
          WHERE state IN ('downloading','import_pending','importing','failed_pending') ORDER BY added, id"
-    ))
+    )))
     .fetch_all(db.pool())
     .await?;
     Ok(rows.into_iter().map(Into::into).collect())
@@ -296,9 +298,9 @@ pub async fn prune_finished(db: &Db, older_than_ms: i64) -> Result<u64> {
 
 /// Rows in one state, oldest first.
 pub async fn with_state(db: &Db, state: TrackedState) -> Result<Vec<TrackedDownload>> {
-    let rows: Vec<Row> = sqlx::query_as(&format!(
+    let rows: Vec<Row> = sqlx::query_as(sqlx::AssertSqlSafe(format!(
         "SELECT {COLS} FROM tracked_downloads WHERE state = ? ORDER BY added, id"
-    ))
+    )))
     .bind(state.as_str())
     .fetch_all(db.pool())
     .await?;
@@ -307,9 +309,9 @@ pub async fn with_state(db: &Db, state: TrackedState) -> Result<Vec<TrackedDownl
 
 /// The newest row with this client download id (any client).
 pub async fn by_download_id(db: &Db, download_id: &str) -> Result<Option<TrackedDownload>> {
-    let row: Option<Row> = sqlx::query_as(&format!(
+    let row: Option<Row> = sqlx::query_as(sqlx::AssertSqlSafe(format!(
         "SELECT {COLS} FROM tracked_downloads WHERE download_id = ? ORDER BY added DESC, id DESC LIMIT 1"
-    ))
+    )))
     .bind(download_id)
     .fetch_optional(db.pool())
     .await?;

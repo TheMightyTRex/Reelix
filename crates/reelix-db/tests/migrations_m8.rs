@@ -43,11 +43,14 @@ async fn open_pool(path: &Path) -> SqlitePool {
 }
 
 async fn exec(pool: &SqlitePool, sql: &str) {
-    sqlx::raw_sql(sql).execute(pool).await.unwrap();
+    sqlx::raw_sql(sqlx::AssertSqlSafe(sql.to_string()))
+        .execute(pool)
+        .await
+        .unwrap();
 }
 
 async fn columns(pool: &SqlitePool, table: &str) -> Vec<String> {
-    sqlx::query(&format!("PRAGMA table_info({table})"))
+    sqlx::query(sqlx::AssertSqlSafe(format!("PRAGMA table_info({table})")))
         .fetch_all(pool)
         .await
         .unwrap()
@@ -63,17 +66,19 @@ async fn snapshot(pool: &SqlitePool, table: &str, cols: &[String]) -> Vec<String
         .map(|c| format!("quote({c})"))
         .collect::<Vec<_>>()
         .join(" || '|' || ");
-    sqlx::query(&format!("SELECT {expr} AS v FROM {table} ORDER BY id"))
-        .fetch_all(pool)
-        .await
-        .unwrap()
-        .iter()
-        .map(|r| r.get::<String, _>("v"))
-        .collect()
+    sqlx::query(sqlx::AssertSqlSafe(format!(
+        "SELECT {expr} AS v FROM {table} ORDER BY id"
+    )))
+    .fetch_all(pool)
+    .await
+    .unwrap()
+    .iter()
+    .map(|r| r.get::<String, _>("v"))
+    .collect()
 }
 
 async fn index_names(pool: &SqlitePool, table: &str) -> Vec<String> {
-    let mut names: Vec<String> = sqlx::query(&format!("PRAGMA index_list({table})"))
+    let mut names: Vec<String> = sqlx::query(sqlx::AssertSqlSafe(format!("PRAGMA index_list({table})")))
         .fetch_all(pool)
         .await
         .unwrap()
@@ -86,7 +91,7 @@ async fn index_names(pool: &SqlitePool, table: &str) -> Vec<String> {
 }
 
 async fn foreign_keys(pool: &SqlitePool, table: &str) -> Vec<(String, String, String, String)> {
-    let mut fks: Vec<_> = sqlx::query(&format!("PRAGMA foreign_key_list({table})"))
+    let mut fks: Vec<_> = sqlx::query(sqlx::AssertSqlSafe(format!("PRAGMA foreign_key_list({table})")))
         .fetch_all(pool)
         .await
         .unwrap()

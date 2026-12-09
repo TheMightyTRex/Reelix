@@ -61,7 +61,7 @@ pub async fn load(db: &Db, ids: Option<&[i64]>) -> Result<Vec<ArtistDto>> {
         ),
         None => format!("SELECT {COLS} FROM artists a ORDER BY a.sort_name COLLATE NOCASE"),
     };
-    let mut q = sqlx::query(&sql);
+    let mut q = sqlx::query(sqlx::AssertSqlSafe(sql.clone()));
     for id in ids.unwrap_or_default() {
         q = q.bind(id);
     }
@@ -79,9 +79,9 @@ pub async fn require(db: &Db, id: i64) -> Result<ArtistDto> {
 }
 
 pub async fn by_mbid(db: &Db, mbid: &str) -> Result<Option<ArtistDto>> {
-    let row = sqlx::query(&format!(
+    let row = sqlx::query(sqlx::AssertSqlSafe(format!(
         "SELECT {COLS} FROM artists a WHERE a.musicbrainz_id = ?"
-    ))
+    )))
     .bind(mbid)
     .fetch_optional(db.pool())
     .await?;
@@ -141,8 +141,8 @@ pub async fn page(db: &Db, q: &ArtistListQuery) -> Result<(Vec<ArtistDto>, u64, 
     let like = q.search.as_deref().map(|s| format!("%{}%", s.trim()));
     let list_sql = format!("SELECT {COLS} FROM artists a{where_sql} ORDER BY {order} {dir}, a.id{limit}");
     let count_sql = format!("SELECT COUNT(*) AS n FROM artists a{where_sql}");
-    let mut lq = sqlx::query(&list_sql);
-    let mut cq = sqlx::query(&count_sql);
+    let mut lq = sqlx::query(sqlx::AssertSqlSafe(list_sql.clone()));
+    let mut cq = sqlx::query(sqlx::AssertSqlSafe(count_sql.clone()));
     if let Some(l) = like.as_ref().filter(|l| l.len() > 2) {
         lq = lq.bind(l.clone()).bind(l.clone());
         cq = cq.bind(l.clone()).bind(l.clone());
@@ -304,9 +304,11 @@ pub async fn count_using(db: &Db, column: &str, id: i64) -> Result<i64> {
         "metadata_profile_id" => "metadata_profile_id",
         _ => "quality_profile_id",
     };
-    let n: i64 = sqlx::query_scalar(&format!("SELECT COUNT(*) FROM artists WHERE {column} = ?"))
-        .bind(id)
-        .fetch_one(db.pool())
-        .await?;
+    let n: i64 = sqlx::query_scalar(sqlx::AssertSqlSafe(format!(
+        "SELECT COUNT(*) FROM artists WHERE {column} = ?"
+    )))
+    .bind(id)
+    .fetch_one(db.pool())
+    .await?;
     Ok(n)
 }

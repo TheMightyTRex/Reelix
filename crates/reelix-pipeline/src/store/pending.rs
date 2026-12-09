@@ -115,8 +115,8 @@ pub async fn insert_content(
     Ok(id)
 }
 
-async fn query(db: &Db, sql: &str, bind: Option<i64>) -> Result<Vec<PendingRelease>> {
-    let mut q = sqlx::query_as::<_, Row>(sql);
+async fn query(db: &Db, sql: String, bind: Option<i64>) -> Result<Vec<PendingRelease>> {
+    let mut q = sqlx::query_as::<_, Row>(sqlx::AssertSqlSafe(sql));
     if let Some(v) = bind {
         q = q.bind(v);
     }
@@ -128,7 +128,7 @@ async fn query(db: &Db, sql: &str, bind: Option<i64>) -> Result<Vec<PendingRelea
 pub async fn all(db: &Db) -> Result<Vec<PendingRelease>> {
     query(
         db,
-        &format!("SELECT {COLS} FROM pending_releases ORDER BY release_at"),
+        format!("SELECT {COLS} FROM pending_releases ORDER BY release_at"),
         None,
     )
     .await
@@ -138,7 +138,7 @@ pub async fn all(db: &Db) -> Result<Vec<PendingRelease>> {
 pub async fn due(db: &Db, now_ms: i64) -> Result<Vec<PendingRelease>> {
     query(
         db,
-        &format!("SELECT {COLS} FROM pending_releases WHERE release_at <= ? ORDER BY release_at"),
+        format!("SELECT {COLS} FROM pending_releases WHERE release_at <= ? ORDER BY release_at"),
         Some(now_ms),
     )
     .await

@@ -48,9 +48,9 @@ fn map(r: &SqliteRow) -> Result<RadioEpisodeDto> {
 }
 
 pub async fn for_show(db: &Db, show_id: i64) -> Result<Vec<RadioEpisodeDto>> {
-    sqlx::query(&format!(
+    sqlx::query(sqlx::AssertSqlSafe(format!(
         "SELECT {COLS} FROM {FROM} WHERE e.show_id = ? ORDER BY {ORDER}"
-    ))
+    )))
     .bind(show_id)
     .fetch_all(db.pool())
     .await?
@@ -74,7 +74,7 @@ pub async fn load(db: &Db, ids: &[i64]) -> Result<Vec<RadioEpisodeDto>> {
         "SELECT {COLS} FROM {FROM} WHERE e.id IN ({}) ORDER BY {ORDER}",
         placeholders(ids.len())
     );
-    let mut query = sqlx::query(&sql);
+    let mut query = sqlx::query(sqlx::AssertSqlSafe(sql.clone()));
     for id in ids {
         query = query.bind(id);
     }
@@ -93,10 +93,12 @@ pub async fn require(db: &Db, id: i64) -> Result<RadioEpisodeDto> {
 
 /// The episode a file is linked to.
 pub async fn for_file(db: &Db, file_id: i64) -> Result<Option<RadioEpisodeDto>> {
-    let row = sqlx::query(&format!("SELECT {COLS} FROM {FROM} WHERE e.file_id = ?"))
-        .bind(file_id)
-        .fetch_optional(db.pool())
-        .await?;
+    let row = sqlx::query(sqlx::AssertSqlSafe(format!(
+        "SELECT {COLS} FROM {FROM} WHERE e.file_id = ?"
+    )))
+    .bind(file_id)
+    .fetch_optional(db.pool())
+    .await?;
     row.as_ref().map(map).transpose()
 }
 
@@ -252,7 +254,7 @@ pub async fn ids_for_files(db: &Db, file_ids: &[i64]) -> Result<Vec<i64>> {
         "SELECT id FROM radio_episodes WHERE file_id IN ({})",
         placeholders(file_ids.len())
     );
-    let mut q = sqlx::query_scalar(&sql);
+    let mut q = sqlx::query_scalar(sqlx::AssertSqlSafe(sql.clone()));
     for f in file_ids {
         q = q.bind(f);
     }
@@ -275,7 +277,7 @@ pub async fn show_ids(db: &Db, ids: &[i64]) -> Result<Vec<i64>> {
         "SELECT DISTINCT show_id FROM radio_episodes WHERE id IN ({})",
         placeholders(ids.len())
     );
-    let mut q = sqlx::query_scalar(&sql);
+    let mut q = sqlx::query_scalar(sqlx::AssertSqlSafe(sql.clone()));
     for id in ids {
         q = q.bind(id);
     }
@@ -305,7 +307,7 @@ pub async fn filed(db: &Db, ids: Option<&[i64]>) -> Result<Vec<(i64, String)>> {
     if ids.is_some_and(<[i64]>::is_empty) {
         return Ok(Vec::new());
     }
-    let mut q = sqlx::query(&sql);
+    let mut q = sqlx::query(sqlx::AssertSqlSafe(sql.clone()));
     for id in ids.unwrap_or_default() {
         q = q.bind(id);
     }

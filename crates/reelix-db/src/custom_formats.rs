@@ -39,17 +39,21 @@ const BUILTIN_KEY: &str = "custom_formats.builtin";
 
 impl CustomFormatRepo<'_> {
     pub async fn list(&self) -> Result<Vec<CustomFormat>> {
-        let rows = sqlx::query(&format!("SELECT {COLS} FROM custom_formats ORDER BY name"))
-            .fetch_all(self.db.pool())
-            .await?;
+        let rows = sqlx::query(sqlx::AssertSqlSafe(format!(
+            "SELECT {COLS} FROM custom_formats ORDER BY name"
+        )))
+        .fetch_all(self.db.pool())
+        .await?;
         rows.iter().map(map).collect()
     }
 
     pub async fn get(&self, id: i64) -> Result<Option<CustomFormat>> {
-        let row = sqlx::query(&format!("SELECT {COLS} FROM custom_formats WHERE id = ?"))
-            .bind(id)
-            .fetch_optional(self.db.pool())
-            .await?;
+        let row = sqlx::query(sqlx::AssertSqlSafe(format!(
+            "SELECT {COLS} FROM custom_formats WHERE id = ?"
+        )))
+        .bind(id)
+        .fetch_optional(self.db.pool())
+        .await?;
         row.as_ref().map(map).transpose()
     }
 

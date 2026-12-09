@@ -35,9 +35,9 @@ fn map(r: &SqliteRow) -> Result<EditionDto> {
 
 /// Editions of a book: preferred first, then by publish date.
 pub async fn list(db: &Db, book_id: i64) -> Result<Vec<EditionDto>> {
-    let rows = sqlx::query(&format!(
+    let rows = sqlx::query(sqlx::AssertSqlSafe(format!(
         "SELECT {COLS} FROM book_editions WHERE book_id = ? ORDER BY monitored DESC, publish_date DESC, id"
-    ))
+    )))
     .bind(book_id)
     .fetch_all(db.pool())
     .await?;

@@ -110,7 +110,7 @@ pub async fn tags_of(db: &Db, kind: MediaKind, ids: Option<&[i64]>) -> Result<Ha
         ids,
         "ORDER BY tag_id",
     );
-    let mut q = sqlx::query(&sql).bind(kind_str(kind));
+    let mut q = sqlx::query(sqlx::AssertSqlSafe(sql.clone())).bind(kind_str(kind));
     for id in use_ids(ids).unwrap_or_default() {
         q = q.bind(id);
     }
@@ -156,7 +156,7 @@ pub async fn alt_titles_of(
         ids,
         "ORDER BY id",
     );
-    let mut q = sqlx::query(&sql).bind(kind_str(kind));
+    let mut q = sqlx::query(sqlx::AssertSqlSafe(sql.clone())).bind(kind_str(kind));
     for id in use_ids(ids).unwrap_or_default() {
         q = q.bind(id);
     }
@@ -206,9 +206,9 @@ pub async fn set_alt_titles(
 /// Removes tags and alternative titles of a deleted movie/series.
 pub async fn delete_media_extras(db: &Db, kind: MediaKind, id: i64) -> Result<()> {
     for table in ["media_tags", "alternative_titles"] {
-        sqlx::query(&format!(
+        sqlx::query(sqlx::AssertSqlSafe(format!(
             "DELETE FROM {table} WHERE media_kind = ? AND media_id = ?"
-        ))
+        )))
         .bind(kind_str(kind))
         .bind(id)
         .execute(db.pool())
@@ -225,10 +225,12 @@ pub async fn credits(db: &Db, kind: MediaKind, id: i64) -> Result<Vec<CastDto>> 
     } else {
         "series"
     };
-    let raw: Option<String> = sqlx::query_scalar(&format!("SELECT credits FROM {table} WHERE id = ?"))
-        .bind(id)
-        .fetch_optional(db.pool())
-        .await?;
+    let raw: Option<String> = sqlx::query_scalar(sqlx::AssertSqlSafe(format!(
+        "SELECT credits FROM {table} WHERE id = ?"
+    )))
+    .bind(id)
+    .fetch_optional(db.pool())
+    .await?;
     Ok(from_json(raw))
 }
 
@@ -238,11 +240,13 @@ pub async fn set_credits(db: &Db, kind: MediaKind, id: i64, cast: &[CastDto]) ->
     } else {
         "series"
     };
-    sqlx::query(&format!("UPDATE {table} SET credits = ? WHERE id = ?"))
-        .bind(json(&cast))
-        .bind(id)
-        .execute(db.pool())
-        .await?;
+    sqlx::query(sqlx::AssertSqlSafe(format!(
+        "UPDATE {table} SET credits = ? WHERE id = ?"
+    )))
+    .bind(json(&cast))
+    .bind(id)
+    .execute(db.pool())
+    .await?;
     Ok(())
 }
 
@@ -304,7 +308,7 @@ pub async fn collections(db: &Db, ids: Option<&[i64]>) -> Result<Vec<CollectionR
         ),
         None => format!("SELECT {COLLECTION_COLS} FROM collections ORDER BY sort_title"),
     };
-    let mut q = sqlx::query(&sql);
+    let mut q = sqlx::query(sqlx::AssertSqlSafe(sql.clone()));
     for id in ids.unwrap_or_default() {
         q = q.bind(id);
     }
@@ -312,9 +316,9 @@ pub async fn collections(db: &Db, ids: Option<&[i64]>) -> Result<Vec<CollectionR
 }
 
 pub async fn collection_by_tmdb(db: &Db, tmdb_id: u32) -> Result<Option<CollectionRow>> {
-    let row = sqlx::query(&format!(
+    let row = sqlx::query(sqlx::AssertSqlSafe(format!(
         "SELECT {COLLECTION_COLS} FROM collections WHERE tmdb_id = ?"
-    ))
+    )))
     .bind(tmdb_id as i64)
     .fetch_optional(db.pool())
     .await?;
