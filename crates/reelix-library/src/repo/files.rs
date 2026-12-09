@@ -146,7 +146,7 @@ pub async fn list(db: &Db, t: FileTable, owners: Option<&[i64]>) -> Result<Vec<F
         ),
         None => format!("{} ORDER BY id", select(t)),
     };
-    let mut q = sqlx::query(&sql);
+    let mut q = sqlx::query(sqlx::AssertSqlSafe(sql.clone()));
     for id in owners.unwrap_or_default() {
         q = q.bind(id);
     }
@@ -154,7 +154,7 @@ pub async fn list(db: &Db, t: FileTable, owners: Option<&[i64]>) -> Result<Vec<F
 }
 
 pub async fn get(db: &Db, t: FileTable, id: i64) -> Result<Option<FileRow>> {
-    let row = sqlx::query(&format!("{} WHERE id = ?", select(t)))
+    let row = sqlx::query(sqlx::AssertSqlSafe(format!("{} WHERE id = ?", select(t))))
         .bind(id)
         .fetch_optional(db.pool())
         .await?;
@@ -181,7 +181,7 @@ pub async fn upsert(db: &Db, t: FileTable, f: &FileRow) -> Result<i64> {
         table = t.table(),
         owner = t.owner(),
     );
-    let mut q = sqlx::query(&sql).bind(f.owner_id);
+    let mut q = sqlx::query(sqlx::AssertSqlSafe(sql.clone())).bind(f.owner_id);
     if t == FileTable::Episode {
         q = q.bind(f.season_number.unwrap_or(0) as i64);
     }
@@ -201,11 +201,11 @@ pub async fn upsert(db: &Db, t: FileTable, f: &FileRow) -> Result<i64> {
         .bind(now)
         .execute(db.pool())
         .await?;
-    let id: i64 = sqlx::query_scalar(&format!(
+    let id: i64 = sqlx::query_scalar(sqlx::AssertSqlSafe(format!(
         "SELECT id FROM {} WHERE {} = ? AND relative_path = ?",
         t.table(),
         t.owner()
-    ))
+    )))
     .bind(f.owner_id)
     .bind(&f.relative_path)
     .fetch_one(db.pool())
@@ -224,7 +224,7 @@ pub async fn set_relative_path(db: &Db, t: FileTable, id: i64, rel: &str, season
             t.table()
         ),
     };
-    let mut q = sqlx::query(&sql).bind(rel);
+    let mut q = sqlx::query(sqlx::AssertSqlSafe(sql.clone())).bind(rel);
     if let (FileTable::Episode, Some(s)) = (t, season) {
         q = q.bind(s as i64);
     }
@@ -233,10 +233,10 @@ pub async fn set_relative_path(db: &Db, t: FileTable, id: i64, rel: &str, season
 }
 
 pub async fn set_scores(db: &Db, t: FileTable, id: i64, ids: &[i64], score: i32) -> Result<()> {
-    sqlx::query(&format!(
+    sqlx::query(sqlx::AssertSqlSafe(format!(
         "UPDATE {} SET custom_format_ids = ?, custom_format_score = ?, updated_at = ? WHERE id = ?",
         t.table()
-    ))
+    )))
     .bind(json(&ids))
     .bind(score as i64)
     .bind(now_ms())
@@ -247,9 +247,12 @@ pub async fn set_scores(db: &Db, t: FileTable, id: i64, ids: &[i64], score: i32)
 }
 
 pub async fn delete(db: &Db, t: FileTable, id: i64) -> Result<bool> {
-    let res = sqlx::query(&format!("DELETE FROM {} WHERE id = ?", t.table()))
-        .bind(id)
-        .execute(db.pool())
-        .await?;
+    let res = sqlx::query(sqlx::AssertSqlSafe(format!(
+        "DELETE FROM {} WHERE id = ?",
+        t.table()
+    )))
+    .bind(id)
+    .execute(db.pool())
+    .await?;
     Ok(res.rows_affected() > 0)
 }

@@ -33,9 +33,9 @@ fn map(r: &SqliteRow) -> Result<RadioEpisodeFileDto> {
 }
 
 pub async fn get(db: &Db, id: i64) -> Result<Option<RadioEpisodeFileDto>> {
-    let row = sqlx::query(&format!(
+    let row = sqlx::query(sqlx::AssertSqlSafe(format!(
         "SELECT {COLS} FROM radio_episode_files f WHERE f.id = ?"
-    ))
+    )))
     .bind(id)
     .fetch_optional(db.pool())
     .await?;
@@ -50,9 +50,9 @@ pub async fn require(db: &Db, id: i64) -> Result<RadioEpisodeFileDto> {
 
 /// Every file (for matching), by item then publication.
 pub async fn all(db: &Db) -> Result<Vec<RadioEpisodeFileDto>> {
-    sqlx::query(&format!(
+    sqlx::query(sqlx::AssertSqlSafe(format!(
         "SELECT {COLS} FROM radio_episode_files f ORDER BY f.abs_item_id, f.published_at, f.id"
-    ))
+    )))
     .fetch_all(db.pool())
     .await?
     .iter()
@@ -62,11 +62,11 @@ pub async fn all(db: &Db) -> Result<Vec<RadioEpisodeFileDto>> {
 
 /// Files no episode is linked to.
 pub async fn unmatched(db: &Db) -> Result<Vec<RadioEpisodeFileDto>> {
-    sqlx::query(&format!(
+    sqlx::query(sqlx::AssertSqlSafe(format!(
         "SELECT {COLS} FROM radio_episode_files f \
          WHERE NOT EXISTS (SELECT 1 FROM radio_episodes e WHERE e.file_id = f.id) \
          ORDER BY f.item_title COLLATE NOCASE, f.published_at, f.id"
-    ))
+    )))
     .fetch_all(db.pool())
     .await?
     .iter()
@@ -154,7 +154,7 @@ pub async fn delete(db: &Db, ids: &[i64]) -> Result<u64> {
         "DELETE FROM radio_episode_files WHERE id IN ({})",
         placeholders(ids.len())
     );
-    let mut q = sqlx::query(&sql);
+    let mut q = sqlx::query(sqlx::AssertSqlSafe(sql.clone()));
     for id in ids {
         q = q.bind(id);
     }

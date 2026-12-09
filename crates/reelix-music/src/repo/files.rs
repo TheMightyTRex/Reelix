@@ -120,7 +120,7 @@ pub async fn of_albums(db: &Db, album_ids: &[i64]) -> Result<Vec<FileRow>> {
         "SELECT {COLS} FROM track_files WHERE album_id IN ({}) ORDER BY relative_path",
         placeholders(album_ids.len())
     );
-    let mut q = sqlx::query(&sql);
+    let mut q = sqlx::query(sqlx::AssertSqlSafe(sql.clone()));
     for id in album_ids {
         q = q.bind(id);
     }
@@ -129,10 +129,10 @@ pub async fn of_albums(db: &Db, album_ids: &[i64]) -> Result<Vec<FileRow>> {
 
 /// Files of an artist (every album).
 pub async fn of_artist(db: &Db, artist_id: i64) -> Result<Vec<FileRow>> {
-    let rows = sqlx::query(&format!(
+    let rows = sqlx::query(sqlx::AssertSqlSafe(format!(
         "SELECT {COLS} FROM track_files WHERE album_id IN (SELECT id FROM albums WHERE artist_id = ?) \
          ORDER BY relative_path"
-    ))
+    )))
     .bind(artist_id)
     .fetch_all(db.pool())
     .await?;
@@ -140,10 +140,12 @@ pub async fn of_artist(db: &Db, artist_id: i64) -> Result<Vec<FileRow>> {
 }
 
 pub async fn get(db: &Db, id: i64) -> Result<Option<FileRow>> {
-    let row = sqlx::query(&format!("SELECT {COLS} FROM track_files WHERE id = ?"))
-        .bind(id)
-        .fetch_optional(db.pool())
-        .await?;
+    let row = sqlx::query(sqlx::AssertSqlSafe(format!(
+        "SELECT {COLS} FROM track_files WHERE id = ?"
+    )))
+    .bind(id)
+    .fetch_optional(db.pool())
+    .await?;
     row.as_ref().map(map).transpose()
 }
 

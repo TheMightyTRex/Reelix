@@ -121,7 +121,7 @@ pub struct ContentFilter {
 }
 
 impl ContentFilter {
-    fn push(&self, q: &mut QueryBuilder<'_, Sqlite>) {
+    fn push(&self, q: &mut QueryBuilder<Sqlite>) {
         q.push(" WHERE media_kind IN ('book', 'music', 'radio')");
         if !self.statuses.is_empty() {
             q.push(" AND status IN (");

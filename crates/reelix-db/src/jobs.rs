@@ -112,13 +112,13 @@ impl JobRepo<'_> {
 
     /// Atomically claims the highest-priority, oldest runnable queued job of `kind`.
     pub async fn claim(&self, kind: &str, now_ms: i64) -> Result<Option<Job>> {
-        let row = sqlx::query(&format!(
+        let row = sqlx::query(sqlx::AssertSqlSafe(format!(
             "UPDATE jobs SET status = 'running', attempts = attempts + 1, started_at = ?1
              WHERE status = 'queued' AND id = (
                  SELECT id FROM jobs WHERE kind = ?2 AND status = 'queued' AND run_after <= ?1
                  ORDER BY priority DESC, run_after ASC, id ASC LIMIT 1)
              RETURNING {JOB_COLS}"
-        ))
+        )))
         .bind(now_ms)
         .bind(kind)
         .fetch_optional(self.db.pool())
@@ -171,18 +171,22 @@ impl JobRepo<'_> {
 
     /// Newest first.
     pub async fn recent(&self, limit: i64) -> Result<Vec<Job>> {
-        let rows = sqlx::query(&format!("SELECT {JOB_COLS} FROM jobs ORDER BY id DESC LIMIT ?"))
-            .bind(limit)
-            .fetch_all(self.db.pool())
-            .await?;
+        let rows = sqlx::query(sqlx::AssertSqlSafe(format!(
+            "SELECT {JOB_COLS} FROM jobs ORDER BY id DESC LIMIT ?"
+        )))
+        .bind(limit)
+        .fetch_all(self.db.pool())
+        .await?;
         rows.iter().map(map_job).collect()
     }
 
     pub async fn get(&self, id: i64) -> Result<Option<Job>> {
-        let row = sqlx::query(&format!("SELECT {JOB_COLS} FROM jobs WHERE id = ?"))
-            .bind(id)
-            .fetch_optional(self.db.pool())
-            .await?;
+        let row = sqlx::query(sqlx::AssertSqlSafe(format!(
+            "SELECT {JOB_COLS} FROM jobs WHERE id = ?"
+        )))
+        .bind(id)
+        .fetch_optional(self.db.pool())
+        .await?;
         row.as_ref().map(map_job).transpose()
     }
 

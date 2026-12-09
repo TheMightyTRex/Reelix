@@ -53,7 +53,7 @@ async fn fetch(db: &Db, where_sql: &str, binds: &[i64]) -> Result<Vec<AlbumDto>>
     let sql = format!(
         "SELECT {COLS} {FROM} {where_sql} ORDER BY al.release_date IS NULL, al.release_date, al.title COLLATE NOCASE"
     );
-    let mut q = sqlx::query(&sql);
+    let mut q = sqlx::query(sqlx::AssertSqlSafe(sql.clone()));
     for b in binds {
         q = q.bind(b);
     }
@@ -89,7 +89,10 @@ pub async fn require(db: &Db, id: i64) -> Result<AlbumDto> {
 
 pub async fn by_mbid(db: &Db, rg: &str) -> Result<Option<AlbumDto>> {
     let sql = format!("SELECT {COLS} {FROM} WHERE al.musicbrainz_release_group_id = ?");
-    let row = sqlx::query(&sql).bind(rg).fetch_optional(db.pool()).await?;
+    let row = sqlx::query(sqlx::AssertSqlSafe(sql.clone()))
+        .bind(rg)
+        .fetch_optional(db.pool())
+        .await?;
     row.as_ref().map(map).transpose()
 }
 
@@ -153,8 +156,8 @@ pub async fn page(db: &Db, q: &AlbumListQuery) -> Result<(Vec<AlbumDto>, u64, u3
         "SELECT {COLS} {FROM} {where_sql} ORDER BY al.release_date IS NULL, al.release_date DESC, al.id{limit}"
     );
     let count_sql = format!("SELECT COUNT(*) AS n {FROM} {where_sql}");
-    let mut lq = sqlx::query(&list_sql);
-    let mut cq = sqlx::query(&count_sql);
+    let mut lq = sqlx::query(sqlx::AssertSqlSafe(list_sql.clone()));
+    let mut cq = sqlx::query(sqlx::AssertSqlSafe(count_sql.clone()));
     if let Some(a) = q.artist_id {
         lq = lq.bind(a);
         cq = cq.bind(a);
@@ -184,7 +187,7 @@ pub async fn wanted_candidates(db: &Db, today: NaiveDate) -> Result<Vec<AlbumDto
          AND (al.release_date IS NULL OR al.release_date <= ?) \
          ORDER BY al.release_date DESC, al.id"
     );
-    let rows = sqlx::query(&sql)
+    let rows = sqlx::query(sqlx::AssertSqlSafe(sql.clone()))
         .bind(today.format("%Y-%m-%d").to_string())
         .fetch_all(db.pool())
         .await?;
@@ -287,7 +290,9 @@ pub async fn set_monitored(db: &Db, ids: &[i64], monitored: bool) -> Result<()> 
         "UPDATE albums SET monitored = ?, updated_at = ? WHERE id IN ({})",
         placeholders(ids.len())
     );
-    let mut q = sqlx::query(&sql).bind(monitored).bind(now_ms());
+    let mut q = sqlx::query(sqlx::AssertSqlSafe(sql.clone()))
+        .bind(monitored)
+        .bind(now_ms());
     for id in ids {
         q = q.bind(id);
     }

@@ -24,10 +24,6 @@ ignore = [
     # crypto-bigint 0.5 is pinned by elliptic-curve 0.13 (openidconnect's p256/p384), which
     # only verifies token signatures with public keys.
     { id = "RUSTSEC-2026-0387", reason = "crypto-bigint 0.5 only handles public values in signature verification" },
-    # libsqlite3-sys 0.30 (bundled SQLite before 3.54) is pinned by sqlx 0.8; the fix needs libsqlite3-sys 0.39,
-    # and even sqlx 0.9.0 (the newest, 14 November 2026) allows only libsqlite3-sys below 0.38.
-    # Only a database whose -wal file a less trusted party could write is exposed; Reelix opens only its own.
-    { id = "RUSTSEC-2026-0459", reason = "Reelix opens only its own database files; no sqlx release allows libsqlite3-sys 0.39 yet" },
 ]
 
 [licenses]

@@ -72,7 +72,7 @@ pub async fn load(db: &Db, ids: Option<&[i64]>) -> Result<Vec<RadioShowDto>> {
         ),
         None => format!("SELECT {COLS} FROM {FROM} ORDER BY s.sort_title COLLATE NOCASE, s.id"),
     };
-    let mut q = sqlx::query(&sql);
+    let mut q = sqlx::query(sqlx::AssertSqlSafe(sql.clone()));
     for id in ids.unwrap_or_default() {
         q = q.bind(id);
     }
@@ -177,7 +177,7 @@ pub async fn ids(db: &Db, providers: Option<&[&str]>) -> Result<Vec<i64>> {
         ),
         None => "SELECT id FROM radio_shows ORDER BY id".to_owned(),
     };
-    let mut q = sqlx::query_scalar(&sql);
+    let mut q = sqlx::query_scalar(sqlx::AssertSqlSafe(sql.clone()));
     for p in providers.unwrap_or_default() {
         q = q.bind(*p);
     }
@@ -227,8 +227,8 @@ pub async fn page(db: &Db, q: &RadioShowListQuery) -> Result<(Vec<RadioShowDto>,
     let limit = window.map_or(String::new(), |(o, l)| format!(" LIMIT {l} OFFSET {o}"));
     let list_sql = format!("SELECT {COLS} FROM {FROM}{where_sql} ORDER BY {order} {dir}, s.id{limit}");
     let count_sql = format!("SELECT COUNT(*) FROM {FROM}{where_sql}");
-    let mut lq = sqlx::query(&list_sql);
-    let mut cq = sqlx::query_scalar::<_, i64>(&count_sql);
+    let mut lq = sqlx::query(sqlx::AssertSqlSafe(list_sql.clone()));
+    let mut cq = sqlx::query_scalar::<_, i64>(sqlx::AssertSqlSafe(count_sql.clone()));
     if let Some(l) = &like {
         lq = lq.bind(l.clone()).bind(l.clone());
         cq = cq.bind(l.clone()).bind(l.clone());
@@ -401,12 +401,12 @@ pub async fn match_keys(db: &Db) -> Result<Vec<(i64, String, Option<String>)>> {
 
 pub async fn count_using(db: &Db, column: &str, id: i64) -> Result<i64> {
     debug_assert!(matches!(column, "root_folder_id" | "quality_profile_id"));
-    Ok(
-        sqlx::query_scalar(&format!("SELECT COUNT(*) FROM radio_shows WHERE {column} = ?"))
-            .bind(id)
-            .fetch_one(db.pool())
-            .await?,
-    )
+    Ok(sqlx::query_scalar(sqlx::AssertSqlSafe(format!(
+        "SELECT COUNT(*) FROM radio_shows WHERE {column} = ?"
+    )))
+    .bind(id)
+    .fetch_one(db.pool())
+    .await?)
 }
 
 pub async fn delete(db: &Db, id: i64) -> Result<bool> {

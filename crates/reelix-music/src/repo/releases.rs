@@ -74,9 +74,9 @@ fn map(r: &SqliteRow) -> Result<ReleaseRow> {
 
 /// Releases of an album, ordered by date.
 pub async fn of_album(db: &Db, album_id: i64) -> Result<Vec<ReleaseRow>> {
-    let rows = sqlx::query(&format!(
+    let rows = sqlx::query(sqlx::AssertSqlSafe(format!(
         "SELECT {COLS} FROM album_releases WHERE album_id = ? ORDER BY release_date IS NULL, release_date, id"
-    ))
+    )))
     .bind(album_id)
     .fetch_all(db.pool())
     .await?;
@@ -84,10 +84,12 @@ pub async fn of_album(db: &Db, album_id: i64) -> Result<Vec<ReleaseRow>> {
 }
 
 pub async fn get(db: &Db, id: i64) -> Result<Option<ReleaseRow>> {
-    let row = sqlx::query(&format!("SELECT {COLS} FROM album_releases WHERE id = ?"))
-        .bind(id)
-        .fetch_optional(db.pool())
-        .await?;
+    let row = sqlx::query(sqlx::AssertSqlSafe(format!(
+        "SELECT {COLS} FROM album_releases WHERE id = ?"
+    )))
+    .bind(id)
+    .fetch_optional(db.pool())
+    .await?;
     row.as_ref().map(map).transpose()
 }
 
@@ -145,7 +147,7 @@ pub async fn delete_others(db: &Db, album_id: i64, keep: &[i64]) -> Result<()> {
         "DELETE FROM album_releases WHERE album_id = ? AND id NOT IN ({})",
         super::placeholders(keep.len())
     );
-    let mut q = sqlx::query(&sql).bind(album_id);
+    let mut q = sqlx::query(sqlx::AssertSqlSafe(sql.clone())).bind(album_id);
     for id in keep {
         q = q.bind(id);
     }
