@@ -13,6 +13,8 @@ Reelix does the jobs of Radarr, Sonarr, Prowlarr, Jellyseerr, Readarr and Lidarr
 | **Indexers** | Torznab and Newznab indexers, Cardigann-style definitions and Soulseek (through slskd), with health checks, statistics and a manual multi-indexer search |
 | **Requests** | A discovery and request portal with users, approvals, quotas and media-server login |
 
+This copy is the TheMightyTRex fork. Which image to run (upstream's, the fork's full image or Reelix Lite), and how Starboard uses it, are in [docs/FORK.md](docs/FORK.md).
+
 ---
 
 ## Features
@@ -45,7 +47,7 @@ Reelix does the jobs of Radarr, Sonarr, Prowlarr, Jellyseerr, Readarr and Lidarr
 - **Torrent clients:** qBittorrent, Transmission, Deluge, rTorrent and a blackhole folder.
 - **Usenet clients:** SABnzbd, NZBGet and a blackhole folder.
 - **Soulseek** through [slskd](https://github.com/slskd/slskd), as both an indexer and a download client, for music, books, audiobooks and radio; see [Soulseek setup](docs/soulseek.md).
-- Automatic import of finished downloads, failed-download handling with blocklisting and a new search, and remote path mappings for clients on another host.
+- Automatic import of finished downloads, including downloads packed in RAR, ZIP or 7z archives, flagging of stalled downloads, removal of a program passed off as media, failed-download handling with blocklisting and a new search, and remote path mappings for clients on another host.
 - **Direct downloads:** native Rust Spotify tracks, albums and playlists, plus YouTube audio or video with format/resolution selection, playlist preview, a persistent queue, cancellation and retry. Set up tools and destinations on **Downloads**; see [direct download setup](docs/direct-downloads.md).
 
 ### Discover and requests
@@ -67,15 +69,16 @@ Reelix does the jobs of Radarr, Sonarr, Prowlarr, Jellyseerr, Readarr and Lidarr
 - Show artwork and station logos are downloaded and served by Reelix.
 
 ### Metadata
-- Movies and TV from TMDB, optionally TheTVDB.
-- Books from Open Library, with metadata and cover art written into imported EPUBs and audiobooks.
+- Movies and TV from TMDB, optionally TheTVDB. With no TMDB key, films come from Wikidata and Wikipedia and series from TVmaze. Titles and descriptions can follow a list of languages in order of preference.
+- Items that no source knows (a home video, a lecture series, a local radio programme) can be added with your own details, and matched later when a source knows them.
+- Books from Open Library, with metadata and cover art written into imported EPUBs and audiobooks. Audiobooks also get narrators, length and publisher from Audible's public catalogue and Audnexus, and the parts of a multi-part audiobook can be merged into one chaptered M4B.
 - Music from MusicBrainz and the Cover Art Archive, with tags and cover art written into imported tracks.
 - Reelix only writes into files it owns: when metadata is written, imports copy instead of hardlinking, so files that are still seeding are never modified.
 - Optionally adds imported ebooks to a Calibre library.
 
 ### Integrations
 - **Media servers:** Jellyfin, Emby and Plex (library refresh and availability), plus Audiobookshelf (books and podcast libraries), Kavita, Calibre-Web and Navidrome.
-- **Import lists:** TMDB, Trakt, IMDb, MDBList, Plex and Jellyfin watchlists, other Reelix instances, URL lists, and Last.fm, ListenBrainz and Spotify for music.
+- **Import lists:** TMDB, Trakt, IMDb, MDBList, Plex and Jellyfin watchlists, other Reelix instances, URL lists, Goodreads, Hardcover and StoryGraph for books, and Last.fm, ListenBrainz and Spotify for music.
 - **Subtitles** (off until activated): OpenSubtitles.com with your own API key and Stremio subtitle add-ons, saved beside films and episodes as Jellyfin reads them (normal, SDH and forced per language); a subtitle made for the file comes first. Details in [docs/subtitles.md](docs/subtitles.md).
 - **Notifications:** Discord, Slack, Telegram, email (SMTP), Pushover, Gotify, ntfy, Apprise, Matrix, webhooks and custom scripts.
 
@@ -212,7 +215,7 @@ To ask the questions again later, open **Settings → Set-up Wizard** and choose
 
 **Send feedback** is on every step of the wizard. A report names the step and opens a new GitHub issue; **Show as a QR code** sends it from a phone when the server is not online yet. Nothing typed into the wizard, and no password, key or setup token, is in a report.
 
-If you skipped the TMDB step, add the key under **Settings → Metadata**. Movies and TV need it; books, music and radio don't need any keys (a Podcast Index key is optional).
+If you skipped the TMDB step, add the key under **Settings → Metadata**. Without a key, films and series still work from open data (Wikidata, Wikipedia and TVmaze), and a key gives fuller details. Books, music and radio don't need any keys (a Podcast Index key is optional).
 
 For radio and podcasts, choose your Audiobookshelf podcast library and its folder under **Settings → Radio**, and add a Radio root folder under **Settings → Media management**.
 
