@@ -266,6 +266,10 @@ pub struct HistoryQuery {
     pub radio_episode_id: Option<i64>,
     /// grabbed, imported, download_failed, import_failed, file_deleted, renamed, ignored
     pub event_type: Option<String>,
+    /// Only rows about books (`book`) or albums (`album`); used by the Readarr and Lidarr
+    /// compatible history.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub only: Option<String>,
 }
 
 /// `DELETE /history?before=`: removes every history row dated before this time.
@@ -377,6 +381,12 @@ pub struct HistoryDto {
     /// Event details (paths, messages, release info).
     #[cfg_attr(feature = "openapi", schema(value_type = Object))]
     pub data: serde_json::Value,
+    /// Author (book rows) or artist (album rows) of the event.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub owner_id: Option<i64>,
+    /// Book or album of the event, whether or not it can still be looked up.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub content_id: Option<i64>,
 }
 
 #[derive(Debug, Clone, Default, PartialEq, Eq, Serialize, Deserialize)]

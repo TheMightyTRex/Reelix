@@ -41,6 +41,7 @@ pub(super) fn readarr_routes() -> Router<AppState> {
         .route("/wanted/cutoff", r_get(cutoff_books))
         .route("/calendar", r_get(empty_list))
         .route("/metadataprofile", r_get(book_metadata_profiles))
+        .merge(super::content_history::routes())
 }
 
 pub(super) fn lidarr_routes() -> Router<AppState> {
@@ -52,6 +53,7 @@ pub(super) fn lidarr_routes() -> Router<AppState> {
         .route("/wanted/cutoff", r_get(cutoff_albums))
         .route("/calendar", r_get(empty_list))
         .route("/metadataprofile", r_get(music_metadata_profiles))
+        .merge(super::content_history::routes())
 }
 
 async fn empty_list(user: CurrentUser) -> Reply {
