@@ -394,6 +394,10 @@ pub struct InfohashDef {
     pub hash: FieldDef,
     #[serde(default)]
     pub title: Option<FieldDef>,
+    /// Every match becomes a `tr=` tracker of the magnet (at most 20; `http`, `https`, `udp`
+    /// and `wss` addresses only). The selector may match many elements.
+    #[serde(default)]
+    pub trackers: Option<FieldDef>,
     /// Read the hash from the `before` response instead of fetching the details page.
     #[serde(default)]
     pub usebeforeresponse: bool,

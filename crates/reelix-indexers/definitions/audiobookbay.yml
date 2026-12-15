@@ -1,0 +1,98 @@
+---
+# AudioBookBay: a public audiobook tracker. Search pages are plain HTML (`/?s=term`, nine
+# results a page); the info hash and trackers are on each audiobook's page, so Reelix reads
+# that page when a result is grabbed and builds the magnet link from it.
+# The site lists material that may be under copyright; what is grabbed is the user's choice.
+id: audiobookbay
+name: AudioBookBay
+description: "AudioBook Bay (ABB) is a public torrent tracker for audiobooks"
+language: en-US
+type: public
+encoding: UTF-8
+requestDelay: 2
+links:
+  - https://audiobookbay.lu/
+  - https://audiobookbay.is/
+  - https://audiobookbay.fi/
+  - https://audiobookbay.se/
+  - https://audiobookbay.nl/
+legacylinks:
+  - http://audiobookbay.lu/
+  - http://audiobookbay.is/
+  - http://audiobookbay.fi/
+
+caps:
+  categorymappings:
+    - {id: Audiobook, cat: Audio/Audiobook, desc: "Audiobook", default: true}
+
+  modes:
+    search: [q]
+    book-search: [q]
+
+settings: []
+
+download:
+  infohash:
+    hash:
+      selector: td:contains("Info Hash:") ~ td
+      filters:
+        - name: regexp
+          args: ([A-Fa-f0-9]{40})
+    title:
+      selector: div.postTitle h1
+      filters:
+        - name: trim
+    trackers:
+      selector: td:contains("Announce URL:") ~ td, td:contains("Tracker:") ~ td
+
+search:
+  # Nine results a page: two pages give up to 18.
+  # https://audiobookbay.lu/?s=pride+and+prejudice
+  # https://audiobookbay.lu/page/2/?s=pride+and+prejudice
+  paths:
+    - path: /
+    - path: page/2/
+  inputs:
+    s: "{{ .Keywords }}"
+
+  headers:
+    User-Agent: ["Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/115.0.0.0 Safari/537.36"]
+
+  rows:
+    selector: "div.post:has(div.postTitle h2 a)"
+
+  fields:
+    category:
+      text: Audiobook
+    title:
+      selector: div.postTitle h2 a
+    details:
+      selector: div.postTitle h2 a
+      attribute: href
+    download:
+      selector: div.postTitle h2 a
+      attribute: href
+    poster:
+      selector: div.postContent img[src^="http"]
+      attribute: src
+      optional: true
+    date:
+      selector: div.postContent p:contains("Posted:")
+      optional: true
+      filters:
+        - name: regexp
+          args: "Posted:\\s*(\\d{1,2} \\w{3} \\d{4})"
+        - name: dateparse
+          args: "2 Jan 2006"
+    size:
+      selector: div.postContent p:contains("File Size")
+      optional: true
+      default: 0
+      filters:
+        - name: regexp
+          args: "File Size:\\s*([\\d.,]+\\s*[KMGT]B)"
+    downloadvolumefactor:
+      text: 0
+    uploadvolumefactor:
+      text: 1
+# WordPress
