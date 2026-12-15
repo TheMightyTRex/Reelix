@@ -54,7 +54,7 @@ impl BooksService {
     /// For each series, the books to add: a format counts for a series when one of its books is
     /// held or monitored in that format and the author has a profile for it. Left out (and
     /// counted): unmonitored authors, box sets, books with no position, books not released yet
-    /// (unless asked for) and books whose position another book already holds.
+    /// (only when `include_unreleased` is false) and books whose position another book already holds.
     pub async fn series_missing(&self, q: &SeriesMissingQuery) -> Result<SeriesMissingDto> {
         let all = series::list(&self.db).await?;
         let books: HashMap<i64, BookDto> = self
@@ -155,6 +155,7 @@ impl BooksService {
                                 author_name: b.author_name.clone(),
                                 position: pos.clone(),
                                 release_date: b.release_date,
+                                not_released: is_future(b.release_date, b.year, today),
                                 formats,
                             },
                         );

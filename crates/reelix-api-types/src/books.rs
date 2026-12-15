@@ -204,15 +204,19 @@ pub struct BookSeriesDto {
     pub books: Vec<(String, i64)>,
 }
 
+fn yes() -> bool {
+    true
+}
+
 /// `GET /bookseries/missing` query.
-#[derive(Debug, Clone, Default, PartialEq, Serialize, Deserialize)]
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
 #[cfg_attr(feature = "openapi", derive(utoipa::IntoParams))]
 #[cfg_attr(feature = "openapi", into_params(parameter_in = Query))]
 pub struct SeriesMissingQuery {
     /// One series; none = every series.
     pub series_id: Option<i64>,
-    /// Also list books that are not released yet (default: left out).
-    #[serde(default)]
+    /// List books that are not released yet too (default: yes); `false` leaves them out.
+    #[serde(default = "yes")]
     pub include_unreleased: bool,
 }
 
@@ -225,6 +229,9 @@ pub struct SeriesMissingBookDto {
     pub author_name: String,
     pub position: Option<String>,
     pub release_date: Option<NaiveDate>,
+    /// Not released yet (a release date or year still to come).
+    #[serde(default)]
+    pub not_released: bool,
     #[cfg_attr(feature = "openapi", schema(value_type = Vec<String>))]
     pub formats: Vec<BookFormat>,
 }
@@ -669,5 +676,14 @@ mod tests {
         .unwrap();
         assert!(r.monitored);
         assert_eq!(r.monitor, AuthorMonitor::All);
+    }
+}
+
+impl Default for SeriesMissingQuery {
+    fn default() -> Self {
+        Self {
+            series_id: None,
+            include_unreleased: true,
+        }
     }
 }
