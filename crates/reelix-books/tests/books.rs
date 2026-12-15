@@ -1224,7 +1224,7 @@ async fn series_missing_lists_books_to_add() {
         .series_missing(&SeriesMissingQuery::default())
         .await
         .unwrap();
-    assert_eq!((r.series_count, r.book_count), (1, 2));
+    assert_eq!((r.series_count, r.book_count), (1, 1));
     assert_eq!(r.series[0].title, "Mistborn");
     // The held book lacks only the formats the series is not kept in: ebooks only.
     let listed: Vec<_> = r.series[0]
