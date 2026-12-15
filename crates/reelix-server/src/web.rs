@@ -135,7 +135,7 @@ impl WebUi {
             return to;
         }
         let path = req.uri().path();
-        if path == "/api" || path.starts_with("/api/") {
+        if is_api_path(path) {
             return api_not_found(path);
         }
         let WebUi::Built { serve_dir, .. } = self else {
@@ -183,6 +183,18 @@ fn trailing_slash_redirect(req: &Request) -> Option<Response> {
         None => trimmed.to_owned(),
     };
     Some(Redirect::permanent(&target).into_response())
+}
+
+/// Reelix's own `/api/…` and the compatible apps' `/radarr/api/…`, `/sonarr/api/…`, `/readarr/api/…`
+/// and `/lidarr/api/…`: a route that does not exist answers JSON, never the web UI.
+fn is_api_path(path: &str) -> bool {
+    path == "/api"
+        || path.starts_with("/api/")
+        || ["radarr", "sonarr", "readarr", "lidarr"].iter().any(|app| {
+            path.strip_prefix('/')
+                .and_then(|p| p.strip_prefix(app))
+                .is_some_and(|r| r.starts_with("/api/"))
+        })
 }
 
 fn api_not_found(path: &str) -> Response {
@@ -347,6 +359,30 @@ mod tests {
 
     fn sha(s: &str) -> String {
         format!("'sha256-{}'", BASE64.encode(Sha256::digest(s.as_bytes())))
+    }
+
+    #[test]
+    fn compatible_api_paths_are_json_not_found() {
+        for p in [
+            "/api",
+            "/api/v1/x",
+            "/readarr/api/v1/history",
+            "/lidarr/api/v1/x",
+            "/sonarr/api/v3/x",
+            "/radarr/api/v3/x",
+        ] {
+            assert!(is_api_path(p), "{p}");
+        }
+        for p in [
+            "/",
+            "/readarr",
+            "/readarr/",
+            "/library/api",
+            "/apix",
+            "/movies/api/1",
+        ] {
+            assert!(!is_api_path(p), "{p}");
+        }
     }
 
     #[test]

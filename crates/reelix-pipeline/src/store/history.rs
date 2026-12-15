@@ -186,6 +186,8 @@ pub struct HistoryFilter {
     pub album_id: Option<i64>,
     pub artist_id: Option<i64>,
     pub radio_episode_id: Option<i64>,
+    /// Only rows about a book (`"book"`) or an album (`"album"`).
+    pub only: Option<&'static str>,
 }
 
 const COLS: &str = "id, event_type, movie_id, series_id, episode_id, source_title, quality, languages, \
@@ -253,6 +255,11 @@ pub async fn list(db: &Db, f: &HistoryFilter, offset: i64, limit: i64) -> Result
         if v.is_some() {
             wh.push_str(&format!(" AND {col} = ?"));
         }
+    }
+    match f.only {
+        Some("book") => wh.push_str(" AND book_id IS NOT NULL"),
+        Some("album") => wh.push_str(" AND album_id IS NOT NULL"),
+        _ => {}
     }
     macro_rules! bind_all {
         ($q:expr) => {{

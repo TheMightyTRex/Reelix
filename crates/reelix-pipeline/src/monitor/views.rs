@@ -284,6 +284,11 @@ impl ActivityService {
             album_id: q.album_id,
             artist_id: q.artist_id,
             radio_episode_id: q.radio_episode_id,
+            only: match q.only.as_deref() {
+                Some("book") => Some("book"),
+                Some("album") => Some("album"),
+                _ => None,
+            },
         };
         let (rows, total) = history::list(
             &self.db,
@@ -324,6 +329,8 @@ impl ActivityService {
                 download_client: h.download_client,
                 download_id: h.download_id,
                 data: h.data,
+                owner_id: h.author_id.or(h.artist_id),
+                content_id: h.content.book_id.or(h.content.album_id),
             })
             .collect();
         Ok(Paged {
