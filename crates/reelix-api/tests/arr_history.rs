@@ -49,6 +49,12 @@ async fn key_for(db: &Db, name: &str, permissions: Permissions) -> String {
     key
 }
 
+fn random_key() -> [u8; 32] {
+    let mut k = [0u8; 32];
+    k.copy_from_slice(&reelix_api::auth::random_token().as_bytes()[..32]);
+    k
+}
+
 async fn app() -> TestApp {
     let dir = tempfile::tempdir().unwrap();
     let db = Db::in_memory().await.unwrap();
@@ -79,7 +85,7 @@ async fn app() -> TestApp {
         db.clone(),
         events,
         system.queue(),
-        SecretBox::from_key([5u8; 32]),
+        SecretBox::from_key(random_key()),
         config,
     )
     .with_extension(library)
