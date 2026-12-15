@@ -383,3 +383,202 @@ async fn signs_in_to_qbittorrent_5_1_with_its_port_named_cookie() {
     let c = client(&server);
     c.test().await.expect("qBittorrent 5.1 sign-in works");
 }
+
+const MAGNET: &str = "magnet:?xt=urn:btih:C12FE1C06BBA254A9DC9F519B335AA7C1367A88A&dn=Some.Audio";
+const MAGNET_HASH: &str = "c12fe1c06bba254a9dc9f519b335aa7c1367a88a";
+
+fn kind_client(server: &MockServer, extra: serde_json::Value) -> Box<dyn DownloadClient> {
+    let mut s = json!({ "username": "admin", "password": "adminadmin" });
+    s.as_object_mut()
+        .unwrap()
+        .extend(extra.as_object().cloned().unwrap());
+    build("qbittorrent", settings_for(server, s))
+}
+
+/// Adds a magnet the way the grab path does (category from `category_for_kind`) and returns the
+/// category field qBittorrent received.
+async fn grabbed_category(extra: serde_json::Value, kind: reelix_core::ContentKind) -> Option<String> {
+    let server = MockServer::start().await;
+    mount_common(&server, "2.9.3").await;
+    Mock::given(method("POST"))
+        .and(path("/api/v2/torrents/createCategory"))
+        .respond_with(ResponseTemplate::new(200))
+        .mount(&server)
+        .await;
+    authed("POST", "/api/v2/torrents/add")
+        .respond_with(ResponseTemplate::new(200).set_body_string("Ok."))
+        .mount(&server)
+        .await;
+    let c = kind_client(&server, extra);
+    let opts = AddOptions {
+        category: c.category_for_kind(kind),
+        ..Default::default()
+    };
+    c.add(&ReleasePayload::Magnet(MAGNET.into()), &opts)
+        .await
+        .unwrap();
+    let reqs = server.received_requests().await.unwrap();
+    let add = reqs
+        .iter()
+        .find(|r| r.url.path() == "/api/v2/torrents/add")
+        .unwrap();
+    let body = String::from_utf8_lossy(&add.body).into_owned();
+    body.split("name=\"category\"\r\n\r\n")
+        .nth(1)
+        .map(|rest| rest.split("\r\n").next().unwrap().to_owned())
+}
+
+#[tokio::test]
+async fn audiobook_and_radio_grabs_get_their_own_categories() {
+    use reelix_core::ContentKind::{Audiobook, Radio};
+    let own =
+        json!({ "book_category": "books", "audiobook_category": "audiobooks", "radio_category": "radio" });
+    assert_eq!(
+        grabbed_category(own.clone(), Audiobook).await.as_deref(),
+        Some("audiobooks")
+    );
+    assert_eq!(grabbed_category(own, Radio).await.as_deref(), Some("radio"));
+}
+
+#[tokio::test]
+async fn empty_audiobook_and_radio_categories_keep_todays_behaviour() {
+    use reelix_core::ContentKind::{Audiobook, Radio};
+    // Book category set: both follow it, as before the new settings existed.
+    let books = json!({ "book_category": "books" });
+    assert_eq!(
+        grabbed_category(books.clone(), Audiobook).await.as_deref(),
+        Some("books")
+    );
+    assert_eq!(grabbed_category(books, Radio).await.as_deref(), Some("books"));
+    // Nothing set: the movie category.
+    assert_eq!(
+        grabbed_category(json!({}), Audiobook).await.as_deref(),
+        Some("movies-reelix")
+    );
+    assert_eq!(
+        grabbed_category(json!({}), Radio).await.as_deref(),
+        Some("movies-reelix")
+    );
+}
+
+#[tokio::test]
+async fn items_are_listed_from_the_audiobook_and_radio_categories() {
+    let server = MockServer::start().await;
+    mount_common(&server, "2.9.3").await;
+    for (cat, fixture) in [
+        ("movies-reelix", "qbittorrent/torrents_empty.json"),
+        ("tv-reelix", "qbittorrent/torrents_empty.json"),
+        ("books", "qbittorrent/torrents_empty.json"),
+        ("radio", "qbittorrent/torrents_empty.json"),
+    ] {
+        authed("GET", "/api/v2/torrents/info")
+            .and(query_param("category", cat))
+            .respond_with(json_fixture(fixture))
+            .mount(&server)
+            .await;
+    }
+    authed("GET", "/api/v2/torrents/info")
+        .and(query_param("category", "audiobooks"))
+        .respond_with(json_fixture("qbittorrent/torrents_tv.json"))
+        .expect(1)
+        .mount(&server)
+        .await;
+    let c = kind_client(
+        &server,
+        json!({ "book_category": "books", "audiobook_category": "audiobooks", "radio_category": "radio" }),
+    );
+    // Reelix asks for every category, including the new ones, and finds the audiobook download.
+    assert_eq!(c.items().await.unwrap().len(), 5);
+}
+
+#[tokio::test]
+async fn already_added_409_is_adopted_and_moved_to_the_right_category() {
+    let server = MockServer::start().await;
+    mount_common(&server, "5.1.0").await;
+    Mock::given(method("POST"))
+        .and(path("/api/v2/torrents/createCategory"))
+        .respond_with(ResponseTemplate::new(200))
+        .mount(&server)
+        .await;
+    authed("POST", "/api/v2/torrents/add")
+        .respond_with(ResponseTemplate::new(409).set_body_string("Torrent is already added"))
+        .expect(1)
+        .mount(&server)
+        .await;
+    authed("GET", "/api/v2/torrents/info")
+        .and(query_param("hashes", MAGNET_HASH))
+        .respond_with(
+            ResponseTemplate::new(200)
+                .set_body_string(json!([{ "hash": MAGNET_HASH, "category": "movies-reelix" }]).to_string()),
+        )
+        .mount(&server)
+        .await;
+    authed("POST", "/api/v2/torrents/setCategory")
+        .and(body_string_contains(format!("hashes={MAGNET_HASH}")))
+        .and(body_string_contains("category=audiobooks"))
+        .respond_with(ResponseTemplate::new(200))
+        .expect(1)
+        .mount(&server)
+        .await;
+    let c = kind_client(&server, json!({ "audiobook_category": "audiobooks" }));
+    let opts = AddOptions {
+        category: c.category_for_kind(reelix_core::ContentKind::Audiobook),
+        ..Default::default()
+    };
+    let id = c
+        .add(&ReleasePayload::Magnet(MAGNET.into()), &opts)
+        .await
+        .unwrap();
+    assert_eq!(id.as_str(), MAGNET_HASH);
+}
+
+#[tokio::test]
+async fn already_added_in_the_right_category_changes_nothing() {
+    let server = MockServer::start().await;
+    mount_common(&server, "5.1.0").await;
+    authed("POST", "/api/v2/torrents/add")
+        .respond_with(ResponseTemplate::new(200).set_body_string("Fails."))
+        .mount(&server)
+        .await;
+    authed("GET", "/api/v2/torrents/info")
+        .and(query_param("hashes", MAGNET_HASH))
+        .respond_with(
+            ResponseTemplate::new(200)
+                .set_body_string(json!([{ "hash": MAGNET_HASH, "category": "movies-reelix" }]).to_string()),
+        )
+        .mount(&server)
+        .await;
+    authed("POST", "/api/v2/torrents/setCategory")
+        .respond_with(ResponseTemplate::new(200))
+        .expect(0)
+        .mount(&server)
+        .await;
+    let c = client(&server);
+    let id = c
+        .add(&ReleasePayload::Magnet(MAGNET.into()), &AddOptions::default())
+        .await
+        .unwrap();
+    assert_eq!(id.as_str(), MAGNET_HASH);
+}
+
+#[tokio::test]
+async fn refusal_without_the_torrent_present_is_still_an_error() {
+    let server = MockServer::start().await;
+    mount_common(&server, "5.1.0").await;
+    authed("POST", "/api/v2/torrents/add")
+        .respond_with(ResponseTemplate::new(409).set_body_string("Conflict"))
+        .mount(&server)
+        .await;
+    authed("GET", "/api/v2/torrents/info")
+        .and(query_param("hashes", MAGNET_HASH))
+        .respond_with(ResponseTemplate::new(200).set_body_string("[]"))
+        .mount(&server)
+        .await;
+    let err = client(&server)
+        .add(&ReleasePayload::Magnet(MAGNET.into()), &AddOptions::default())
+        .await;
+    assert!(
+        matches!(err, Err(ClientError::Http { status: 409, .. })),
+        "{err:?}"
+    );
+}

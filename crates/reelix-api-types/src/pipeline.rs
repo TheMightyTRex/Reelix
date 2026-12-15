@@ -145,6 +145,18 @@ pub struct GrabRequest {
     pub download_url: Option<String>,
     #[serde(default)]
     pub title: Option<String>,
+    /// Raw grab only: what the release is, `ebook`, `audiobook`, `radio` or `music`, so it goes to
+    /// that kind's download category. Omitted = inferred from `categories` when that is safe, else the
+    /// movie category as before. Only used when the guid is not a cached search result; movie and series are
+    /// refused.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    #[cfg_attr(feature = "openapi", schema(value_type = Option<String>))]
+    pub content_kind: Option<reelix_core::ContentKind>,
+    /// Raw grab only: the indexer categories the release was listed in (`ReleaseDto.categories`).
+    /// Used only to infer the kind: 3030 means audiobook and 7xxx means ebook; anything else
+    /// (3000, 8000, mixed) infers nothing.
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub categories: Vec<u32>,
 }
 
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]

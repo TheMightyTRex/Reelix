@@ -201,6 +201,8 @@ pub fn InteractiveSearchModal(open: RwSignal<bool>, target: RwSignal<Option<Sear
             download_client_id: None,
             download_url: None,
             title: None,
+            content_kind: None,
+            categories: Vec::new(),
         };
         spawn_local(async move {
             match api::post::<_, GrabResponse>("/releases/grab", &req).await {

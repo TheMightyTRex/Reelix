@@ -1,0 +1,6096 @@
+{
+  "paths": {
+    "/api/v1/albums": [
+      "get",
+      "post"
+    ],
+    "/api/v1/albums/lookup": [
+      "get"
+    ],
+    "/api/v1/albums/monitor": [
+      "put"
+    ],
+    "/api/v1/albums/wanted": [
+      "get"
+    ],
+    "/api/v1/albums/{id}": [
+      "delete",
+      "get",
+      "put"
+    ],
+    "/api/v1/albums/{id}/release": [
+      "put"
+    ],
+    "/api/v1/albums/{id}/releases": [
+      "get"
+    ],
+    "/api/v1/albums/{id}/search": [
+      "post"
+    ],
+    "/api/v1/artists": [
+      "get",
+      "post"
+    ],
+    "/api/v1/artists/lookup": [
+      "get"
+    ],
+    "/api/v1/artists/refresh": [
+      "post"
+    ],
+    "/api/v1/artists/rescan": [
+      "post"
+    ],
+    "/api/v1/artists/{id}": [
+      "delete",
+      "get",
+      "put"
+    ],
+    "/api/v1/artists/{id}/refresh": [
+      "post"
+    ],
+    "/api/v1/artists/{id}/rescan": [
+      "post"
+    ],
+    "/api/v1/auth/apikeys": [
+      "get",
+      "post"
+    ],
+    "/api/v1/auth/apikeys/{id}": [
+      "delete"
+    ],
+    "/api/v1/auth/emby": [
+      "post"
+    ],
+    "/api/v1/auth/jellyfin": [
+      "post"
+    ],
+    "/api/v1/auth/login": [
+      "post"
+    ],
+    "/api/v1/auth/logout": [
+      "post"
+    ],
+    "/api/v1/auth/me": [
+      "get"
+    ],
+    "/api/v1/auth/methods": [
+      "get"
+    ],
+    "/api/v1/auth/oidc/callback": [
+      "get"
+    ],
+    "/api/v1/auth/oidc/login": [
+      "get"
+    ],
+    "/api/v1/auth/plex/pin": [
+      "post"
+    ],
+    "/api/v1/auth/plex/pin/{id}": [
+      "post"
+    ],
+    "/api/v1/authors": [
+      "get",
+      "post"
+    ],
+    "/api/v1/authors/lookup": [
+      "get"
+    ],
+    "/api/v1/authors/{id}": [
+      "delete",
+      "get",
+      "put"
+    ],
+    "/api/v1/authors/{id}/refresh": [
+      "post"
+    ],
+    "/api/v1/authors/{id}/rescan": [
+      "post"
+    ],
+    "/api/v1/blocklist": [
+      "delete",
+      "get"
+    ],
+    "/api/v1/blocklist/{id}": [
+      "delete"
+    ],
+    "/api/v1/bookfiles": [
+      "get"
+    ],
+    "/api/v1/bookfiles/{id}": [
+      "delete"
+    ],
+    "/api/v1/bookfiles/{id}/merge": [
+      "post"
+    ],
+    "/api/v1/bookimport": [
+      "post"
+    ],
+    "/api/v1/bookimport/match": [
+      "post"
+    ],
+    "/api/v1/bookimport/scan": [
+      "get"
+    ],
+    "/api/v1/bookrootfolders": [
+      "get",
+      "post"
+    ],
+    "/api/v1/bookrootfolders/{id}": [
+      "delete"
+    ],
+    "/api/v1/books": [
+      "get",
+      "post"
+    ],
+    "/api/v1/books/lookup": [
+      "get"
+    ],
+    "/api/v1/books/monitor": [
+      "put"
+    ],
+    "/api/v1/books/rename": [
+      "get",
+      "post"
+    ],
+    "/api/v1/books/search": [
+      "post"
+    ],
+    "/api/v1/books/wanted": [
+      "get"
+    ],
+    "/api/v1/books/{id}": [
+      "delete",
+      "get",
+      "put"
+    ],
+    "/api/v1/books/{id}/audiobook": [
+      "get"
+    ],
+    "/api/v1/books/{id}/audiobook/refresh": [
+      "post"
+    ],
+    "/api/v1/books/{id}/editions": [
+      "get"
+    ],
+    "/api/v1/bookseries": [
+      "get"
+    ],
+    "/api/v1/calendar": [
+      "get"
+    ],
+    "/api/v1/calendar.ics": [
+      "get"
+    ],
+    "/api/v1/collections": [
+      "get"
+    ],
+    "/api/v1/collections/{id}": [
+      "put"
+    ],
+    "/api/v1/command": [
+      "post"
+    ],
+    "/api/v1/customformats": [
+      "get",
+      "post"
+    ],
+    "/api/v1/customformats/builtin": [
+      "get"
+    ],
+    "/api/v1/customformats/builtin/{key}": [
+      "get"
+    ],
+    "/api/v1/customformats/import": [
+      "post"
+    ],
+    "/api/v1/customformats/{id}": [
+      "delete",
+      "get",
+      "put"
+    ],
+    "/api/v1/customformats/{id}/export": [
+      "get"
+    ],
+    "/api/v1/customitems": [
+      "post"
+    ],
+    "/api/v1/customitems/{kind}/{id}": [
+      "put"
+    ],
+    "/api/v1/customitems/{kind}/{id}/image": [
+      "get"
+    ],
+    "/api/v1/customitems/{kind}/{id}/match": [
+      "post"
+    ],
+    "/api/v1/delayprofiles": [
+      "get",
+      "post"
+    ],
+    "/api/v1/delayprofiles/{id}": [
+      "delete",
+      "get",
+      "put"
+    ],
+    "/api/v1/discover/content/{kind}/{row}": [
+      "get"
+    ],
+    "/api/v1/discover/genres/audiobook": [
+      "get"
+    ],
+    "/api/v1/discover/genres/book": [
+      "get"
+    ],
+    "/api/v1/discover/genres/radio": [
+      "get"
+    ],
+    "/api/v1/discover/genres/{kind}": [
+      "get"
+    ],
+    "/api/v1/discover/{feed}": [
+      "get"
+    ],
+    "/api/v1/downloadclients/{id}/categories": [
+      "get"
+    ],
+    "/api/v1/downloads": [
+      "get",
+      "post"
+    ],
+    "/api/v1/downloads/health": [
+      "get"
+    ],
+    "/api/v1/downloads/preview": [
+      "post"
+    ],
+    "/api/v1/downloads/settings": [
+      "get",
+      "put"
+    ],
+    "/api/v1/downloads/spotify": [
+      "get"
+    ],
+    "/api/v1/downloads/spotify/disconnect": [
+      "post"
+    ],
+    "/api/v1/downloads/spotify/login": [
+      "post"
+    ],
+    "/api/v1/downloads/spotify/login/finish": [
+      "post"
+    ],
+    "/api/v1/downloads/{id}/cancel": [
+      "post"
+    ],
+    "/api/v1/downloads/{id}/retry": [
+      "post"
+    ],
+    "/api/v1/episodefiles": [
+      "get"
+    ],
+    "/api/v1/episodefiles/{id}": [
+      "delete"
+    ],
+    "/api/v1/episodes/monitor": [
+      "put"
+    ],
+    "/api/v1/history": [
+      "delete",
+      "get"
+    ],
+    "/api/v1/history/{id}/failed": [
+      "post"
+    ],
+    "/api/v1/importlists/exclusions": [
+      "delete",
+      "get",
+      "post"
+    ],
+    "/api/v1/importlists/exclusions/{id}": [
+      "delete"
+    ],
+    "/api/v1/importlists/kinds": [
+      "get"
+    ],
+    "/api/v1/importlists/musicexclusions": [
+      "delete",
+      "get",
+      "post"
+    ],
+    "/api/v1/importlists/musicexclusions/{id}": [
+      "delete"
+    ],
+    "/api/v1/importlists/status": [
+      "get"
+    ],
+    "/api/v1/importlists/sync": [
+      "post"
+    ],
+    "/api/v1/indexers/categories": [
+      "get"
+    ],
+    "/api/v1/indexers/definitions/status": [
+      "get"
+    ],
+    "/api/v1/indexers/definitions/sync": [
+      "post"
+    ],
+    "/api/v1/indexers/search": [
+      "get"
+    ],
+    "/api/v1/indexers/stats": [
+      "get"
+    ],
+    "/api/v1/issues": [
+      "get",
+      "post"
+    ],
+    "/api/v1/issues/count": [
+      "get"
+    ],
+    "/api/v1/issues/{id}": [
+      "delete",
+      "get",
+      "put"
+    ],
+    "/api/v1/issues/{id}/comments": [
+      "post"
+    ],
+    "/api/v1/issues/{id}/reopen": [
+      "post"
+    ],
+    "/api/v1/issues/{id}/resolve": [
+      "post"
+    ],
+    "/api/v1/library/stats": [
+      "get"
+    ],
+    "/api/v1/libraryimport": [
+      "post"
+    ],
+    "/api/v1/libraryimport/match": [
+      "post"
+    ],
+    "/api/v1/libraryimport/scan": [
+      "get"
+    ],
+    "/api/v1/manualimport": [
+      "get",
+      "post"
+    ],
+    "/api/v1/media/album/{release_group_id}": [
+      "get"
+    ],
+    "/api/v1/media/book/{work_id}": [
+      "get"
+    ],
+    "/api/v1/media/movie/{tmdb_id}": [
+      "get"
+    ],
+    "/api/v1/media/radio/{provider}/{external_id}": [
+      "get"
+    ],
+    "/api/v1/media/tv/{tmdb_id}": [
+      "get"
+    ],
+    "/api/v1/media/{kind}/{tmdb_id}/recommendations": [
+      "get"
+    ],
+    "/api/v1/media/{kind}/{tmdb_id}/similar": [
+      "get"
+    ],
+    "/api/v1/mediaservers/availability": [
+      "get"
+    ],
+    "/api/v1/mediaservers/plex/pin": [
+      "post"
+    ],
+    "/api/v1/mediaservers/plex/pin/{id}": [
+      "get"
+    ],
+    "/api/v1/metadataprofiles": [
+      "get",
+      "post"
+    ],
+    "/api/v1/metadataprofiles/{id}": [
+      "delete",
+      "get",
+      "put"
+    ],
+    "/api/v1/moviefiles/{id}": [
+      "delete"
+    ],
+    "/api/v1/movies": [
+      "get",
+      "post"
+    ],
+    "/api/v1/movies/bulk": [
+      "delete",
+      "put"
+    ],
+    "/api/v1/movies/lookup": [
+      "get"
+    ],
+    "/api/v1/movies/{id}": [
+      "delete",
+      "get",
+      "put"
+    ],
+    "/api/v1/movies/{id}/files": [
+      "get"
+    ],
+    "/api/v1/movies/{id}/refresh": [
+      "post"
+    ],
+    "/api/v1/movies/{id}/rescan": [
+      "post"
+    ],
+    "/api/v1/music/rename": [
+      "get",
+      "post"
+    ],
+    "/api/v1/music/search": [
+      "post"
+    ],
+    "/api/v1/musicimport": [
+      "post"
+    ],
+    "/api/v1/musicimport/match": [
+      "post"
+    ],
+    "/api/v1/musicimport/scan": [
+      "get"
+    ],
+    "/api/v1/musicrootfolders": [
+      "get",
+      "post"
+    ],
+    "/api/v1/musicrootfolders/{id}": [
+      "delete"
+    ],
+    "/api/v1/naming/preview": [
+      "get",
+      "post"
+    ],
+    "/api/v1/parse": [
+      "post"
+    ],
+    "/api/v1/pending": [
+      "get"
+    ],
+    "/api/v1/pending/{id}": [
+      "delete"
+    ],
+    "/api/v1/pending/{id}/grab": [
+      "post"
+    ],
+    "/api/v1/profile/notifications": [
+      "get",
+      "put"
+    ],
+    "/api/v1/qualitydefinitions": [
+      "get",
+      "put"
+    ],
+    "/api/v1/qualityprofiles": [
+      "get",
+      "post"
+    ],
+    "/api/v1/qualityprofiles/{id}": [
+      "delete",
+      "get",
+      "put"
+    ],
+    "/api/v1/queue": [
+      "get"
+    ],
+    "/api/v1/queue/bulk": [
+      "delete"
+    ],
+    "/api/v1/queue/{id}": [
+      "delete"
+    ],
+    "/api/v1/queue/{id}/ignore": [
+      "post"
+    ],
+    "/api/v1/queue/{id}/import": [
+      "post"
+    ],
+    "/api/v1/radio/episodes/{id}": [
+      "get",
+      "put"
+    ],
+    "/api/v1/radio/episodes/{id}/file": [
+      "delete",
+      "put"
+    ],
+    "/api/v1/radio/episodes/{id}/releases": [
+      "get"
+    ],
+    "/api/v1/radio/episodes/{id}/search": [
+      "post"
+    ],
+    "/api/v1/radio/genres": [
+      "get"
+    ],
+    "/api/v1/radio/library/review": [
+      "get"
+    ],
+    "/api/v1/radio/naming": [
+      "get",
+      "put"
+    ],
+    "/api/v1/radio/preview": [
+      "get"
+    ],
+    "/api/v1/radio/providers": [
+      "get"
+    ],
+    "/api/v1/radio/rootfolders": [
+      "get",
+      "post"
+    ],
+    "/api/v1/radio/rootfolders/{id}": [
+      "delete"
+    ],
+    "/api/v1/radio/search": [
+      "get"
+    ],
+    "/api/v1/radio/series/{id}": [
+      "put"
+    ],
+    "/api/v1/radio/settings": [
+      "get",
+      "put"
+    ],
+    "/api/v1/radio/shows": [
+      "get",
+      "post"
+    ],
+    "/api/v1/radio/shows/{id}": [
+      "delete",
+      "get",
+      "put"
+    ],
+    "/api/v1/radio/shows/{id}/artwork": [
+      "get"
+    ],
+    "/api/v1/radio/shows/{id}/episodes": [
+      "get"
+    ],
+    "/api/v1/radio/shows/{id}/refresh": [
+      "post"
+    ],
+    "/api/v1/radio/shows/{id}/search": [
+      "post"
+    ],
+    "/api/v1/radio/stations": [
+      "get"
+    ],
+    "/api/v1/radio/stations/{id}/logo": [
+      "get"
+    ],
+    "/api/v1/releaseprofiles": [
+      "get",
+      "post"
+    ],
+    "/api/v1/releaseprofiles/{id}": [
+      "delete",
+      "get",
+      "put"
+    ],
+    "/api/v1/releases": [
+      "get"
+    ],
+    "/api/v1/releases/grab": [
+      "post"
+    ],
+    "/api/v1/remotepathmappings": [
+      "get",
+      "post"
+    ],
+    "/api/v1/remotepathmappings/{id}": [
+      "delete",
+      "put"
+    ],
+    "/api/v1/rename": [
+      "post"
+    ],
+    "/api/v1/rename/preview": [
+      "get"
+    ],
+    "/api/v1/requests": [
+      "get",
+      "post"
+    ],
+    "/api/v1/requests/count": [
+      "get"
+    ],
+    "/api/v1/requests/media": [
+      "get",
+      "post"
+    ],
+    "/api/v1/requests/media/options": [
+      "get"
+    ],
+    "/api/v1/requests/media/{id}": [
+      "delete",
+      "get",
+      "put"
+    ],
+    "/api/v1/requests/media/{id}/approve": [
+      "post"
+    ],
+    "/api/v1/requests/media/{id}/decline": [
+      "post"
+    ],
+    "/api/v1/requests/media/{id}/retry": [
+      "post"
+    ],
+    "/api/v1/requests/options": [
+      "get"
+    ],
+    "/api/v1/requests/{id}": [
+      "delete",
+      "get",
+      "put"
+    ],
+    "/api/v1/requests/{id}/approve": [
+      "post"
+    ],
+    "/api/v1/requests/{id}/decline": [
+      "post"
+    ],
+    "/api/v1/requests/{id}/retry": [
+      "post"
+    ],
+    "/api/v1/rootfolders": [
+      "get",
+      "post"
+    ],
+    "/api/v1/rootfolders/{id}": [
+      "delete"
+    ],
+    "/api/v1/search": [
+      "get",
+      "post"
+    ],
+    "/api/v1/search/books": [
+      "get"
+    ],
+    "/api/v1/search/music": [
+      "get"
+    ],
+    "/api/v1/search/radio": [
+      "get"
+    ],
+    "/api/v1/seasonpass": [
+      "post"
+    ],
+    "/api/v1/seasons/monitor": [
+      "put"
+    ],
+    "/api/v1/series": [
+      "get",
+      "post"
+    ],
+    "/api/v1/series/bulk": [
+      "delete",
+      "put"
+    ],
+    "/api/v1/series/lookup": [
+      "get"
+    ],
+    "/api/v1/series/{id}": [
+      "delete",
+      "get",
+      "put"
+    ],
+    "/api/v1/series/{id}/episodes": [
+      "get"
+    ],
+    "/api/v1/series/{id}/refresh": [
+      "post"
+    ],
+    "/api/v1/series/{id}/rescan": [
+      "post"
+    ],
+    "/api/v1/settings/books": [
+      "get",
+      "put"
+    ],
+    "/api/v1/settings/definitions": [
+      "get",
+      "put"
+    ],
+    "/api/v1/settings/history": [
+      "get",
+      "put"
+    ],
+    "/api/v1/settings/indexers": [
+      "get",
+      "put"
+    ],
+    "/api/v1/settings/mediamanagement": [
+      "get",
+      "put"
+    ],
+    "/api/v1/settings/metadata": [
+      "get",
+      "put"
+    ],
+    "/api/v1/settings/metadata/test": [
+      "post"
+    ],
+    "/api/v1/settings/music": [
+      "get",
+      "put"
+    ],
+    "/api/v1/settings/naming": [
+      "get",
+      "put"
+    ],
+    "/api/v1/settings/requests": [
+      "get",
+      "put"
+    ],
+    "/api/v1/settings/security": [
+      "get",
+      "put"
+    ],
+    "/api/v1/settings/stalled": [
+      "get",
+      "put"
+    ],
+    "/api/v1/settings/subtitles": [
+      "get",
+      "put"
+    ],
+    "/api/v1/settings/ui": [
+      "get",
+      "put"
+    ],
+    "/api/v1/setup": [
+      "get",
+      "post"
+    ],
+    "/api/v1/setup/restore": [
+      "post"
+    ],
+    "/api/v1/subtitles/{kind}/{file_id}": [
+      "get"
+    ],
+    "/api/v1/subtitles/{kind}/{file_id}/search": [
+      "post"
+    ],
+    "/api/v1/system/background-work": [
+      "get",
+      "put"
+    ],
+    "/api/v1/system/backups": [
+      "get",
+      "post"
+    ],
+    "/api/v1/system/backups/restore": [
+      "delete",
+      "post"
+    ],
+    "/api/v1/system/backups/settings": [
+      "put"
+    ],
+    "/api/v1/system/backups/{name}": [
+      "delete",
+      "get"
+    ],
+    "/api/v1/system/backups/{name}/restore": [
+      "post"
+    ],
+    "/api/v1/system/health": [
+      "get"
+    ],
+    "/api/v1/system/health/live": [
+      "get"
+    ],
+    "/api/v1/system/jobs": [
+      "get"
+    ],
+    "/api/v1/system/logs": [
+      "get"
+    ],
+    "/api/v1/system/logs/files": [
+      "get"
+    ],
+    "/api/v1/system/logs/files/{name}": [
+      "get"
+    ],
+    "/api/v1/system/migrate": [
+      "get"
+    ],
+    "/api/v1/system/migrate/pending": [
+      "delete",
+      "get"
+    ],
+    "/api/v1/system/migrate/pending/{source}": [
+      "delete"
+    ],
+    "/api/v1/system/migrate/preview": [
+      "post"
+    ],
+    "/api/v1/system/migrate/run": [
+      "post"
+    ],
+    "/api/v1/system/migrate/test": [
+      "post"
+    ],
+    "/api/v1/system/settings": [
+      "get",
+      "put"
+    ],
+    "/api/v1/system/status": [
+      "get"
+    ],
+    "/api/v1/system/tasks": [
+      "get"
+    ],
+    "/api/v1/system/tasks/{kind}/run": [
+      "post"
+    ],
+    "/api/v1/system/updates": [
+      "get"
+    ],
+    "/api/v1/system/updates/check": [
+      "post"
+    ],
+    "/api/v1/system/updates/install": [
+      "post"
+    ],
+    "/api/v1/system/updates/settings": [
+      "put"
+    ],
+    "/api/v1/tags": [
+      "get",
+      "post"
+    ],
+    "/api/v1/tags/{id}": [
+      "delete"
+    ],
+    "/api/v1/trackfiles": [
+      "get"
+    ],
+    "/api/v1/trackfiles/{id}": [
+      "delete"
+    ],
+    "/api/v1/tracks": [
+      "get"
+    ],
+    "/api/v1/users": [
+      "get",
+      "post"
+    ],
+    "/api/v1/users/import/servers": [
+      "get"
+    ],
+    "/api/v1/users/import/{media_server_id}": [
+      "get",
+      "post"
+    ],
+    "/api/v1/users/roles": [
+      "get"
+    ],
+    "/api/v1/users/{id}": [
+      "delete",
+      "get",
+      "put"
+    ],
+    "/api/v1/users/{id}/quota": [
+      "get"
+    ],
+    "/api/v1/wanted/cutoff": [
+      "get"
+    ],
+    "/api/v1/wanted/missing": [
+      "get"
+    ],
+    "/api/v1/ws": [
+      "get"
+    ],
+    "/api/v1/{kind}": [
+      "get",
+      "post"
+    ],
+    "/api/v1/{kind}/schema": [
+      "get"
+    ],
+    "/api/v1/{kind}/test": [
+      "post"
+    ],
+    "/api/v1/{kind}/{id}": [
+      "delete",
+      "get",
+      "put"
+    ],
+    "/api/v1/{kind}/{id}/test": [
+      "post"
+    ]
+  },
+  "schemas": {
+    "AddAlbumRequest": {
+      "properties": [
+        "added_by_request_id",
+        "metadata_profile_id",
+        "musicbrainz_release_group_id",
+        "quality_profile_id",
+        "root_folder_id",
+        "search_on_add",
+        "tags"
+      ],
+      "required": [
+        "musicbrainz_release_group_id"
+      ]
+    },
+    "AddArtistRequest": {
+      "properties": [
+        "metadata_profile_id",
+        "monitor",
+        "monitor_new_items",
+        "monitored",
+        "musicbrainz_id",
+        "quality_profile_id",
+        "root_folder_id",
+        "search_on_add",
+        "selected_release_group_ids",
+        "tags"
+      ],
+      "required": [
+        "metadata_profile_id",
+        "musicbrainz_id",
+        "quality_profile_id",
+        "root_folder_id"
+      ]
+    },
+    "AddAuthorRequest": {
+      "properties": [
+        "audio_quality_profile_id",
+        "audio_root_folder_id",
+        "monitor",
+        "monitor_new_items",
+        "monitored",
+        "openlibrary_id",
+        "quality_profile_id",
+        "root_folder_id",
+        "search_on_add",
+        "selected_work_ids",
+        "tags"
+      ],
+      "required": [
+        "openlibrary_id"
+      ]
+    },
+    "AddBookRequest": {
+      "properties": [
+        "added_by_request_id",
+        "audio_quality_profile_id",
+        "audio_root_folder_id",
+        "formats",
+        "openlibrary_work_id",
+        "quality_profile_id",
+        "root_folder_id",
+        "search_on_add",
+        "tags"
+      ],
+      "required": [
+        "openlibrary_work_id"
+      ]
+    },
+    "AddCustomItemRequest": {
+      "properties": [
+        "abs_item_id",
+        "image_data",
+        "image_url",
+        "kind",
+        "monitored",
+        "overview",
+        "path",
+        "quality_profile_id",
+        "root_folder_id",
+        "station",
+        "title",
+        "year"
+      ],
+      "required": [
+        "kind",
+        "title"
+      ]
+    },
+    "AddMovieRequest": {
+      "properties": [
+        "added_by_request_id",
+        "minimum_availability",
+        "monitor",
+        "path",
+        "quality_profile_id",
+        "root_folder_id",
+        "search_on_add",
+        "tags",
+        "tmdb_id"
+      ],
+      "required": [
+        "quality_profile_id",
+        "root_folder_id",
+        "tmdb_id"
+      ]
+    },
+    "AddRadioShowRequest": {
+      "properties": [
+        "external_id",
+        "follow",
+        "link",
+        "monitored",
+        "provider",
+        "quality_profile_id",
+        "root_folder_id",
+        "tags"
+      ],
+      "required": []
+    },
+    "AddSeriesRequest": {
+      "properties": [
+        "added_by_request_id",
+        "monitor",
+        "monitor_new_items",
+        "path",
+        "quality_profile_id",
+        "root_folder_id",
+        "search_cutoff_unmet",
+        "search_on_add",
+        "season_folder",
+        "seasons",
+        "series_type",
+        "tags",
+        "tmdb_id",
+        "tvdb_id"
+      ],
+      "required": [
+        "quality_profile_id",
+        "root_folder_id"
+      ]
+    },
+    "AlbumDto": {
+      "properties": [
+        "added",
+        "added_by_request_id",
+        "album_type",
+        "any_release_ok",
+        "artist_id",
+        "artist_name",
+        "disambiguation",
+        "genres",
+        "id",
+        "images",
+        "monitored",
+        "musicbrainz_release_group_id",
+        "ratings",
+        "release_date",
+        "releases",
+        "secondary_types",
+        "selected_release_id",
+        "statistics",
+        "title"
+      ],
+      "required": [
+        "added",
+        "album_type",
+        "any_release_ok",
+        "artist_id",
+        "artist_name",
+        "genres",
+        "id",
+        "images",
+        "monitored",
+        "musicbrainz_release_group_id",
+        "ratings",
+        "secondary_types",
+        "statistics",
+        "title"
+      ]
+    },
+    "AlbumEdit": {
+      "properties": [
+        "any_release_ok",
+        "monitored"
+      ],
+      "required": []
+    },
+    "AlbumLookupDto": {
+      "properties": [
+        "album_id",
+        "album_type",
+        "artist_musicbrainz_id",
+        "artist_name",
+        "cover",
+        "musicbrainz_release_group_id",
+        "secondary_types",
+        "title",
+        "year"
+      ],
+      "required": [
+        "album_type",
+        "artist_musicbrainz_id",
+        "artist_name",
+        "musicbrainz_release_group_id",
+        "secondary_types",
+        "title"
+      ]
+    },
+    "AlbumMonitorRequest": {
+      "properties": [
+        "album_ids",
+        "monitored"
+      ],
+      "required": [
+        "album_ids",
+        "monitored"
+      ]
+    },
+    "AlbumReleaseDto": {
+      "properties": [
+        "catalog_number",
+        "country",
+        "disambiguation",
+        "disc_count",
+        "format",
+        "id",
+        "label",
+        "musicbrainz_release_id",
+        "release_date",
+        "selected",
+        "status",
+        "title",
+        "track_count"
+      ],
+      "required": [
+        "disc_count",
+        "id",
+        "musicbrainz_release_id",
+        "selected",
+        "title",
+        "track_count"
+      ]
+    },
+    "AlbumSearchRequest": {
+      "properties": [
+        "ids",
+        "kind"
+      ],
+      "required": [
+        "kind"
+      ]
+    },
+    "AlbumStatisticsDto": {
+      "properties": [
+        "size_on_disk",
+        "track_count",
+        "track_file_count"
+      ],
+      "required": [
+        "size_on_disk",
+        "track_count",
+        "track_file_count"
+      ]
+    },
+    "AlbumType": {
+      "properties": [],
+      "required": []
+    },
+    "ApiErrorBody": {
+      "properties": [
+        "error",
+        "message"
+      ],
+      "required": [
+        "error",
+        "message"
+      ]
+    },
+    "ApiKeyDto": {
+      "properties": [
+        "created_at",
+        "id",
+        "last_used_at",
+        "name",
+        "prefix"
+      ],
+      "required": [
+        "created_at",
+        "id",
+        "name",
+        "prefix"
+      ]
+    },
+    "ArtistDto": {
+      "properties": [
+        "added",
+        "artist_type",
+        "country",
+        "custom",
+        "disambiguation",
+        "genres",
+        "id",
+        "images",
+        "last_refreshed",
+        "links",
+        "metadata_profile_id",
+        "monitor_new_items",
+        "monitored",
+        "musicbrainz_id",
+        "name",
+        "overview",
+        "path",
+        "quality_profile_id",
+        "root_folder_id",
+        "sort_name",
+        "statistics",
+        "tags"
+      ],
+      "required": [
+        "added",
+        "genres",
+        "id",
+        "images",
+        "links",
+        "metadata_profile_id",
+        "monitor_new_items",
+        "monitored",
+        "musicbrainz_id",
+        "name",
+        "path",
+        "quality_profile_id",
+        "root_folder_id",
+        "sort_name",
+        "statistics",
+        "tags"
+      ]
+    },
+    "ArtistEdit": {
+      "properties": [
+        "metadata_profile_id",
+        "monitor_new_items",
+        "monitored",
+        "move_files",
+        "path",
+        "quality_profile_id",
+        "root_folder_id",
+        "tags"
+      ],
+      "required": []
+    },
+    "ArtistItemDto": {
+      "properties": [
+        "artist_type",
+        "country",
+        "disambiguation",
+        "library_id",
+        "musicbrainz_id",
+        "name"
+      ],
+      "required": [
+        "musicbrainz_id",
+        "name"
+      ]
+    },
+    "ArtistJobRequest": {
+      "properties": [
+        "artist_ids"
+      ],
+      "required": []
+    },
+    "ArtistLookupDto": {
+      "properties": [
+        "artist_id",
+        "artist_type",
+        "country",
+        "disambiguation",
+        "image",
+        "musicbrainz_id",
+        "name",
+        "sort_name"
+      ],
+      "required": [
+        "musicbrainz_id",
+        "name",
+        "sort_name"
+      ]
+    },
+    "ArtistMonitor": {
+      "properties": [],
+      "required": []
+    },
+    "ArtistStatisticsDto": {
+      "properties": [
+        "album_count",
+        "size_on_disk",
+        "track_count",
+        "track_file_count"
+      ],
+      "required": [
+        "album_count",
+        "size_on_disk",
+        "track_count",
+        "track_file_count"
+      ]
+    },
+    "AudiobookDetailsDto": {
+      "properties": [
+        "abridged",
+        "asin",
+        "authors",
+        "book_id",
+        "cover_url",
+        "found",
+        "isbn",
+        "language",
+        "looked_up",
+        "narrators",
+        "publisher",
+        "recording_date",
+        "region",
+        "runtime_minutes",
+        "series",
+        "sources",
+        "title",
+        "url"
+      ],
+      "required": [
+        "authors",
+        "book_id",
+        "found",
+        "looked_up",
+        "narrators",
+        "series",
+        "sources"
+      ]
+    },
+    "AudiobookMetadataSettingsDto": {
+      "properties": [
+        "audible",
+        "audnexus",
+        "librofm",
+        "region"
+      ],
+      "required": []
+    },
+    "AuthMethodsDto": {
+      "properties": [
+        "emby",
+        "jellyfin",
+        "local",
+        "oidc",
+        "oidc_label",
+        "plex"
+      ],
+      "required": [
+        "emby",
+        "jellyfin",
+        "local",
+        "oidc",
+        "plex"
+      ]
+    },
+    "AuthorDto": {
+      "properties": [
+        "added",
+        "audio_path",
+        "audio_quality_profile_id",
+        "audio_root_folder_id",
+        "birth_date",
+        "custom",
+        "death_date",
+        "id",
+        "images",
+        "last_refreshed",
+        "links",
+        "monitor_new_items",
+        "monitored",
+        "name",
+        "openlibrary_id",
+        "overview",
+        "path",
+        "quality_profile_id",
+        "root_folder_id",
+        "sort_name",
+        "statistics",
+        "tags"
+      ],
+      "required": [
+        "added",
+        "id",
+        "images",
+        "links",
+        "monitor_new_items",
+        "monitored",
+        "name",
+        "openlibrary_id",
+        "sort_name",
+        "statistics",
+        "tags"
+      ]
+    },
+    "AuthorEdit": {
+      "properties": [
+        "audio_path",
+        "audio_quality_profile_id",
+        "audio_root_folder_id",
+        "monitor_new_items",
+        "monitored",
+        "move_files",
+        "path",
+        "quality_profile_id",
+        "root_folder_id",
+        "tags"
+      ],
+      "required": []
+    },
+    "AuthorLookupDto": {
+      "properties": [
+        "author_id",
+        "birth_date",
+        "image",
+        "name",
+        "openlibrary_id",
+        "top_work",
+        "work_count"
+      ],
+      "required": [
+        "name",
+        "openlibrary_id",
+        "work_count"
+      ]
+    },
+    "AuthorMonitor": {
+      "properties": [],
+      "required": []
+    },
+    "AuthorStatisticsDto": {
+      "properties": [
+        "audiobook_file_count",
+        "book_count",
+        "ebook_file_count",
+        "monitored_count",
+        "size_on_disk"
+      ],
+      "required": [
+        "audiobook_file_count",
+        "book_count",
+        "ebook_file_count",
+        "monitored_count",
+        "size_on_disk"
+      ]
+    },
+    "AvailabilityStatus": {
+      "properties": [],
+      "required": []
+    },
+    "BackgroundWorkDto": {
+      "properties": [
+        "pace"
+      ],
+      "required": [
+        "pace"
+      ]
+    },
+    "BackupDto": {
+      "properties": [
+        "created_at",
+        "kind",
+        "name",
+        "size_bytes",
+        "version"
+      ],
+      "required": [
+        "created_at",
+        "kind",
+        "name",
+        "size_bytes"
+      ]
+    },
+    "BackupKind": {
+      "properties": [],
+      "required": []
+    },
+    "BackupSettings": {
+      "properties": [
+        "interval_days",
+        "retention"
+      ],
+      "required": [
+        "interval_days",
+        "retention"
+      ]
+    },
+    "BackupsOverview": {
+      "properties": [
+        "backup_dir",
+        "backups",
+        "includes_secret_key",
+        "pending_restore",
+        "settings"
+      ],
+      "required": [
+        "backup_dir",
+        "backups",
+        "includes_secret_key",
+        "settings"
+      ]
+    },
+    "BlocklistDto": {
+      "properties": [
+        "date",
+        "id",
+        "indexer",
+        "media",
+        "message",
+        "protocol",
+        "quality",
+        "source_title"
+      ],
+      "required": [
+        "date",
+        "id",
+        "source_title"
+      ]
+    },
+    "BookCreditDto": {
+      "properties": [
+        "author_id",
+        "name",
+        "openlibrary_id",
+        "role"
+      ],
+      "required": [
+        "name",
+        "openlibrary_id"
+      ]
+    },
+    "BookDto": {
+      "properties": [
+        "added",
+        "added_by_request_id",
+        "asin",
+        "audiobook_file",
+        "author_id",
+        "author_name",
+        "credits",
+        "ebook_file",
+        "genres",
+        "id",
+        "images",
+        "isbn13",
+        "language",
+        "monitored_audiobook",
+        "monitored_ebook",
+        "openlibrary_work_id",
+        "overview",
+        "page_count",
+        "ratings",
+        "release_date",
+        "series",
+        "sort_title",
+        "subtitle",
+        "title",
+        "year"
+      ],
+      "required": [
+        "added",
+        "author_id",
+        "author_name",
+        "credits",
+        "genres",
+        "id",
+        "images",
+        "monitored_audiobook",
+        "monitored_ebook",
+        "openlibrary_work_id",
+        "ratings",
+        "series",
+        "sort_title",
+        "title"
+      ]
+    },
+    "BookEdit": {
+      "properties": [
+        "monitored_audiobook",
+        "monitored_ebook",
+        "preferred_edition_id"
+      ],
+      "required": []
+    },
+    "BookFileDto": {
+      "properties": [
+        "bitrate_kbps",
+        "book_id",
+        "custom_format_ids",
+        "custom_format_score",
+        "custom_formats",
+        "cutoff_met",
+        "date_added",
+        "duration_seconds",
+        "edition_id",
+        "format",
+        "id",
+        "narrator",
+        "original_path",
+        "parts",
+        "path",
+        "quality",
+        "quality_name",
+        "relative_path",
+        "release_group",
+        "scene_name",
+        "size"
+      ],
+      "required": [
+        "book_id",
+        "custom_format_ids",
+        "custom_format_score",
+        "custom_formats",
+        "cutoff_met",
+        "date_added",
+        "format",
+        "id",
+        "parts",
+        "path",
+        "quality",
+        "quality_name",
+        "relative_path",
+        "size"
+      ]
+    },
+    "BookFilePartDto": {
+      "properties": [
+        "duration_ms",
+        "relative_path",
+        "size"
+      ],
+      "required": [
+        "relative_path",
+        "size"
+      ]
+    },
+    "BookImportCandidateDto": {
+      "properties": [
+        "folder",
+        "guessed_author",
+        "kind",
+        "lookup_error",
+        "path",
+        "suggestions"
+      ],
+      "required": [
+        "folder",
+        "kind",
+        "path",
+        "suggestions"
+      ]
+    },
+    "BookImportItem": {
+      "properties": [
+        "audio_quality_profile_id",
+        "monitor",
+        "openlibrary_id",
+        "path",
+        "quality_profile_id",
+        "tags"
+      ],
+      "required": [
+        "openlibrary_id",
+        "path"
+      ]
+    },
+    "BookLibraryImportRequest": {
+      "properties": [
+        "items",
+        "root_folder_id"
+      ],
+      "required": [
+        "items",
+        "root_folder_id"
+      ]
+    },
+    "BookLookupDto": {
+      "properties": [
+        "author_name",
+        "author_openlibrary_id",
+        "book_id",
+        "cover",
+        "isbn13",
+        "openlibrary_work_id",
+        "title",
+        "year"
+      ],
+      "required": [
+        "openlibrary_work_id",
+        "title"
+      ]
+    },
+    "BookMonitorRequest": {
+      "properties": [
+        "book_ids",
+        "format",
+        "monitored"
+      ],
+      "required": [
+        "book_ids",
+        "monitored"
+      ]
+    },
+    "BookNamingDto": {
+      "properties": [
+        "audiobook_file",
+        "audiobook_folder",
+        "audiobook_part_file",
+        "author_folder",
+        "ebook_file",
+        "rename"
+      ],
+      "required": []
+    },
+    "BookSearchPageDto": {
+      "properties": [
+        "results"
+      ],
+      "required": [
+        "results"
+      ]
+    },
+    "BookSearchRequest": {
+      "properties": [
+        "format",
+        "ids",
+        "kind"
+      ],
+      "required": [
+        "kind"
+      ]
+    },
+    "BookSeriesDto": {
+      "properties": [
+        "books",
+        "id",
+        "title"
+      ],
+      "required": [
+        "books",
+        "id",
+        "title"
+      ]
+    },
+    "BookSeriesRefDto": {
+      "properties": [
+        "id",
+        "position",
+        "title"
+      ],
+      "required": [
+        "id",
+        "title"
+      ]
+    },
+    "BookSettingsDto": {
+      "properties": [
+        "audiobook_metadata",
+        "calibre",
+        "metadata_language",
+        "naming",
+        "write_covers",
+        "write_metadata"
+      ],
+      "required": []
+    },
+    "BookSubjectDto": {
+      "properties": [
+        "audiobooks",
+        "featured",
+        "group",
+        "id",
+        "name"
+      ],
+      "required": [
+        "audiobooks",
+        "featured",
+        "group",
+        "id",
+        "name"
+      ]
+    },
+    "BookSubjectGroup": {
+      "properties": [],
+      "required": []
+    },
+    "BuiltinFormatDto": {
+      "properties": [
+        "format",
+        "key"
+      ],
+      "required": [
+        "key"
+      ]
+    },
+    "BulkDeleteRequest": {
+      "properties": [
+        "delete_files",
+        "ids"
+      ],
+      "required": [
+        "ids"
+      ]
+    },
+    "BulkIdsRequest": {
+      "properties": [
+        "ids"
+      ],
+      "required": []
+    },
+    "CalendarEntryDto": {
+      "properties": [
+        "date",
+        "episode_id",
+        "episode_number",
+        "episode_title",
+        "has_file",
+        "kind",
+        "monitored",
+        "movie_id",
+        "network",
+        "poster",
+        "quality",
+        "release_kind",
+        "season_number",
+        "series_id",
+        "status",
+        "title",
+        "year"
+      ],
+      "required": [
+        "date",
+        "has_file",
+        "kind",
+        "monitored",
+        "release_kind",
+        "status",
+        "title"
+      ]
+    },
+    "CalendarKind": {
+      "properties": [],
+      "required": []
+    },
+    "CalendarStatus": {
+      "properties": [],
+      "required": []
+    },
+    "CalendarView": {
+      "properties": [],
+      "required": []
+    },
+    "CalibreSettingsDto": {
+      "properties": [
+        "calibredb_path",
+        "enabled",
+        "library_path"
+      ],
+      "required": []
+    },
+    "CastDto": {
+      "properties": [
+        "character",
+        "name",
+        "profile_url",
+        "tmdb_id"
+      ],
+      "required": [
+        "name",
+        "tmdb_id"
+      ]
+    },
+    "CategoryDto": {
+      "properties": [
+        "id",
+        "name",
+        "subcategories"
+      ],
+      "required": [
+        "id",
+        "name",
+        "subcategories"
+      ]
+    },
+    "ChooseReleaseRequest": {
+      "properties": [
+        "release_id"
+      ],
+      "required": [
+        "release_id"
+      ]
+    },
+    "CollectionDto": {
+      "properties": [
+        "id",
+        "images",
+        "minimum_availability",
+        "missing_movies",
+        "monitored",
+        "movies",
+        "overview",
+        "quality_profile_id",
+        "root_folder_id",
+        "search_on_add",
+        "tags",
+        "title",
+        "tmdb_id"
+      ],
+      "required": [
+        "id",
+        "images",
+        "minimum_availability",
+        "missing_movies",
+        "monitored",
+        "movies",
+        "quality_profile_id",
+        "root_folder_id",
+        "search_on_add",
+        "tags",
+        "title",
+        "tmdb_id"
+      ]
+    },
+    "CollectionEdit": {
+      "properties": [
+        "minimum_availability",
+        "monitored",
+        "quality_profile_id",
+        "root_folder_id",
+        "search_on_add",
+        "tags"
+      ],
+      "required": []
+    },
+    "CollectionMovieDto": {
+      "properties": [
+        "has_file",
+        "monitored",
+        "movie_id",
+        "overview",
+        "poster",
+        "title",
+        "tmdb_id",
+        "year"
+      ],
+      "required": [
+        "has_file",
+        "monitored",
+        "title",
+        "tmdb_id"
+      ]
+    },
+    "CollectionRefDto": {
+      "properties": [
+        "backdrop",
+        "name",
+        "poster",
+        "tmdb_id"
+      ],
+      "required": [
+        "name",
+        "tmdb_id"
+      ]
+    },
+    "ColonReplacement": {
+      "properties": [],
+      "required": []
+    },
+    "CommandRequest": {
+      "properties": [
+        "name",
+        "show_ids"
+      ],
+      "required": [
+        "name"
+      ]
+    },
+    "CompanyDto": {
+      "properties": [
+        "id",
+        "logo_url",
+        "name"
+      ],
+      "required": [
+        "id",
+        "name"
+      ]
+    },
+    "ContentDetailDto": {
+      "properties": [],
+      "required": []
+    },
+    "ContentItemDto": {
+      "properties": [
+        "album_type",
+        "availability",
+        "cover",
+        "foreign_id",
+        "kind",
+        "library_id",
+        "request",
+        "subtitle",
+        "subtitle_id",
+        "title",
+        "year"
+      ],
+      "required": [
+        "availability",
+        "foreign_id",
+        "kind",
+        "title"
+      ]
+    },
+    "ContentRequestAbilityDto": {
+      "properties": [
+        "can_request",
+        "can_request_advanced",
+        "default_formats",
+        "formats",
+        "reason"
+      ],
+      "required": [
+        "can_request",
+        "can_request_advanced",
+        "default_formats",
+        "formats"
+      ]
+    },
+    "ContentRequestBriefDto": {
+      "properties": [
+        "created_at",
+        "formats",
+        "id",
+        "requested_by",
+        "status"
+      ],
+      "required": [
+        "created_at",
+        "formats",
+        "id",
+        "requested_by",
+        "status"
+      ]
+    },
+    "ContentRequestDto": {
+      "properties": [
+        "album_id",
+        "approved_at",
+        "artist_id",
+        "author_id",
+        "available_at",
+        "book_id",
+        "created_at",
+        "decline_reason",
+        "failure_reason",
+        "foreign_id",
+        "formats",
+        "id",
+        "kind",
+        "modified_by",
+        "poster",
+        "profile_id",
+        "radio_show_id",
+        "requested_by",
+        "root_folder_id",
+        "status",
+        "subtitle",
+        "tags",
+        "title",
+        "updated_at",
+        "year"
+      ],
+      "required": [
+        "created_at",
+        "foreign_id",
+        "formats",
+        "id",
+        "kind",
+        "requested_by",
+        "status",
+        "tags",
+        "title",
+        "updated_at"
+      ]
+    },
+    "ContentRequestKind": {
+      "properties": [],
+      "required": []
+    },
+    "ContentRequestPageDto": {
+      "properties": [
+        "items",
+        "page",
+        "page_size",
+        "total"
+      ],
+      "required": [
+        "items",
+        "page",
+        "page_size",
+        "total"
+      ]
+    },
+    "ContentRootFolderDto": {
+      "properties": [
+        "accessible",
+        "free_space",
+        "id",
+        "kind",
+        "path",
+        "total_space",
+        "unmapped_folders"
+      ],
+      "required": [
+        "accessible",
+        "id",
+        "kind",
+        "path",
+        "unmapped_folders"
+      ]
+    },
+    "ContentRowDto": {
+      "properties": [
+        "results"
+      ],
+      "required": [
+        "results"
+      ]
+    },
+    "ContentSearchKind": {
+      "properties": [],
+      "required": []
+    },
+    "CreateApiKeyRequest": {
+      "properties": [
+        "name"
+      ],
+      "required": [
+        "name"
+      ]
+    },
+    "CreateCommentDto": {
+      "properties": [
+        "message"
+      ],
+      "required": [
+        "message"
+      ]
+    },
+    "CreateContentRequestDto": {
+      "properties": [
+        "foreign_id",
+        "formats",
+        "kind",
+        "profile_id",
+        "root_folder_id",
+        "tags",
+        "user_id"
+      ],
+      "required": [
+        "foreign_id",
+        "kind"
+      ]
+    },
+    "CreateContentRootFolderRequest": {
+      "properties": [
+        "kind",
+        "path"
+      ],
+      "required": [
+        "kind",
+        "path"
+      ]
+    },
+    "CreateExclusionRequest": {
+      "properties": [
+        "kind",
+        "title",
+        "tmdb_id",
+        "year"
+      ],
+      "required": [
+        "kind",
+        "title",
+        "tmdb_id"
+      ]
+    },
+    "CreateIssueDto": {
+      "properties": [
+        "episode",
+        "issue_type",
+        "kind",
+        "message",
+        "season",
+        "tmdb_id"
+      ],
+      "required": [
+        "issue_type",
+        "kind",
+        "message",
+        "tmdb_id"
+      ]
+    },
+    "CreateMusicExclusionRequest": {
+      "properties": [
+        "kind",
+        "musicbrainz_id",
+        "name"
+      ],
+      "required": [
+        "kind",
+        "musicbrainz_id",
+        "name"
+      ]
+    },
+    "CreateRequestDto": {
+      "properties": [
+        "is_4k",
+        "kind",
+        "profile_id",
+        "root_folder_id",
+        "seasons",
+        "tags",
+        "tmdb_id",
+        "user_id"
+      ],
+      "required": [
+        "kind",
+        "tmdb_id"
+      ]
+    },
+    "CreateRootFolderRequest": {
+      "properties": [
+        "media_kind",
+        "path"
+      ],
+      "required": [
+        "media_kind",
+        "path"
+      ]
+    },
+    "CreateUserDto": {
+      "properties": [
+        "book_quota_days",
+        "book_quota_limit",
+        "display_name",
+        "email",
+        "movie_quota_days",
+        "movie_quota_limit",
+        "music_quota_days",
+        "music_quota_limit",
+        "password",
+        "permissions",
+        "tv_quota_days",
+        "tv_quota_limit",
+        "username"
+      ],
+      "required": [
+        "password",
+        "username"
+      ]
+    },
+    "CreatedApiKey": {
+      "properties": [
+        "api_key",
+        "key"
+      ],
+      "required": [
+        "api_key",
+        "key"
+      ]
+    },
+    "CrewDto": {
+      "properties": [
+        "job",
+        "name",
+        "profile_url",
+        "tmdb_id"
+      ],
+      "required": [
+        "job",
+        "name",
+        "tmdb_id"
+      ]
+    },
+    "CustomItemDto": {
+      "properties": [
+        "id",
+        "kind",
+        "path",
+        "title"
+      ],
+      "required": [
+        "id",
+        "kind",
+        "title"
+      ]
+    },
+    "CustomItemEdit": {
+      "properties": [
+        "image_data",
+        "image_url",
+        "overview",
+        "remove_image",
+        "station",
+        "title",
+        "year"
+      ],
+      "required": []
+    },
+    "CustomItemKind": {
+      "properties": [],
+      "required": []
+    },
+    "CustomItemMatch": {
+      "properties": [
+        "musicbrainz_id",
+        "openlibrary_id",
+        "tmdb_id",
+        "tvdb_id"
+      ],
+      "required": []
+    },
+    "DateFormat": {
+      "properties": [],
+      "required": []
+    },
+    "DeclineRequestDto": {
+      "properties": [
+        "reason"
+      ],
+      "required": []
+    },
+    "DefinitionLoadErrorDto": {
+      "properties": [
+        "error",
+        "file",
+        "id",
+        "source"
+      ],
+      "required": [
+        "error",
+        "file",
+        "id",
+        "source"
+      ]
+    },
+    "DefinitionSource": {
+      "properties": [],
+      "required": []
+    },
+    "DefinitionsSettingsDto": {
+      "properties": [
+        "auto_update_hours",
+        "commit",
+        "enabled",
+        "etag",
+        "last_check",
+        "last_error",
+        "last_sync",
+        "schema_version",
+        "source_url",
+        "upstream_count"
+      ],
+      "required": []
+    },
+    "DefinitionsStatusDto": {
+      "properties": [
+        "auto_update_hours",
+        "commit",
+        "custom_count",
+        "custom_dir",
+        "enabled",
+        "failed",
+        "last_check",
+        "last_error",
+        "last_sync",
+        "loaded",
+        "overridden",
+        "schema_version",
+        "source_url",
+        "syncing",
+        "upstream_count"
+      ],
+      "required": [
+        "auto_update_hours",
+        "custom_count",
+        "custom_dir",
+        "enabled",
+        "failed",
+        "loaded",
+        "overridden",
+        "schema_version",
+        "source_url",
+        "syncing",
+        "upstream_count"
+      ]
+    },
+    "DirectDownload": {
+      "properties": [
+        "created_at",
+        "id",
+        "message",
+        "output_dir",
+        "progress",
+        "request",
+        "state",
+        "updated_at"
+      ],
+      "required": [
+        "created_at",
+        "id",
+        "message",
+        "output_dir",
+        "request",
+        "state",
+        "updated_at"
+      ]
+    },
+    "DirectHealth": {
+      "properties": [
+        "available",
+        "detail",
+        "tool"
+      ],
+      "required": [
+        "available",
+        "detail",
+        "tool"
+      ]
+    },
+    "DirectPreview": {
+      "properties": [
+        "items",
+        "title",
+        "truncated"
+      ],
+      "required": [
+        "items",
+        "title",
+        "truncated"
+      ]
+    },
+    "DirectRequest": {
+      "properties": [
+        "format",
+        "max_height",
+        "mode",
+        "playlist",
+        "source",
+        "spotify_quality",
+        "url"
+      ],
+      "required": [
+        "format",
+        "mode",
+        "playlist",
+        "source",
+        "url"
+      ]
+    },
+    "DirectSettings": {
+      "properties": [
+        "enabled",
+        "ffmpeg",
+        "output_dir",
+        "spotify_credentials",
+        "yt_dlp"
+      ],
+      "required": []
+    },
+    "DirectSource": {
+      "properties": [],
+      "required": []
+    },
+    "DiscoverItemDto": {
+      "properties": [
+        "availability",
+        "backdrop",
+        "genre_ids",
+        "imdb_id",
+        "kind",
+        "original_language",
+        "original_title",
+        "overview",
+        "popularity",
+        "poster",
+        "release_date",
+        "request",
+        "request_4k",
+        "title",
+        "tmdb_id",
+        "tvdb_id",
+        "vote_average",
+        "vote_count",
+        "year"
+      ],
+      "required": [
+        "availability",
+        "genre_ids",
+        "kind",
+        "popularity",
+        "title",
+        "tmdb_id",
+        "vote_average",
+        "vote_count"
+      ]
+    },
+    "DiscoverPageDto": {
+      "properties": [
+        "page",
+        "results",
+        "total_pages",
+        "total_results"
+      ],
+      "required": [
+        "page",
+        "results",
+        "total_pages",
+        "total_results"
+      ]
+    },
+    "DownloadMode": {
+      "properties": [],
+      "required": []
+    },
+    "EditionDto": {
+      "properties": [
+        "asin",
+        "book_id",
+        "id",
+        "images",
+        "is_audiobook",
+        "isbn10",
+        "isbn13",
+        "language",
+        "monitored",
+        "openlibrary_edition_id",
+        "page_count",
+        "physical_format",
+        "publish_date",
+        "publisher",
+        "title"
+      ],
+      "required": [
+        "book_id",
+        "id",
+        "images",
+        "is_audiobook",
+        "monitored",
+        "openlibrary_edition_id",
+        "title"
+      ]
+    },
+    "EnqueuedJob": {
+      "properties": [
+        "job_id"
+      ],
+      "required": []
+    },
+    "EpisodeDto": {
+      "properties": [
+        "absolute_number",
+        "air_date",
+        "air_date_utc",
+        "episode_file",
+        "episode_file_id",
+        "episode_number",
+        "finale",
+        "has_file",
+        "id",
+        "monitored",
+        "overview",
+        "runtime_minutes",
+        "scene_absolute_number",
+        "scene_episode_number",
+        "scene_season_number",
+        "season_number",
+        "series_id",
+        "still",
+        "title"
+      ],
+      "required": [
+        "episode_number",
+        "has_file",
+        "id",
+        "monitored",
+        "season_number",
+        "series_id"
+      ]
+    },
+    "EpisodeFileDto": {
+      "properties": [],
+      "required": []
+    },
+    "EpisodeMonitorRequest": {
+      "properties": [
+        "episode_ids",
+        "monitored"
+      ],
+      "required": [
+        "episode_ids",
+        "monitored"
+      ]
+    },
+    "EpisodeRefDto": {
+      "properties": [
+        "episode_number",
+        "id",
+        "season_number",
+        "title"
+      ],
+      "required": [
+        "episode_number",
+        "id",
+        "season_number"
+      ]
+    },
+    "ExternalUserDto": {
+      "properties": [
+        "avatar_url",
+        "email",
+        "existing_user_id",
+        "external_id",
+        "is_admin",
+        "username"
+      ],
+      "required": [
+        "external_id",
+        "is_admin",
+        "username"
+      ]
+    },
+    "FirstDayOfWeek": {
+      "properties": [],
+      "required": []
+    },
+    "FormatRefDto": {
+      "properties": [
+        "id",
+        "name"
+      ],
+      "required": [
+        "id",
+        "name"
+      ]
+    },
+    "GenreDto": {
+      "properties": [
+        "id",
+        "name"
+      ],
+      "required": [
+        "id",
+        "name"
+      ]
+    },
+    "GrabRequest": {
+      "properties": [
+        "download_client_id",
+        "download_url",
+        "episode_ids",
+        "force",
+        "guid",
+        "indexer_id",
+        "movie_id",
+        "title"
+      ],
+      "required": [
+        "guid",
+        "indexer_id"
+      ]
+    },
+    "GrabResponse": {
+      "properties": [
+        "download_client",
+        "download_id",
+        "queue_id"
+      ],
+      "required": [
+        "download_client",
+        "download_id",
+        "queue_id"
+      ]
+    },
+    "HealthCheck": {
+      "properties": [
+        "level",
+        "message",
+        "source"
+      ],
+      "required": [
+        "level",
+        "message",
+        "source"
+      ]
+    },
+    "HealthLevel": {
+      "properties": [],
+      "required": []
+    },
+    "HealthReport": {
+      "properties": [
+        "checks",
+        "status"
+      ],
+      "required": [
+        "checks",
+        "status"
+      ]
+    },
+    "HistoryDeleteResult": {
+      "properties": [
+        "removed"
+      ],
+      "required": [
+        "removed"
+      ]
+    },
+    "HistoryDto": {
+      "properties": [
+        "custom_formats",
+        "data",
+        "date",
+        "download_client",
+        "download_id",
+        "episode",
+        "event_type",
+        "format_score",
+        "id",
+        "indexer",
+        "languages",
+        "media",
+        "quality",
+        "source_title"
+      ],
+      "required": [
+        "custom_formats",
+        "data",
+        "date",
+        "event_type",
+        "format_score",
+        "id",
+        "languages",
+        "source_title"
+      ]
+    },
+    "HistorySettings": {
+      "properties": [
+        "keep_days"
+      ],
+      "required": []
+    },
+    "ImagesDto": {
+      "properties": [
+        "backdrop",
+        "logo",
+        "poster"
+      ],
+      "required": []
+    },
+    "ImportCandidateDto": {
+      "properties": [
+        "file_count",
+        "folder",
+        "lookup_error",
+        "media_kind",
+        "parsed_title",
+        "parsed_year",
+        "size",
+        "suggestions"
+      ],
+      "required": [
+        "file_count",
+        "folder",
+        "media_kind",
+        "parsed_title",
+        "size",
+        "suggestions"
+      ]
+    },
+    "ImportErrorDto": {
+      "properties": [
+        "message",
+        "path"
+      ],
+      "required": [
+        "message",
+        "path"
+      ]
+    },
+    "ImportListExclusionDto": {
+      "properties": [
+        "created_at",
+        "id",
+        "kind",
+        "title",
+        "tmdb_id",
+        "year"
+      ],
+      "required": [
+        "created_at",
+        "id",
+        "kind",
+        "title",
+        "tmdb_id"
+      ]
+    },
+    "ImportListKindDto": {
+      "properties": [
+        "content",
+        "implementation"
+      ],
+      "required": [
+        "content",
+        "implementation"
+      ]
+    },
+    "ImportListStatusDto": {
+      "properties": [
+        "items_added",
+        "items_found",
+        "last_error",
+        "last_sync",
+        "list_id"
+      ],
+      "required": [
+        "items_added",
+        "items_found",
+        "last_sync",
+        "list_id"
+      ]
+    },
+    "ImportListSyncRequest": {
+      "properties": [
+        "list_ids"
+      ],
+      "required": []
+    },
+    "ImportMode": {
+      "properties": [],
+      "required": []
+    },
+    "ImportServerDto": {
+      "properties": [
+        "id",
+        "kind",
+        "name"
+      ],
+      "required": [
+        "id",
+        "kind",
+        "name"
+      ]
+    },
+    "ImportUsersDto": {
+      "properties": [
+        "external_ids",
+        "permissions"
+      ],
+      "required": []
+    },
+    "ImportUsersResultDto": {
+      "properties": [
+        "imported",
+        "skipped"
+      ],
+      "required": [
+        "imported",
+        "skipped"
+      ]
+    },
+    "ImportedFormatDto": {
+      "properties": [
+        "default_score",
+        "format",
+        "trash_id"
+      ],
+      "required": [
+        "format"
+      ]
+    },
+    "IndexerSearchOutcome": {
+      "properties": [
+        "count",
+        "elapsed_ms",
+        "error",
+        "indexer_id",
+        "name"
+      ],
+      "required": [
+        "count",
+        "elapsed_ms",
+        "indexer_id",
+        "name"
+      ]
+    },
+    "IndexerSearchResponse": {
+      "properties": [
+        "indexers",
+        "releases"
+      ],
+      "required": [
+        "indexers",
+        "releases"
+      ]
+    },
+    "IndexerSettingsDto": {
+      "properties": [
+        "allow_private_addresses",
+        "flaresolverr_url",
+        "proxy",
+        "rss_interval_minutes"
+      ],
+      "required": []
+    },
+    "IndexerStatsDto": {
+      "properties": [
+        "avg_response_ms",
+        "enabled",
+        "failures",
+        "grabs",
+        "indexer_id",
+        "name",
+        "queries",
+        "rss_queries",
+        "status"
+      ],
+      "required": [
+        "avg_response_ms",
+        "enabled",
+        "failures",
+        "grabs",
+        "indexer_id",
+        "name",
+        "queries",
+        "rss_queries",
+        "status"
+      ]
+    },
+    "IndexerStatusDto": {
+      "properties": [
+        "disabled_until",
+        "failure_count",
+        "last_failure_reason"
+      ],
+      "required": [
+        "failure_count"
+      ]
+    },
+    "InstallKind": {
+      "properties": [],
+      "required": []
+    },
+    "InstallUpdateRequest": {
+      "properties": [
+        "version"
+      ],
+      "required": [
+        "version"
+      ]
+    },
+    "IssueCommentDto": {
+      "properties": [
+        "created_at",
+        "id",
+        "message",
+        "user"
+      ],
+      "required": [
+        "created_at",
+        "id",
+        "message",
+        "user"
+      ]
+    },
+    "IssueCountsDto": {
+      "properties": [
+        "audio",
+        "open",
+        "other",
+        "resolved",
+        "subtitles",
+        "total",
+        "video"
+      ],
+      "required": [
+        "audio",
+        "open",
+        "other",
+        "resolved",
+        "subtitles",
+        "total",
+        "video"
+      ]
+    },
+    "IssueDto": {
+      "properties": [
+        "comment_count",
+        "comments",
+        "created_at",
+        "episode",
+        "id",
+        "issue_type",
+        "kind",
+        "message",
+        "poster",
+        "reported_by",
+        "resolved_at",
+        "resolved_by",
+        "season",
+        "status",
+        "title",
+        "tmdb_id",
+        "updated_at",
+        "year"
+      ],
+      "required": [
+        "comment_count",
+        "comments",
+        "created_at",
+        "id",
+        "issue_type",
+        "kind",
+        "message",
+        "reported_by",
+        "status",
+        "title",
+        "tmdb_id",
+        "updated_at"
+      ]
+    },
+    "IssuePageDto": {
+      "properties": [
+        "items",
+        "page",
+        "page_size",
+        "total"
+      ],
+      "required": [
+        "items",
+        "page",
+        "page_size",
+        "total"
+      ]
+    },
+    "IssueStatus": {
+      "properties": [],
+      "required": []
+    },
+    "IssueType": {
+      "properties": [],
+      "required": []
+    },
+    "JobDto": {
+      "properties": [
+        "attempts",
+        "created_at",
+        "error",
+        "finished_at",
+        "id",
+        "kind",
+        "started_at",
+        "status"
+      ],
+      "required": [
+        "attempts",
+        "created_at",
+        "id",
+        "kind",
+        "status"
+      ]
+    },
+    "LibraryImportItem": {
+      "properties": [
+        "minimum_availability",
+        "monitor",
+        "monitored",
+        "path",
+        "quality_profile_id",
+        "season_folder",
+        "series_type",
+        "tags",
+        "tmdb_id"
+      ],
+      "required": [
+        "path",
+        "quality_profile_id",
+        "tmdb_id"
+      ]
+    },
+    "LibraryImportMatchRequest": {
+      "properties": [
+        "paths",
+        "root_folder_id"
+      ],
+      "required": [
+        "paths",
+        "root_folder_id"
+      ]
+    },
+    "LibraryImportRequest": {
+      "properties": [
+        "items",
+        "root_folder_id",
+        "search_on_add"
+      ],
+      "required": [
+        "items",
+        "root_folder_id"
+      ]
+    },
+    "LibraryImportResult": {
+      "properties": [
+        "added",
+        "errors"
+      ],
+      "required": [
+        "added",
+        "errors"
+      ]
+    },
+    "LibrarySearchKind": {
+      "properties": [],
+      "required": []
+    },
+    "LibraryStats": {
+      "properties": [
+        "movies",
+        "recently_added",
+        "root_folders",
+        "series",
+        "total_size_on_disk"
+      ],
+      "required": [
+        "movies",
+        "recently_added",
+        "root_folders",
+        "series",
+        "total_size_on_disk"
+      ]
+    },
+    "LibraryView": {
+      "properties": [],
+      "required": []
+    },
+    "LogEntryDto": {
+      "properties": [
+        "level",
+        "message",
+        "target",
+        "time"
+      ],
+      "required": [
+        "message"
+      ]
+    },
+    "LogFileDto": {
+      "properties": [
+        "modified",
+        "name",
+        "size_bytes"
+      ],
+      "required": [
+        "modified",
+        "name",
+        "size_bytes"
+      ]
+    },
+    "LogLevel": {
+      "properties": [],
+      "required": []
+    },
+    "LoginRequest": {
+      "properties": [
+        "password",
+        "remember_me",
+        "username"
+      ],
+      "required": [
+        "password",
+        "username"
+      ]
+    },
+    "LogsDto": {
+      "properties": [
+        "entries",
+        "file",
+        "truncated"
+      ],
+      "required": [
+        "entries",
+        "truncated"
+      ]
+    },
+    "LookupResult": {
+      "properties": [
+        "backdrop",
+        "imdb_id",
+        "in_library",
+        "kind",
+        "library_id",
+        "original_title",
+        "overview",
+        "popularity",
+        "poster",
+        "title",
+        "tmdb_id",
+        "tvdb_id",
+        "vote_average",
+        "year"
+      ],
+      "required": [
+        "in_library",
+        "kind",
+        "popularity",
+        "title",
+        "vote_average"
+      ]
+    },
+    "ManualImportFile": {
+      "properties": [
+        "download_id",
+        "episode_ids",
+        "languages",
+        "movie_id",
+        "path",
+        "quality",
+        "release_group",
+        "series_id"
+      ],
+      "required": [
+        "path"
+      ]
+    },
+    "ManualImportItemDto": {
+      "properties": [
+        "download_id",
+        "episodes",
+        "languages",
+        "media",
+        "path",
+        "quality",
+        "rejections",
+        "relative_path",
+        "release_group",
+        "season_number",
+        "size"
+      ],
+      "required": [
+        "episodes",
+        "languages",
+        "path",
+        "quality",
+        "rejections",
+        "relative_path",
+        "size"
+      ]
+    },
+    "ManualImportRequest": {
+      "properties": [
+        "files",
+        "import_mode"
+      ],
+      "required": [
+        "files"
+      ]
+    },
+    "MatchedFormatDto": {
+      "properties": [
+        "id",
+        "name",
+        "score"
+      ],
+      "required": [
+        "id",
+        "name",
+        "score"
+      ]
+    },
+    "MediaDetailDto": {
+      "properties": [
+        "availability",
+        "backdrop",
+        "cast",
+        "certification",
+        "cinema_date",
+        "collection",
+        "companies",
+        "crew",
+        "digital_date",
+        "genres",
+        "homepage",
+        "imdb_id",
+        "kind",
+        "last_air_date",
+        "library_id",
+        "logo",
+        "next_air_date",
+        "original_language",
+        "original_title",
+        "overview",
+        "physical_date",
+        "poster",
+        "recommendations",
+        "release_date",
+        "request_ability",
+        "requests",
+        "runtime_minutes",
+        "seasons",
+        "similar",
+        "status",
+        "tagline",
+        "title",
+        "tmdb_id",
+        "trailer_url",
+        "tvdb_id",
+        "videos",
+        "vote_average",
+        "vote_count",
+        "year"
+      ],
+      "required": [
+        "availability",
+        "cast",
+        "companies",
+        "crew",
+        "genres",
+        "kind",
+        "recommendations",
+        "request_ability",
+        "requests",
+        "seasons",
+        "similar",
+        "status",
+        "title",
+        "tmdb_id",
+        "videos",
+        "vote_average",
+        "vote_count"
+      ]
+    },
+    "MediaFileDto": {
+      "properties": [
+        "custom_format_ids",
+        "custom_format_score",
+        "custom_formats",
+        "cutoff_met",
+        "date_added",
+        "edition",
+        "id",
+        "languages",
+        "media_info",
+        "original_path",
+        "path",
+        "quality",
+        "quality_name",
+        "relative_path",
+        "release_group",
+        "scene_name",
+        "size"
+      ],
+      "required": [
+        "custom_format_ids",
+        "custom_format_score",
+        "custom_formats",
+        "cutoff_met",
+        "date_added",
+        "id",
+        "languages",
+        "path",
+        "quality",
+        "quality_name",
+        "relative_path",
+        "size"
+      ]
+    },
+    "MediaInfoDto": {
+      "properties": [
+        "audio_channels",
+        "audio_codec",
+        "audio_languages",
+        "audio_stream_count",
+        "bit_depth",
+        "container",
+        "duration_secs",
+        "fps",
+        "hdr",
+        "height",
+        "overall_bitrate",
+        "subtitle_languages",
+        "video_bitrate",
+        "video_codec",
+        "width"
+      ],
+      "required": [
+        "audio_languages",
+        "audio_stream_count",
+        "container",
+        "hdr",
+        "subtitle_languages"
+      ]
+    },
+    "MediaManagementSettings": {
+      "properties": [
+        "analyze_video_files",
+        "chown_gid",
+        "chown_uid",
+        "create_empty_folders",
+        "delete_empty_folders",
+        "dir_mode",
+        "extra_file_extensions",
+        "ffprobe_path",
+        "file_mode",
+        "import_extra_files",
+        "import_mode",
+        "minimum_free_space_mb",
+        "recycle_bin_path",
+        "recycle_bin_retention_days",
+        "rescan_after_refresh",
+        "set_permissions",
+        "skip_free_space_check",
+        "unmonitor_deleted"
+      ],
+      "required": []
+    },
+    "MediaRefDto": {
+      "properties": [
+        "book_format",
+        "id",
+        "kind",
+        "show_id",
+        "subtitle",
+        "title",
+        "year"
+      ],
+      "required": [
+        "id",
+        "kind",
+        "title"
+      ]
+    },
+    "MediaServerAvailabilityDto": {
+      "properties": [
+        "movies_available",
+        "movies_total",
+        "series_available",
+        "series_total",
+        "servers"
+      ],
+      "required": [
+        "movies_available",
+        "movies_total",
+        "series_available",
+        "series_total",
+        "servers"
+      ]
+    },
+    "MediaServerLoginDto": {
+      "properties": [
+        "password",
+        "remember_me",
+        "username"
+      ],
+      "required": [
+        "password",
+        "username"
+      ]
+    },
+    "MediaServerSyncDto": {
+      "properties": [
+        "items_total",
+        "last_error",
+        "movies_matched",
+        "name",
+        "series_matched",
+        "server_id",
+        "synced_at"
+      ],
+      "required": [
+        "items_total",
+        "movies_matched",
+        "name",
+        "series_matched",
+        "server_id"
+      ]
+    },
+    "MetadataProfileDto": {
+      "properties": [
+        "id",
+        "name",
+        "primary_types",
+        "release_statuses",
+        "secondary_types"
+      ],
+      "required": [
+        "name",
+        "primary_types",
+        "release_statuses",
+        "secondary_types"
+      ]
+    },
+    "MetadataSettingsDto": {
+      "properties": [
+        "language",
+        "region",
+        "tmdb_api_key",
+        "tmdb_read_token",
+        "tvdb_api_key",
+        "tvdb_pin"
+      ],
+      "required": []
+    },
+    "MigrateAction": {
+      "properties": [],
+      "required": []
+    },
+    "MigrateCategory": {
+      "properties": [],
+      "required": []
+    },
+    "MigrateConnection": {
+      "properties": [
+        "api_key",
+        "path_rewrites",
+        "secrets",
+        "source",
+        "url"
+      ],
+      "required": [
+        "api_key",
+        "source",
+        "url"
+      ]
+    },
+    "MigrateItem": {
+      "properties": [
+        "action",
+        "category",
+        "detail",
+        "key",
+        "missing_secrets",
+        "name"
+      ],
+      "required": [
+        "action",
+        "category",
+        "key",
+        "name"
+      ]
+    },
+    "MigratePlan": {
+      "properties": [
+        "items",
+        "notes",
+        "source",
+        "version"
+      ],
+      "required": [
+        "items",
+        "notes",
+        "source",
+        "version"
+      ]
+    },
+    "MigratePreviewRequest": {
+      "properties": [],
+      "required": []
+    },
+    "MigrateRunDto": {
+      "properties": [
+        "current",
+        "done",
+        "error",
+        "finished_at",
+        "items",
+        "source",
+        "started_at",
+        "state",
+        "total"
+      ],
+      "required": [
+        "done",
+        "items",
+        "source",
+        "started_at",
+        "state",
+        "total"
+      ]
+    },
+    "MigrateRunRequest": {
+      "properties": [],
+      "required": []
+    },
+    "MigrateState": {
+      "properties": [],
+      "required": []
+    },
+    "MigrateTestResult": {
+      "properties": [
+        "version"
+      ],
+      "required": [
+        "version"
+      ]
+    },
+    "MinimumAvailability": {
+      "properties": [],
+      "required": []
+    },
+    "MovieBulkEdit": {
+      "properties": [],
+      "required": []
+    },
+    "MovieDto": {
+      "properties": [
+        "added",
+        "added_by_request_id",
+        "alternative_titles",
+        "cast",
+        "certification",
+        "collection",
+        "custom",
+        "digital_release",
+        "genres",
+        "has_file",
+        "homepage",
+        "id",
+        "images",
+        "imdb_id",
+        "in_cinemas",
+        "is_available",
+        "last_refreshed",
+        "minimum_availability",
+        "monitored",
+        "movie_file",
+        "original_language",
+        "original_title",
+        "overview",
+        "path",
+        "physical_release",
+        "quality_profile_id",
+        "ratings",
+        "root_folder_id",
+        "runtime_minutes",
+        "size_on_disk",
+        "sort_title",
+        "status",
+        "studio",
+        "tagline",
+        "tags",
+        "title",
+        "tmdb_id",
+        "year",
+        "youtube_trailer"
+      ],
+      "required": [
+        "added",
+        "alternative_titles",
+        "genres",
+        "has_file",
+        "id",
+        "images",
+        "is_available",
+        "minimum_availability",
+        "monitored",
+        "path",
+        "quality_profile_id",
+        "ratings",
+        "root_folder_id",
+        "size_on_disk",
+        "sort_title",
+        "status",
+        "tags",
+        "title",
+        "tmdb_id"
+      ]
+    },
+    "MovieEdit": {
+      "properties": [
+        "minimum_availability",
+        "monitored",
+        "move_files",
+        "path",
+        "quality_profile_id",
+        "root_folder_id",
+        "tag_mode",
+        "tags"
+      ],
+      "required": []
+    },
+    "MovieFileDto": {
+      "properties": [],
+      "required": []
+    },
+    "MovieMonitor": {
+      "properties": [],
+      "required": []
+    },
+    "MovieStats": {
+      "properties": [
+        "missing",
+        "monitored",
+        "size_on_disk",
+        "total",
+        "with_file"
+      ],
+      "required": [
+        "missing",
+        "monitored",
+        "size_on_disk",
+        "total",
+        "with_file"
+      ]
+    },
+    "MovieStatus": {
+      "properties": [],
+      "required": []
+    },
+    "MultiEpisodeStyle": {
+      "properties": [],
+      "required": []
+    },
+    "MusicExclusionKind": {
+      "properties": [],
+      "required": []
+    },
+    "MusicImportCandidateDto": {
+      "properties": [
+        "folder",
+        "guessed_artist",
+        "lookup_error",
+        "path",
+        "suggestions"
+      ],
+      "required": [
+        "folder",
+        "path",
+        "suggestions"
+      ]
+    },
+    "MusicImportItem": {
+      "properties": [
+        "metadata_profile_id",
+        "monitor",
+        "musicbrainz_id",
+        "path",
+        "quality_profile_id",
+        "tags"
+      ],
+      "required": [
+        "metadata_profile_id",
+        "musicbrainz_id",
+        "path",
+        "quality_profile_id"
+      ]
+    },
+    "MusicLibraryImportRequest": {
+      "properties": [
+        "items",
+        "root_folder_id"
+      ],
+      "required": [
+        "items",
+        "root_folder_id"
+      ]
+    },
+    "MusicListExclusionDto": {
+      "properties": [
+        "created_at",
+        "id",
+        "kind",
+        "musicbrainz_id",
+        "name"
+      ],
+      "required": [
+        "created_at",
+        "id",
+        "kind",
+        "musicbrainz_id",
+        "name"
+      ]
+    },
+    "MusicNamingDto": {
+      "properties": [
+        "album_folder",
+        "artist_folder",
+        "multi_disc_folder",
+        "multi_disc_track_file",
+        "rename",
+        "track_file"
+      ],
+      "required": []
+    },
+    "MusicSearchPageDto": {
+      "properties": [
+        "albums",
+        "artists"
+      ],
+      "required": [
+        "albums",
+        "artists"
+      ]
+    },
+    "MusicSettingsDto": {
+      "properties": [
+        "embed_cover",
+        "naming",
+        "preferred_formats",
+        "preferred_release_countries",
+        "save_cover_file",
+        "write_tags"
+      ],
+      "required": []
+    },
+    "NamedIdDto": {
+      "properties": [
+        "id",
+        "name"
+      ],
+      "required": [
+        "id",
+        "name"
+      ]
+    },
+    "NamingErrorDto": {
+      "properties": [
+        "field",
+        "message"
+      ],
+      "required": [
+        "field",
+        "message"
+      ]
+    },
+    "NamingPreviewDto": {
+      "properties": [
+        "anime_episode",
+        "daily_episode",
+        "errors",
+        "movie_file",
+        "movie_folder",
+        "multi_episode",
+        "season_folder",
+        "series_folder",
+        "standard_episode"
+      ],
+      "required": [
+        "anime_episode",
+        "daily_episode",
+        "errors",
+        "movie_file",
+        "movie_folder",
+        "multi_episode",
+        "season_folder",
+        "series_folder",
+        "standard_episode"
+      ]
+    },
+    "NamingSettings": {
+      "properties": [
+        "anime_episode_format",
+        "colon_replacement",
+        "daily_episode_format",
+        "max_file_name_bytes",
+        "max_path_bytes",
+        "movie_file_format",
+        "movie_folder_format",
+        "multi_episode_style",
+        "rename_files",
+        "replace_illegal_characters",
+        "season_folder_format",
+        "series_folder_format",
+        "specials_folder_format",
+        "standard_episode_format"
+      ],
+      "required": [
+        "anime_episode_format",
+        "colon_replacement",
+        "daily_episode_format",
+        "max_file_name_bytes",
+        "max_path_bytes",
+        "movie_file_format",
+        "movie_folder_format",
+        "multi_episode_style",
+        "rename_files",
+        "replace_illegal_characters",
+        "season_folder_format",
+        "series_folder_format",
+        "specials_folder_format",
+        "standard_episode_format"
+      ]
+    },
+    "NewAlbumMonitor": {
+      "properties": [],
+      "required": []
+    },
+    "NewBookMonitor": {
+      "properties": [],
+      "required": []
+    },
+    "NewItemMonitor": {
+      "properties": [],
+      "required": []
+    },
+    "NotificationPrefsDto": {
+      "properties": [
+        "discord_user_id",
+        "email",
+        "events",
+        "pushover_user_key",
+        "telegram_chat_id",
+        "watchlist_sync_movies",
+        "watchlist_sync_series"
+      ],
+      "required": []
+    },
+    "OidcSettingsDto": {
+      "properties": [
+        "auto_create",
+        "button_label",
+        "client_id",
+        "client_secret",
+        "enabled",
+        "issuer_url",
+        "redirect_url",
+        "scopes",
+        "username_claim"
+      ],
+      "required": []
+    },
+    "OpenSubtitlesSettings": {
+      "properties": [
+        "api_key",
+        "enabled",
+        "password",
+        "username"
+      ],
+      "required": []
+    },
+    "PageQuery": {
+      "properties": [
+        "page",
+        "q"
+      ],
+      "required": []
+    },
+    "Paged_AlbumDto": {
+      "properties": [
+        "items",
+        "page",
+        "page_size",
+        "total"
+      ],
+      "required": [
+        "items",
+        "page",
+        "page_size",
+        "total"
+      ]
+    },
+    "Paged_ArtistDto": {
+      "properties": [
+        "items",
+        "page",
+        "page_size",
+        "total"
+      ],
+      "required": [
+        "items",
+        "page",
+        "page_size",
+        "total"
+      ]
+    },
+    "Paged_AuthorDto": {
+      "properties": [
+        "items",
+        "page",
+        "page_size",
+        "total"
+      ],
+      "required": [
+        "items",
+        "page",
+        "page_size",
+        "total"
+      ]
+    },
+    "Paged_BlocklistDto": {
+      "properties": [
+        "items",
+        "page",
+        "page_size",
+        "total"
+      ],
+      "required": [
+        "items",
+        "page",
+        "page_size",
+        "total"
+      ]
+    },
+    "Paged_BookDto": {
+      "properties": [
+        "items",
+        "page",
+        "page_size",
+        "total"
+      ],
+      "required": [
+        "items",
+        "page",
+        "page_size",
+        "total"
+      ]
+    },
+    "Paged_HistoryDto": {
+      "properties": [
+        "items",
+        "page",
+        "page_size",
+        "total"
+      ],
+      "required": [
+        "items",
+        "page",
+        "page_size",
+        "total"
+      ]
+    },
+    "Paged_MovieDto": {
+      "properties": [
+        "items",
+        "page",
+        "page_size",
+        "total"
+      ],
+      "required": [
+        "items",
+        "page",
+        "page_size",
+        "total"
+      ]
+    },
+    "Paged_QueueItemDto": {
+      "properties": [
+        "items",
+        "page",
+        "page_size",
+        "total"
+      ],
+      "required": [
+        "items",
+        "page",
+        "page_size",
+        "total"
+      ]
+    },
+    "Paged_RadioShowDto": {
+      "properties": [
+        "items",
+        "page",
+        "page_size",
+        "total"
+      ],
+      "required": [
+        "items",
+        "page",
+        "page_size",
+        "total"
+      ]
+    },
+    "Paged_SeriesDto": {
+      "properties": [
+        "items",
+        "page",
+        "page_size",
+        "total"
+      ],
+      "required": [
+        "items",
+        "page",
+        "page_size",
+        "total"
+      ]
+    },
+    "Paged_WantedItemDto": {
+      "properties": [
+        "items",
+        "page",
+        "page_size",
+        "total"
+      ],
+      "required": [
+        "items",
+        "page",
+        "page_size",
+        "total"
+      ]
+    },
+    "ParseRequest": {
+      "properties": [
+        "profile_id",
+        "size",
+        "title"
+      ],
+      "required": [
+        "title"
+      ]
+    },
+    "ParseResponse": {
+      "properties": [
+        "decision",
+        "format_score",
+        "matched_formats",
+        "parsed",
+        "quality"
+      ],
+      "required": [
+        "format_score",
+        "matched_formats",
+        "parsed",
+        "quality"
+      ]
+    },
+    "PathRewrite": {
+      "properties": [
+        "from",
+        "to"
+      ],
+      "required": [
+        "from",
+        "to"
+      ]
+    },
+    "PendingMigrationSource": {
+      "properties": [
+        "added_at",
+        "api_key",
+        "source",
+        "url"
+      ],
+      "required": [
+        "added_at",
+        "api_key",
+        "source",
+        "url"
+      ]
+    },
+    "PendingReleaseDto": {
+      "properties": [
+        "added",
+        "episodes",
+        "id",
+        "indexer",
+        "media",
+        "protocol",
+        "quality",
+        "reason",
+        "release_at",
+        "title"
+      ],
+      "required": [
+        "added",
+        "episodes",
+        "id",
+        "indexer",
+        "protocol",
+        "quality",
+        "reason",
+        "release_at",
+        "title"
+      ]
+    },
+    "PendingRestoreDto": {
+      "properties": [
+        "source",
+        "staged_at"
+      ],
+      "required": [
+        "source",
+        "staged_at"
+      ]
+    },
+    "PermissionInfoDto": {
+      "properties": [
+        "bit",
+        "description",
+        "key",
+        "label"
+      ],
+      "required": [
+        "bit",
+        "description",
+        "key",
+        "label"
+      ]
+    },
+    "PersonDto": {
+      "properties": [
+        "known_for_department",
+        "name",
+        "profile_url",
+        "tmdb_id"
+      ],
+      "required": [
+        "name",
+        "tmdb_id"
+      ]
+    },
+    "PlexPinDto": {
+      "properties": [
+        "auth_url",
+        "code",
+        "id"
+      ],
+      "required": [
+        "auth_url",
+        "code",
+        "id"
+      ]
+    },
+    "PlexPinExchangeDto": {
+      "properties": [
+        "remember_me"
+      ],
+      "required": []
+    },
+    "PlexPinRequestDto": {
+      "properties": [
+        "forward_url"
+      ],
+      "required": []
+    },
+    "PlexPinStatusDto": {
+      "properties": [
+        "authenticated",
+        "user"
+      ],
+      "required": [
+        "authenticated"
+      ]
+    },
+    "PlexServerDto": {
+      "properties": [
+        "name",
+        "owned",
+        "uris"
+      ],
+      "required": [
+        "name",
+        "owned",
+        "uris"
+      ]
+    },
+    "ProfileDecisionDto": {
+      "properties": [
+        "accepted",
+        "profile_id",
+        "profile_name",
+        "quality_rank",
+        "rejections"
+      ],
+      "required": [
+        "accepted",
+        "profile_id",
+        "profile_name",
+        "rejections"
+      ]
+    },
+    "ProviderDto": {
+      "properties": [
+        "created_at",
+        "enabled",
+        "error",
+        "id",
+        "implementation",
+        "implementation_name",
+        "kind",
+        "name",
+        "priority",
+        "protocol",
+        "settings",
+        "status",
+        "tags",
+        "updated_at"
+      ],
+      "required": [
+        "created_at",
+        "enabled",
+        "id",
+        "implementation",
+        "implementation_name",
+        "kind",
+        "name",
+        "priority",
+        "settings",
+        "tags",
+        "updated_at"
+      ]
+    },
+    "ProviderInput": {
+      "properties": [
+        "enabled",
+        "implementation",
+        "name",
+        "priority",
+        "settings",
+        "tags"
+      ],
+      "required": [
+        "implementation",
+        "name"
+      ]
+    },
+    "ProviderKind": {
+      "properties": [],
+      "required": []
+    },
+    "ProviderSchemaDto": {
+      "properties": [
+        "language",
+        "privacy",
+        "protocol",
+        "schema",
+        "source"
+      ],
+      "required": [
+        "schema",
+        "source"
+      ]
+    },
+    "ProviderTestRequest": {
+      "properties": [],
+      "required": []
+    },
+    "ProxyDto": {
+      "properties": [
+        "host",
+        "kind",
+        "password",
+        "port",
+        "username"
+      ],
+      "required": [
+        "host",
+        "kind",
+        "port"
+      ]
+    },
+    "QueueBulkFailure": {
+      "properties": [
+        "error",
+        "id"
+      ],
+      "required": [
+        "error",
+        "id"
+      ]
+    },
+    "QueueBulkRemove": {
+      "properties": [
+        "blocklist",
+        "ids",
+        "remove_from_client",
+        "skip_redownload"
+      ],
+      "required": [
+        "ids"
+      ]
+    },
+    "QueueBulkRemoveResult": {
+      "properties": [
+        "failed",
+        "removed"
+      ],
+      "required": [
+        "failed",
+        "removed"
+      ]
+    },
+    "QueueItemDto": {
+      "properties": [
+        "added",
+        "can_manual_import",
+        "client_state",
+        "custom_formats",
+        "download_client",
+        "download_client_id",
+        "download_id",
+        "episodes",
+        "eta_secs",
+        "format_score",
+        "id",
+        "indexer",
+        "media",
+        "messages",
+        "output_path",
+        "progress",
+        "protocol",
+        "quality",
+        "remaining",
+        "size",
+        "state",
+        "title"
+      ],
+      "required": [
+        "added",
+        "can_manual_import",
+        "custom_formats",
+        "download_client",
+        "download_client_id",
+        "download_id",
+        "episodes",
+        "format_score",
+        "id",
+        "messages",
+        "progress",
+        "protocol",
+        "state",
+        "title"
+      ]
+    },
+    "QuotaDto": {
+      "properties": [
+        "book",
+        "exempt",
+        "movie",
+        "music",
+        "radio",
+        "tv"
+      ],
+      "required": [
+        "exempt",
+        "movie",
+        "tv"
+      ]
+    },
+    "QuotaUsageDto": {
+      "properties": [
+        "days",
+        "limit",
+        "remaining",
+        "restricted",
+        "used"
+      ],
+      "required": [
+        "days",
+        "restricted",
+        "used"
+      ]
+    },
+    "RadioDiscoverDto": {
+      "properties": [
+        "categories",
+        "rows"
+      ],
+      "required": [
+        "categories",
+        "rows"
+      ]
+    },
+    "RadioDiscoverListDto": {
+      "properties": [
+        "group",
+        "id",
+        "name",
+        "provider",
+        "provider_name"
+      ],
+      "required": [
+        "id",
+        "name",
+        "provider",
+        "provider_name"
+      ]
+    },
+    "RadioEpisodeDto": {
+      "properties": [
+        "duration_secs",
+        "enclosure_url",
+        "external_id",
+        "file",
+        "file_id",
+        "filed_at",
+        "filed_path",
+        "first_broadcast",
+        "guid",
+        "id",
+        "manual_match",
+        "monitored",
+        "number",
+        "number_source",
+        "series_id",
+        "series_kind",
+        "series_number",
+        "show_id",
+        "source_removed_at",
+        "status",
+        "synopsis",
+        "title"
+      ],
+      "required": [
+        "external_id",
+        "id",
+        "manual_match",
+        "monitored",
+        "number_source",
+        "series_id",
+        "series_kind",
+        "show_id",
+        "status",
+        "title"
+      ]
+    },
+    "RadioEpisodeFileDto": {
+      "properties": [
+        "abs_episode_id",
+        "abs_item_id",
+        "duration_secs",
+        "enclosure_url",
+        "episode",
+        "guid",
+        "id",
+        "item_title",
+        "path",
+        "published_at",
+        "season",
+        "seen_at",
+        "size",
+        "title"
+      ],
+      "required": [
+        "abs_episode_id",
+        "abs_item_id",
+        "id",
+        "seen_at"
+      ]
+    },
+    "RadioEpisodeFileRequest": {
+      "properties": [
+        "file_id"
+      ],
+      "required": [
+        "file_id"
+      ]
+    },
+    "RadioEpisodeStatus": {
+      "properties": [],
+      "required": []
+    },
+    "RadioFollow": {
+      "properties": [],
+      "required": []
+    },
+    "RadioGenreDto": {
+      "properties": [
+        "id",
+        "name"
+      ],
+      "required": [
+        "id",
+        "name"
+      ]
+    },
+    "RadioLibraryReviewDto": {
+      "properties": [
+        "synced_at",
+        "unmatched_files",
+        "unmatched_shows"
+      ],
+      "required": [
+        "unmatched_files",
+        "unmatched_shows"
+      ]
+    },
+    "RadioLibraryShowDto": {
+      "properties": [
+        "abs_item_id",
+        "file_count",
+        "title"
+      ],
+      "required": [
+        "abs_item_id",
+        "file_count"
+      ]
+    },
+    "RadioMonitorRequest": {
+      "properties": [
+        "monitored"
+      ],
+      "required": [
+        "monitored"
+      ]
+    },
+    "RadioNamingDto": {
+      "properties": [
+        "episode_file",
+        "show_folder",
+        "write_tags"
+      ],
+      "required": []
+    },
+    "RadioNumberSource": {
+      "properties": [],
+      "required": []
+    },
+    "RadioPreviewEpisodeDto": {
+      "properties": [
+        "duration_secs",
+        "first_broadcast",
+        "number",
+        "series_number",
+        "title"
+      ],
+      "required": [
+        "title"
+      ]
+    },
+    "RadioProviderDto": {
+      "properties": [
+        "catchup",
+        "enabled",
+        "episodes_arrive",
+        "id",
+        "key_needed",
+        "name",
+        "risk",
+        "stations",
+        "supports_search"
+      ],
+      "required": [
+        "enabled",
+        "id",
+        "name",
+        "supports_search"
+      ]
+    },
+    "RadioProviderStationDto": {
+      "properties": [
+        "group",
+        "id",
+        "logo_url",
+        "name"
+      ],
+      "required": [
+        "id",
+        "name"
+      ]
+    },
+    "RadioSearchPageDto": {
+      "properties": [
+        "results"
+      ],
+      "required": [
+        "results"
+      ]
+    },
+    "RadioSearchRequest": {
+      "properties": [
+        "ids",
+        "kind"
+      ],
+      "required": [
+        "kind"
+      ]
+    },
+    "RadioSeriesDto": {
+      "properties": [
+        "episode_count",
+        "expected_episodes",
+        "external_id",
+        "id",
+        "kind",
+        "number",
+        "number_source",
+        "settled_at",
+        "show_id",
+        "source_removed_at",
+        "synopsis",
+        "title"
+      ],
+      "required": [
+        "episode_count",
+        "external_id",
+        "id",
+        "kind",
+        "number_source",
+        "show_id"
+      ]
+    },
+    "RadioSeriesKind": {
+      "properties": [],
+      "required": []
+    },
+    "RadioSettingsDto": {
+      "properties": [
+        "abs_library_folder",
+        "abs_library_id",
+        "catchup_providers",
+        "country",
+        "default_follow",
+        "enabled_providers",
+        "language",
+        "library_folder",
+        "max_lookups_per_refresh",
+        "podcastindex_api_key",
+        "podcastindex_api_secret"
+      ],
+      "required": []
+    },
+    "RadioShowDto": {
+      "properties": [
+        "abs_item_id",
+        "abs_web_url",
+        "added_at",
+        "artwork_url",
+        "author",
+        "custom",
+        "external_id",
+        "feed_url",
+        "first_broadcast",
+        "follow",
+        "followed_at",
+        "has_artwork",
+        "id",
+        "keep_episodes",
+        "monitored",
+        "provider",
+        "quality_profile_id",
+        "refreshed_at",
+        "root_folder_id",
+        "sort_title",
+        "station_id",
+        "station_name",
+        "statistics",
+        "synopsis",
+        "tags",
+        "title",
+        "web_url"
+      ],
+      "required": [
+        "added_at",
+        "external_id",
+        "follow",
+        "has_artwork",
+        "id",
+        "monitored",
+        "provider",
+        "sort_title",
+        "statistics",
+        "tags",
+        "title"
+      ]
+    },
+    "RadioShowEdit": {
+      "properties": [
+        "abs_item_id",
+        "follow",
+        "keep_episodes",
+        "monitored",
+        "quality_profile_id",
+        "root_folder_id",
+        "tags"
+      ],
+      "required": []
+    },
+    "RadioShowEpisodesDto": {
+      "properties": [
+        "episodes",
+        "series"
+      ],
+      "required": [
+        "episodes",
+        "series"
+      ]
+    },
+    "RadioShowHitDto": {
+      "properties": [
+        "artwork_url",
+        "author",
+        "broadcaster",
+        "episode_count",
+        "external_id",
+        "feed_url",
+        "provider",
+        "show_id",
+        "station_name",
+        "synopsis",
+        "title",
+        "web_url"
+      ],
+      "required": [
+        "external_id",
+        "provider",
+        "title"
+      ]
+    },
+    "RadioShowPreviewDto": {
+      "properties": [
+        "episode_count",
+        "first_broadcast",
+        "latest_episodes",
+        "series_count",
+        "show"
+      ],
+      "required": [
+        "episode_count",
+        "latest_episodes",
+        "series_count",
+        "show"
+      ]
+    },
+    "RadioShowStatisticsDto": {
+      "properties": [
+        "episode_count",
+        "in_library_count",
+        "series_count",
+        "wanted_count"
+      ],
+      "required": [
+        "episode_count",
+        "in_library_count",
+        "series_count",
+        "wanted_count"
+      ]
+    },
+    "RadioStationDto": {
+      "properties": [
+        "external_id",
+        "has_logo",
+        "id",
+        "logo_url",
+        "name",
+        "provider",
+        "show_count"
+      ],
+      "required": [
+        "external_id",
+        "has_logo",
+        "id",
+        "name",
+        "provider",
+        "show_count"
+      ]
+    },
+    "RatingsDto": {
+      "properties": [
+        "popularity",
+        "vote_average",
+        "vote_count"
+      ],
+      "required": [
+        "popularity",
+        "vote_average",
+        "vote_count"
+      ]
+    },
+    "RecentItemDto": {
+      "properties": [
+        "added",
+        "id",
+        "kind",
+        "poster",
+        "title",
+        "year"
+      ],
+      "required": [
+        "added",
+        "id",
+        "kind",
+        "title"
+      ]
+    },
+    "RejectionDto": {
+      "properties": [
+        "kind",
+        "reason",
+        "spec"
+      ],
+      "required": [
+        "kind",
+        "reason",
+        "spec"
+      ]
+    },
+    "ReleaseAssetDto": {
+      "properties": [
+        "name",
+        "size_bytes",
+        "url"
+      ],
+      "required": [
+        "name",
+        "size_bytes",
+        "url"
+      ]
+    },
+    "ReleaseDto": {
+      "properties": [
+        "categories",
+        "download_url",
+        "download_volume_factor",
+        "grabs",
+        "guid",
+        "imdb_id",
+        "indexer",
+        "indexer_flags",
+        "indexer_id",
+        "info_hash",
+        "info_url",
+        "magnet_url",
+        "peers",
+        "protocol",
+        "publish_date",
+        "seeders",
+        "size",
+        "soulseek",
+        "title",
+        "tmdb_id",
+        "tvdb_id",
+        "upload_volume_factor"
+      ],
+      "required": [
+        "categories",
+        "download_volume_factor",
+        "guid",
+        "indexer",
+        "indexer_flags",
+        "indexer_id",
+        "protocol",
+        "title",
+        "upload_volume_factor"
+      ]
+    },
+    "ReleaseKind": {
+      "properties": [],
+      "required": []
+    },
+    "ReleaseMatchDto": {
+      "properties": [
+        "distance",
+        "extra_files",
+        "missing_tracks",
+        "release_id",
+        "title",
+        "track_count"
+      ],
+      "required": [
+        "distance",
+        "extra_files",
+        "missing_tracks",
+        "release_id",
+        "title",
+        "track_count"
+      ]
+    },
+    "ReleaseStatus": {
+      "properties": [],
+      "required": []
+    },
+    "RemotePathMappingDto": {
+      "properties": [
+        "host",
+        "id",
+        "local_path",
+        "remote_path"
+      ],
+      "required": [
+        "host",
+        "id",
+        "local_path",
+        "remote_path"
+      ]
+    },
+    "RemotePathMappingInput": {
+      "properties": [
+        "host",
+        "local_path",
+        "remote_path"
+      ],
+      "required": [
+        "host",
+        "local_path",
+        "remote_path"
+      ]
+    },
+    "RenamePreviewDto": {
+      "properties": [
+        "episode_numbers",
+        "existing_path",
+        "file_id",
+        "kind",
+        "media_id",
+        "new_path",
+        "season_number"
+      ],
+      "required": [
+        "episode_numbers",
+        "existing_path",
+        "file_id",
+        "kind",
+        "media_id",
+        "new_path"
+      ]
+    },
+    "RenameRequest": {
+      "properties": [
+        "file_ids",
+        "ids",
+        "kind"
+      ],
+      "required": [
+        "ids",
+        "kind"
+      ]
+    },
+    "RequestAbilityDto": {
+      "properties": [
+        "can_request",
+        "can_request_4k",
+        "can_request_advanced",
+        "partial_seasons",
+        "reason"
+      ],
+      "required": [
+        "can_request",
+        "can_request_4k",
+        "can_request_advanced",
+        "partial_seasons"
+      ]
+    },
+    "RequestBriefDto": {
+      "properties": [
+        "created_at",
+        "id",
+        "is_4k",
+        "requested_by",
+        "seasons",
+        "status"
+      ],
+      "required": [
+        "created_at",
+        "id",
+        "is_4k",
+        "requested_by",
+        "seasons",
+        "status"
+      ]
+    },
+    "RequestCountsDto": {
+      "properties": [
+        "approved",
+        "available",
+        "book",
+        "declined",
+        "failed",
+        "movie",
+        "music",
+        "partially_available",
+        "pending",
+        "processing",
+        "radio",
+        "series",
+        "total"
+      ],
+      "required": [
+        "approved",
+        "available",
+        "declined",
+        "failed",
+        "movie",
+        "partially_available",
+        "pending",
+        "processing",
+        "series",
+        "total"
+      ]
+    },
+    "RequestDefaultsDto": {
+      "properties": [
+        "profile_id",
+        "root_folder_id",
+        "tags"
+      ],
+      "required": []
+    },
+    "RequestDto": {
+      "properties": [
+        "approved_at",
+        "available_at",
+        "backdrop",
+        "created_at",
+        "decline_reason",
+        "failure_reason",
+        "id",
+        "imdb_id",
+        "is_4k",
+        "kind",
+        "modified_by",
+        "movie_id",
+        "poster",
+        "profile_id",
+        "requested_by",
+        "root_folder_id",
+        "seasons",
+        "series_id",
+        "status",
+        "tags",
+        "title",
+        "tmdb_id",
+        "tvdb_id",
+        "updated_at",
+        "year"
+      ],
+      "required": [
+        "created_at",
+        "id",
+        "is_4k",
+        "kind",
+        "requested_by",
+        "seasons",
+        "status",
+        "tags",
+        "title",
+        "tmdb_id",
+        "updated_at"
+      ]
+    },
+    "RequestOptionsDto": {
+      "properties": [
+        "default_profile_id",
+        "default_root_folder_id",
+        "profiles",
+        "root_folders"
+      ],
+      "required": [
+        "profiles",
+        "root_folders"
+      ]
+    },
+    "RequestPageDto": {
+      "properties": [
+        "items",
+        "page",
+        "page_size",
+        "total"
+      ],
+      "required": [
+        "items",
+        "page",
+        "page_size",
+        "total"
+      ]
+    },
+    "RequestSettingsDto": {
+      "properties": [
+        "auto_approve_book",
+        "auto_approve_movie",
+        "auto_approve_music",
+        "auto_approve_radio",
+        "auto_approve_series",
+        "book_audiobook",
+        "book_default_formats",
+        "book_ebook",
+        "book_quota_days",
+        "book_quota_limit",
+        "default_permissions",
+        "discover_language",
+        "discover_region",
+        "enable_4k_movie",
+        "enable_4k_series",
+        "hide_available",
+        "minimum_availability",
+        "movie",
+        "movie_4k",
+        "movie_quota_days",
+        "movie_quota_limit",
+        "music",
+        "music_metadata_profile_id",
+        "music_quota_days",
+        "music_quota_limit",
+        "partial_requests",
+        "radio",
+        "radio_quota_days",
+        "radio_quota_limit",
+        "search_on_approve",
+        "season_folder",
+        "series",
+        "series_4k",
+        "series_type",
+        "tv_quota_days",
+        "tv_quota_limit"
+      ],
+      "required": []
+    },
+    "RequestStatus": {
+      "properties": [],
+      "required": []
+    },
+    "RescanAfterRefresh": {
+      "properties": [],
+      "required": []
+    },
+    "RolePresetDto": {
+      "properties": [
+        "id",
+        "name",
+        "permissions"
+      ],
+      "required": [
+        "id",
+        "name",
+        "permissions"
+      ]
+    },
+    "RolesDto": {
+      "properties": [
+        "permissions",
+        "roles"
+      ],
+      "required": [
+        "permissions",
+        "roles"
+      ]
+    },
+    "RootFolderDto": {
+      "properties": [
+        "accessible",
+        "free_space",
+        "id",
+        "media_kind",
+        "path",
+        "total_space",
+        "unmapped_folders"
+      ],
+      "required": [
+        "accessible",
+        "id",
+        "media_kind",
+        "path",
+        "unmapped_folders"
+      ]
+    },
+    "RootFolderOptionDto": {
+      "properties": [
+        "free_space",
+        "id",
+        "path"
+      ],
+      "required": [
+        "id",
+        "path"
+      ]
+    },
+    "RootFolderSpaceDto": {
+      "properties": [
+        "free_space",
+        "id",
+        "media_kind",
+        "path",
+        "total_space"
+      ],
+      "required": [
+        "id",
+        "media_kind",
+        "path"
+      ]
+    },
+    "SearchPageDto": {
+      "properties": [
+        "page",
+        "people",
+        "results",
+        "total_pages",
+        "total_results"
+      ],
+      "required": [
+        "page",
+        "people",
+        "results",
+        "total_pages",
+        "total_results"
+      ]
+    },
+    "SearchRequest": {
+      "properties": [
+        "ids",
+        "kind",
+        "media",
+        "season"
+      ],
+      "required": [
+        "kind"
+      ]
+    },
+    "SeasonDto": {
+      "properties": [
+        "air_date",
+        "availability",
+        "episode_count",
+        "name",
+        "overview",
+        "poster",
+        "request_status",
+        "request_status_4k",
+        "season_number"
+      ],
+      "required": [
+        "availability",
+        "episode_count",
+        "season_number"
+      ]
+    },
+    "SeasonMonitorRequest": {
+      "properties": [
+        "include_episodes",
+        "monitored",
+        "season_number",
+        "series_id"
+      ],
+      "required": [
+        "monitored",
+        "season_number",
+        "series_id"
+      ]
+    },
+    "SeasonPassRequest": {
+      "properties": [
+        "monitor",
+        "monitored",
+        "series_ids"
+      ],
+      "required": [
+        "monitor",
+        "series_ids"
+      ]
+    },
+    "SeasonStatistics": {
+      "properties": [
+        "episode_count",
+        "episode_file_count",
+        "monitored_episode_count",
+        "next_airing",
+        "previous_airing",
+        "size_on_disk",
+        "total_episode_count"
+      ],
+      "required": [
+        "episode_count",
+        "episode_file_count",
+        "monitored_episode_count",
+        "size_on_disk",
+        "total_episode_count"
+      ]
+    },
+    "SecondaryAlbumType": {
+      "properties": [],
+      "required": []
+    },
+    "SecuritySettingsDto": {
+      "properties": [
+        "emby_login",
+        "emby_server_id",
+        "jellyfin_login",
+        "jellyfin_server_id",
+        "local_login",
+        "media_server_auto_create",
+        "oidc",
+        "plex_login"
+      ],
+      "required": []
+    },
+    "SelfUpdateDto": {
+      "properties": [
+        "auto_install",
+        "backup",
+        "error",
+        "kind",
+        "reason",
+        "state",
+        "supported",
+        "version"
+      ],
+      "required": [
+        "auto_install",
+        "kind",
+        "state",
+        "supported"
+      ]
+    },
+    "SelfUpdateState": {
+      "properties": [],
+      "required": []
+    },
+    "SeriesBulkEdit": {
+      "properties": [],
+      "required": []
+    },
+    "SeriesDto": {
+      "properties": [
+        "added",
+        "added_by_request_id",
+        "alternative_titles",
+        "cast",
+        "certification",
+        "custom",
+        "first_aired",
+        "genres",
+        "id",
+        "images",
+        "imdb_id",
+        "last_aired",
+        "last_refreshed",
+        "monitor_new_items",
+        "monitored",
+        "network",
+        "next_airing",
+        "original_language",
+        "original_title",
+        "overview",
+        "path",
+        "quality_profile_id",
+        "ratings",
+        "root_folder_id",
+        "runtime_minutes",
+        "season_folder",
+        "seasons",
+        "series_type",
+        "sort_title",
+        "statistics",
+        "status",
+        "tags",
+        "title",
+        "tmdb_id",
+        "tvdb_id",
+        "year"
+      ],
+      "required": [
+        "added",
+        "alternative_titles",
+        "genres",
+        "id",
+        "images",
+        "monitor_new_items",
+        "monitored",
+        "path",
+        "quality_profile_id",
+        "ratings",
+        "root_folder_id",
+        "season_folder",
+        "seasons",
+        "series_type",
+        "sort_title",
+        "statistics",
+        "status",
+        "tags",
+        "title"
+      ]
+    },
+    "SeriesEdit": {
+      "properties": [
+        "monitor_new_items",
+        "monitored",
+        "move_files",
+        "path",
+        "quality_profile_id",
+        "root_folder_id",
+        "season_folder",
+        "series_type",
+        "tag_mode",
+        "tags"
+      ],
+      "required": []
+    },
+    "SeriesMonitor": {
+      "properties": [],
+      "required": []
+    },
+    "SeriesStatistics": {
+      "properties": [
+        "episode_count",
+        "episode_file_count",
+        "monitored_episode_count",
+        "percent_of_episodes",
+        "season_count",
+        "size_on_disk",
+        "total_episode_count"
+      ],
+      "required": [
+        "episode_count",
+        "episode_file_count",
+        "monitored_episode_count",
+        "percent_of_episodes",
+        "season_count",
+        "size_on_disk",
+        "total_episode_count"
+      ]
+    },
+    "SeriesStats": {
+      "properties": [
+        "continuing",
+        "ended",
+        "episodes",
+        "episodes_with_file",
+        "missing_episodes",
+        "monitored",
+        "size_on_disk",
+        "total"
+      ],
+      "required": [
+        "continuing",
+        "ended",
+        "episodes",
+        "episodes_with_file",
+        "missing_episodes",
+        "monitored",
+        "size_on_disk",
+        "total"
+      ]
+    },
+    "SeriesStatus": {
+      "properties": [],
+      "required": []
+    },
+    "SeriesType": {
+      "properties": [],
+      "required": []
+    },
+    "ServerSettingsDto": {
+      "properties": [
+        "config_file",
+        "overridden",
+        "restart_required",
+        "running",
+        "saved"
+      ],
+      "required": [
+        "config_file",
+        "overridden",
+        "restart_required",
+        "running",
+        "saved"
+      ]
+    },
+    "ServerSettingsValues": {
+      "properties": [
+        "bind",
+        "log_format",
+        "log_level",
+        "port",
+        "url_base"
+      ],
+      "required": [
+        "bind",
+        "log_format",
+        "log_level",
+        "port",
+        "url_base"
+      ]
+    },
+    "SetupRequest": {
+      "properties": [
+        "email",
+        "password",
+        "setup_token",
+        "username"
+      ],
+      "required": [
+        "password",
+        "username"
+      ]
+    },
+    "SetupStatus": {
+      "properties": [
+        "needs_setup",
+        "setup_token_required",
+        "version"
+      ],
+      "required": [
+        "needs_setup",
+        "version"
+      ]
+    },
+    "SortDir": {
+      "properties": [],
+      "required": []
+    },
+    "SourceKind": {
+      "properties": [],
+      "required": []
+    },
+    "SpotifyLoginFinish": {
+      "properties": [
+        "redirect_url"
+      ],
+      "required": [
+        "redirect_url"
+      ]
+    },
+    "SpotifyLoginStart": {
+      "properties": [
+        "auth_url",
+        "automatic"
+      ],
+      "required": [
+        "auth_url",
+        "automatic"
+      ]
+    },
+    "SpotifyStatus": {
+      "properties": [
+        "connected",
+        "credentials_path",
+        "error",
+        "pending",
+        "username"
+      ],
+      "required": [
+        "connected",
+        "credentials_path",
+        "pending"
+      ]
+    },
+    "StalledAction": {
+      "properties": [],
+      "required": []
+    },
+    "StalledSettings": {
+      "properties": [
+        "action",
+        "stalled_hours"
+      ],
+      "required": []
+    },
+    "SubtitleFileDto": {
+      "properties": [
+        "fetched_at",
+        "file_id",
+        "id",
+        "language",
+        "match_level",
+        "media_kind",
+        "path",
+        "release_name",
+        "source",
+        "variant"
+      ],
+      "required": [
+        "fetched_at",
+        "file_id",
+        "id",
+        "language",
+        "match_level",
+        "media_kind",
+        "path",
+        "source",
+        "variant"
+      ]
+    },
+    "SubtitleLanguage": {
+      "properties": [
+        "code",
+        "forced",
+        "normal",
+        "sdh"
+      ],
+      "required": [
+        "code"
+      ]
+    },
+    "SubtitleMediaKind": {
+      "properties": [],
+      "required": []
+    },
+    "SubtitleSettings": {
+      "properties": [
+        "enabled",
+        "fetch_after_import",
+        "languages",
+        "opensubtitles",
+        "search_missing",
+        "stremio_addons",
+        "upgrade"
+      ],
+      "required": []
+    },
+    "SystemStatus": {
+      "properties": [
+        "arch",
+        "data_dir",
+        "database",
+        "os",
+        "start_time",
+        "uptime_secs",
+        "url_base",
+        "version"
+      ],
+      "required": [
+        "arch",
+        "database",
+        "os",
+        "start_time",
+        "uptime_secs",
+        "url_base",
+        "version"
+      ]
+    },
+    "TagDto": {
+      "properties": [
+        "id",
+        "label"
+      ],
+      "required": [
+        "id",
+        "label"
+      ]
+    },
+    "TagInput": {
+      "properties": [
+        "label"
+      ],
+      "required": [
+        "label"
+      ]
+    },
+    "TagMode": {
+      "properties": [],
+      "required": []
+    },
+    "TaskDto": {
+      "properties": [
+        "enabled",
+        "interval_secs",
+        "kind",
+        "last_duration_ms",
+        "last_error",
+        "last_run",
+        "name",
+        "next_run",
+        "paced_interval_secs",
+        "running"
+      ],
+      "required": [
+        "enabled",
+        "interval_secs",
+        "kind",
+        "name",
+        "running"
+      ]
+    },
+    "TestCheckDto": {
+      "properties": [
+        "message",
+        "name",
+        "ok"
+      ],
+      "required": [
+        "name",
+        "ok"
+      ]
+    },
+    "TestResultDto": {
+      "properties": [
+        "checks",
+        "message",
+        "ok"
+      ],
+      "required": [
+        "checks",
+        "ok"
+      ]
+    },
+    "TimeFormat": {
+      "properties": [],
+      "required": []
+    },
+    "TrackDto": {
+      "properties": [
+        "absolute_number",
+        "album_id",
+        "artist_credit",
+        "disc_number",
+        "duration_ms",
+        "id",
+        "musicbrainz_recording_id",
+        "musicbrainz_track_id",
+        "release_id",
+        "title",
+        "track_file",
+        "track_file_id",
+        "track_number"
+      ],
+      "required": [
+        "album_id",
+        "disc_number",
+        "id",
+        "release_id",
+        "title",
+        "track_number"
+      ]
+    },
+    "TrackFileDto": {
+      "properties": [
+        "album_id",
+        "bit_depth",
+        "bitrate_kbps",
+        "channels",
+        "custom_format_ids",
+        "custom_format_score",
+        "custom_formats",
+        "cutoff_met",
+        "date_added",
+        "duration_ms",
+        "id",
+        "original_path",
+        "path",
+        "quality",
+        "quality_name",
+        "relative_path",
+        "release_group",
+        "sample_rate_hz",
+        "scene_name",
+        "size"
+      ],
+      "required": [
+        "album_id",
+        "custom_format_ids",
+        "custom_format_score",
+        "custom_formats",
+        "cutoff_met",
+        "date_added",
+        "id",
+        "path",
+        "quality",
+        "quality_name",
+        "relative_path",
+        "size"
+      ]
+    },
+    "UiSettings": {
+      "properties": [
+        "calendar_view",
+        "date_format",
+        "first_day_of_week",
+        "library_view",
+        "relative_dates",
+        "time_format"
+      ],
+      "required": []
+    },
+    "UnmappedFolderDto": {
+      "properties": [
+        "name",
+        "path"
+      ],
+      "required": [
+        "name",
+        "path"
+      ]
+    },
+    "UpdateContentRequestDto": {
+      "properties": [
+        "formats",
+        "profile_id",
+        "root_folder_id",
+        "tags"
+      ],
+      "required": []
+    },
+    "UpdateIssueDto": {
+      "properties": [
+        "episode",
+        "issue_type",
+        "message",
+        "season"
+      ],
+      "required": []
+    },
+    "UpdateRequestDto": {
+      "properties": [
+        "is_4k",
+        "profile_id",
+        "root_folder_id",
+        "seasons",
+        "tags"
+      ],
+      "required": []
+    },
+    "UpdateSettings": {
+      "properties": [
+        "auto_install",
+        "automatic"
+      ],
+      "required": [
+        "automatic"
+      ]
+    },
+    "UpdateStatusDto": {
+      "properties": [
+        "automatic",
+        "checked_at",
+        "current_version",
+        "error",
+        "install",
+        "latest",
+        "releases",
+        "repository",
+        "self_update",
+        "update_available"
+      ],
+      "required": [
+        "automatic",
+        "current_version",
+        "install",
+        "releases",
+        "repository",
+        "self_update",
+        "update_available"
+      ]
+    },
+    "UpdateUserDto": {
+      "properties": [
+        "avatar",
+        "book_quota_days",
+        "book_quota_limit",
+        "current_password",
+        "display_name",
+        "email",
+        "locale",
+        "movie_quota_days",
+        "movie_quota_limit",
+        "music_quota_days",
+        "music_quota_limit",
+        "password",
+        "permissions",
+        "tv_quota_days",
+        "tv_quota_limit"
+      ],
+      "required": [
+        "permissions"
+      ]
+    },
+    "UserBriefDto": {
+      "properties": [
+        "avatar",
+        "display_name",
+        "id",
+        "username"
+      ],
+      "required": [
+        "display_name",
+        "id",
+        "username"
+      ]
+    },
+    "UserDetailDto": {
+      "properties": [
+        "auth_source",
+        "avatar",
+        "book_quota_days",
+        "book_quota_limit",
+        "created_at",
+        "display_name",
+        "email",
+        "external_id",
+        "has_password",
+        "id",
+        "locale",
+        "movie_quota_days",
+        "movie_quota_limit",
+        "music_quota_days",
+        "music_quota_limit",
+        "permissions",
+        "request_count",
+        "tv_quota_days",
+        "tv_quota_limit",
+        "updated_at",
+        "username"
+      ],
+      "required": [
+        "auth_source",
+        "created_at",
+        "display_name",
+        "has_password",
+        "id",
+        "permissions",
+        "request_count",
+        "updated_at",
+        "username"
+      ]
+    },
+    "UserDto": {
+      "properties": [
+        "auth_source",
+        "created_at",
+        "display_name",
+        "email",
+        "id",
+        "permissions",
+        "username"
+      ],
+      "required": [
+        "auth_source",
+        "created_at",
+        "display_name",
+        "id",
+        "permissions",
+        "username"
+      ]
+    },
+    "VideoDto": {
+      "properties": [
+        "kind",
+        "name",
+        "site",
+        "url"
+      ],
+      "required": [
+        "kind",
+        "name",
+        "site"
+      ]
+    },
+    "WantedItemDto": {
+      "properties": [
+        "custom_format_score",
+        "cutoff",
+        "date",
+        "episode_number",
+        "episode_title",
+        "id",
+        "kind",
+        "monitored",
+        "movie_id",
+        "poster",
+        "quality",
+        "quality_profile_id",
+        "season_number",
+        "series_id",
+        "title",
+        "year"
+      ],
+      "required": [
+        "id",
+        "kind",
+        "monitored",
+        "quality_profile_id",
+        "title"
+      ]
+    }
+  }
+}

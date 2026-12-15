@@ -39,6 +39,12 @@ pub struct TransmissionSettings {
     /// Empty = the movie category.
     #[serde(default)]
     pub music_category: String,
+    /// Audiobooks; empty = the book category, then the movie category.
+    #[serde(default)]
+    pub audiobook_category: String,
+    /// Radio episodes; empty = the book category, then the movie category.
+    #[serde(default)]
+    pub radio_category: String,
     /// Base download folder; empty = Transmission's default `download-dir`.
     #[serde(default)]
     pub directory: String,
@@ -236,12 +242,15 @@ impl Transmission {
     }
 
     fn categories_cfg(&self) -> Vec<String> {
-        common::configured_categories_all(&[
-            &self.settings.movie_category,
-            &self.settings.tv_category,
-            &self.settings.book_category,
-            &self.settings.music_category,
-        ])
+        common::Categories {
+            movie: &self.settings.movie_category,
+            tv: &self.settings.tv_category,
+            book: &self.settings.book_category,
+            audiobook: &self.settings.audiobook_category,
+            music: &self.settings.music_category,
+            radio: &self.settings.radio_category,
+        }
+        .all()
     }
 
     /// Download folder for a category.
@@ -319,10 +328,14 @@ impl DownloadClient for Transmission {
         let s = &self.settings;
         common::category_for_kind(
             kind,
-            &s.movie_category,
-            &s.tv_category,
-            &s.book_category,
-            &s.music_category,
+            &common::Categories {
+                movie: &s.movie_category,
+                tv: &s.tv_category,
+                book: &s.book_category,
+                audiobook: &s.audiobook_category,
+                music: &s.music_category,
+                radio: &s.radio_category,
+            },
         )
     }
 

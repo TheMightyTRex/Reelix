@@ -46,6 +46,12 @@ pub struct SabnzbdSettings {
     /// Empty = the movie category.
     #[serde(default)]
     pub music_category: String,
+    /// Audiobooks; empty = the book category, then the movie category.
+    #[serde(default)]
+    pub audiobook_category: String,
+    /// Radio episodes; empty = the book category, then the movie category.
+    #[serde(default)]
+    pub radio_category: String,
     #[serde(deserialize_with = "de_priority")]
     pub recent_priority: Priority,
     #[serde(deserialize_with = "de_priority")]
@@ -76,12 +82,15 @@ impl SabnzbdSettings {
     }
 
     pub fn categories(&self) -> Vec<String> {
-        common::configured_categories_all(&[
-            &self.movie_category,
-            &self.tv_category,
-            &self.book_category,
-            &self.music_category,
-        ])
+        common::Categories {
+            movie: &self.movie_category,
+            tv: &self.tv_category,
+            book: &self.book_category,
+            audiobook: &self.audiobook_category,
+            music: &self.music_category,
+            radio: &self.radio_category,
+        }
+        .all()
     }
 }
 
@@ -249,10 +258,14 @@ impl DownloadClient for Sabnzbd {
         let s = &self.settings;
         common::category_for_kind(
             kind,
-            &s.movie_category,
-            &s.tv_category,
-            &s.book_category,
-            &s.music_category,
+            &common::Categories {
+                movie: &s.movie_category,
+                tv: &s.tv_category,
+                book: &s.book_category,
+                audiobook: &s.audiobook_category,
+                music: &s.music_category,
+                radio: &s.radio_category,
+            },
         )
     }
 

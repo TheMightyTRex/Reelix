@@ -417,3 +417,89 @@ async fn openapi_lists_provider_paths() {
         assert!(paths.contains_key(p), "{p}");
     }
 }
+
+#[tokio::test]
+async fn download_client_categories_endpoint_is_read_only_for_managers_and_has_no_secrets() {
+    let app = app().await;
+    let admin = admin(&app).await;
+    let manager = user_with(&app, "manager", Permissions::ROLE_MANAGER).await;
+    let plain = user_with(&app, "plain", Permissions::ROLE_USER).await;
+
+    // Nothing configured: an empty list, not an error.
+    let (s, list) = call(
+        &app,
+        Method::GET,
+        "/api/v1/downloadclients/categories",
+        &manager,
+        None,
+    )
+    .await;
+    assert_eq!(s, StatusCode::OK);
+    assert_eq!(list, json!([]));
+
+    let make = |name: &str, settings: Value| json!({ "implementation": "sabnzbd", "name": name, "priority": 3, "settings": settings });
+    for body in [
+        // New installs: audiobook and radio set.
+        make(
+            "Sab own",
+            json!({
+                "host": "sab.lan", "port": 8080, "api_key": "topsecret",
+                "book_category": "books", "audiobook_category": "audiobooks", "radio_category": "radio"
+            }),
+        ),
+        // An older row: none of the new keys.
+        make(
+            "Sab old",
+            json!({ "host": "sab2.lan", "port": 8080, "api_key": "othersecret", "book_category": "books" }),
+        ),
+    ] {
+        let (s, c) = call(&app, Method::POST, "/api/v1/downloadclients", &admin, Some(body)).await;
+        assert_eq!(s, StatusCode::CREATED, "{c}");
+    }
+
+    let (s, list) = call(
+        &app,
+        Method::GET,
+        "/api/v1/downloadclients/categories",
+        &manager,
+        None,
+    )
+    .await;
+    assert_eq!(s, StatusCode::OK);
+    let text = list.to_string();
+    for secret in ["topsecret", "othersecret", "api_key", "sab.lan", "password"] {
+        assert!(!text.contains(secret), "leaked {secret}: {text}");
+    }
+    let rows = list.as_array().unwrap();
+    assert_eq!(rows.len(), 2);
+    let own = rows.iter().find(|r| r["name"] == "Sab own").unwrap();
+    assert_eq!(own["protocol"], "usenet");
+    assert_eq!(own["categories"]["audiobook"], "audiobooks");
+    assert_eq!(own["categories"]["radio"], "radio");
+    assert_eq!(own["categories"]["music"], "");
+    assert_eq!(own["effective"]["audiobook"], "audiobooks");
+    assert_eq!(own["effective"]["radio"], "radio");
+    assert_eq!(own["effective"]["book"], "books");
+    let old = rows.iter().find(|r| r["name"] == "Sab old").unwrap();
+    assert_eq!(old["categories"]["audiobook"], "");
+    assert_eq!(old["categories"]["radio"], "");
+    // Empty means today's behaviour: the book category.
+    assert_eq!(old["effective"]["audiobook"], "books");
+    assert_eq!(old["effective"]["radio"], "books");
+    assert_eq!(old["effective"]["movie"], "movies");
+
+    // Needs Manage library; the admin-only list is still admin only.
+    let (s, _) = call(
+        &app,
+        Method::GET,
+        "/api/v1/downloadclients/categories",
+        &plain,
+        None,
+    )
+    .await;
+    assert_eq!(s, StatusCode::FORBIDDEN);
+    let (s, _) = call(&app, Method::GET, "/api/v1/downloadclients", &manager, None).await;
+    assert_eq!(s, StatusCode::FORBIDDEN);
+    let (s, _) = call(&app, Method::GET, "/api/v1/downloadclients/categories", "", None).await;
+    assert_eq!(s, StatusCode::UNAUTHORIZED);
+}

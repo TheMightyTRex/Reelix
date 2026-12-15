@@ -478,6 +478,8 @@ async fn interactive_search_ranks_and_grabs_from_cache() {
         download_client_id: None,
         download_url: None,
         title: None,
+        content_kind: None,
+        categories: Vec::new(),
     };
     assert!(e.svc.grab_request(&req).await.is_err());
     let r = e
@@ -556,6 +558,8 @@ async fn raw_grab_of_private_url_is_rejected() {
                 download_client_id: None,
                 download_url: Some(url.into()),
                 title: Some("Some.Release.2020.1080p.WEB-DL-X".into()),
+                content_kind: None,
+                categories: Vec::new(),
             })
             .await
             .unwrap_err();
@@ -912,4 +916,185 @@ async fn missing_search_walks_wanted_list() {
         .unwrap();
     assert_eq!((sum.searched, sum.grabbed), (1, 1));
     assert_eq!(tracked::active(&e.db).await.unwrap()[0].movie_id, Some(movie));
+}
+
+/// The `cat` query parameter of every SABnzbd `addfile` call so far, in order.
+async fn sab_categories(e: &Env) -> Vec<Option<String>> {
+    e.sab
+        .received_requests()
+        .await
+        .unwrap()
+        .iter()
+        .filter(|r| r.url.query_pairs().any(|(k, v)| k == "mode" && v == "addfile"))
+        .map(|r| {
+            r.url
+                .query_pairs()
+                .find(|(k, _)| k == "cat")
+                .map(|(_, v)| v.into_owned())
+        })
+        .collect()
+}
+
+async fn sab_client(e: &Env, name: &str, extra: serde_json::Value) -> i64 {
+    let mut settings = json!({
+        "host": "127.0.0.1", "port": e.sab.address().port(), "url_base": "", "api_key": "sabkey"
+    });
+    settings
+        .as_object_mut()
+        .unwrap()
+        .extend(extra.as_object().cloned().unwrap());
+    e.providers
+        .create(
+            ProviderKind::DownloadClient,
+            &ProviderInput {
+                implementation: "sabnzbd".into(),
+                name: name.into(),
+                enabled: true,
+                priority: 2,
+                tags: vec![],
+                settings,
+            },
+        )
+        .await
+        .unwrap()
+        .id
+}
+
+#[tokio::test]
+async fn raw_grabs_of_audiobooks_and_radio_use_their_own_categories() {
+    use reelix_core::ContentKind;
+    let e = env().await;
+    let own = sab_client(
+        &e,
+        "SAB own",
+        json!({ "book_category": "books", "audiobook_category": "audiobooks", "radio_category": "radio" }),
+    )
+    .await;
+    let raw = |guid: &str, kind: Option<ContentKind>, categories: Vec<u32>, client: i64| GrabRequest {
+        guid: guid.into(),
+        indexer_id: e.indexer_id,
+        force: false,
+        movie_id: None,
+        episode_ids: None,
+        download_client_id: Some(client),
+        download_url: Some(format!("{}/getnzb/{guid}.nzb", e.indexer.uri())),
+        title: Some(format!("Some.Audio.{guid}")),
+        content_kind: kind,
+        categories,
+    };
+    // Explicit kinds.
+    e.svc
+        .grab_request(&raw("a1", Some(ContentKind::Audiobook), vec![], own))
+        .await
+        .unwrap();
+    e.svc
+        .grab_request(&raw("r1", Some(ContentKind::Radio), vec![], own))
+        .await
+        .unwrap();
+    e.svc
+        .grab_request(&raw("b1", Some(ContentKind::Ebook), vec![], own))
+        .await
+        .unwrap();
+    // Inference: only 3030 (audiobook) and 7xxx (ebook).
+    e.svc
+        .grab_request(&raw("i1", None, vec![3030], own))
+        .await
+        .unwrap();
+    e.svc
+        .grab_request(&raw("i2", None, vec![7020], own))
+        .await
+        .unwrap();
+    // Ambiguous or disagreeing categories infer nothing: today's movie category.
+    e.svc
+        .grab_request(&raw("n1", None, vec![8000], own))
+        .await
+        .unwrap();
+    e.svc
+        .grab_request(&raw("n2", None, vec![3000], own))
+        .await
+        .unwrap();
+    e.svc
+        .grab_request(&raw("n3", None, vec![3030, 7020], own))
+        .await
+        .unwrap();
+    e.svc.grab_request(&raw("n4", None, vec![], own)).await.unwrap();
+    // An explicit kind wins over the categories.
+    e.svc
+        .grab_request(&raw("w1", Some(ContentKind::Radio), vec![3030], own))
+        .await
+        .unwrap();
+    let got: Vec<_> = sab_categories(&e).await.into_iter().map(Option::unwrap).collect();
+    assert_eq!(
+        got,
+        [
+            "audiobooks",
+            "radio",
+            "books",
+            "audiobooks",
+            "books",
+            "movies",
+            "movies",
+            "movies",
+            "movies",
+            "radio"
+        ]
+    );
+}
+
+#[tokio::test]
+async fn empty_audiobook_and_radio_settings_give_todays_categories() {
+    use reelix_core::ContentKind;
+    let e = env().await;
+    // The default client has no audiobook, radio or book category at all.
+    let plain = e.client_id;
+    let books_only = sab_client(&e, "SAB books", json!({ "book_category": "books" })).await;
+    for (client, kind, expected) in [
+        (plain, ContentKind::Audiobook, "movies"),
+        (plain, ContentKind::Radio, "movies"),
+        (books_only, ContentKind::Audiobook, "books"),
+        (books_only, ContentKind::Radio, "books"),
+    ] {
+        e.svc
+            .grab_request(&GrabRequest {
+                guid: format!("{client}-{kind:?}"),
+                indexer_id: e.indexer_id,
+                force: false,
+                movie_id: None,
+                episode_ids: None,
+                download_client_id: Some(client),
+                download_url: Some(format!("{}/getnzb/x.nzb", e.indexer.uri())),
+                title: Some("Some.Audio".into()),
+                content_kind: Some(kind),
+                categories: vec![],
+            })
+            .await
+            .unwrap();
+        assert_eq!(
+            sab_categories(&e).await.last().unwrap().as_deref(),
+            Some(expected),
+            "{kind:?}"
+        );
+    }
+}
+
+#[tokio::test]
+async fn raw_grab_content_kind_must_be_audio_or_book() {
+    let e = env().await;
+    let err = e
+        .svc
+        .grab_request(&GrabRequest {
+            guid: "m".into(),
+            indexer_id: e.indexer_id,
+            force: false,
+            movie_id: None,
+            episode_ids: None,
+            download_client_id: None,
+            download_url: Some(format!("{}/getnzb/m.nzb", e.indexer.uri())),
+            title: None,
+            content_kind: Some(reelix_core::ContentKind::Movie),
+            categories: vec![],
+        })
+        .await
+        .unwrap_err();
+    assert!(err.to_string().contains("content_kind"), "{err}");
 }
