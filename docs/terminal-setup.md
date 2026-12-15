@@ -25,7 +25,7 @@ questions are asked in the terminal by `reelix setup`, the same questions the br
    cat > docker-compose.yml <<'EOF'
    services:
      reelix:
-       image: ghcr.io/mvanhare/reelix:latest
+       image: ghcr.io/demonzoned/reelix:latest
        container_name: reelix
        environment:
          - PUID=1000

@@ -61,7 +61,7 @@ The OpenSubtitles API key and password are stored encrypted, like other provider
 
 ## Not covered yet
 
-- The Lite variant (`fork/lite`) does not have subtitles yet.
+- The Lite variant (`fork/lite`) has subtitles too, since it was brought up to date with this branch on 9 December 2026.
 - Making Bazarr optional in Starboard's installs is a separate change in Starboard.
 - When an upgrade imports a file with a different name, subtitles saved for the old name stay beside it.
 
