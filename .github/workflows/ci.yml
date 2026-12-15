@@ -58,7 +58,12 @@ jobs:
       # The RAR and 7z unpacking tests run against the real unrar and 7-Zip; elsewhere they are skipped.
       - name: install unrar and 7-Zip
         if: runner.os == 'Linux'
-        run: sudo apt-get update && sudo apt-get install -y unrar 7zip
+        # ubuntu-latest is Ubuntu 26.04: unrar is non-free and lives in multiverse, which the runner image no longer enables,
+        # so apt-get install failed with exit code 100 before any test ran (10 December 2026).
+        run: |
+          sudo add-apt-repository -y multiverse
+          sudo apt-get update
+          sudo apt-get install -y unrar 7zip
       - run: cargo test --locked
         env:
           REELIX_REQUIRE_UNRAR: ${{ runner.os == 'Linux' && '1' || '' }}
