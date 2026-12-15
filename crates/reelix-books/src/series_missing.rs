@@ -4,8 +4,7 @@
 use std::collections::{BTreeMap, HashMap, HashSet};
 
 use reelix_api_types::books::{
-    AuthorDto, BookDto, SeriesMissingBookDto, SeriesMissingDto, SeriesMissingQuery,
-    SeriesMissingSeriesDto,
+    AuthorDto, BookDto, SeriesMissingBookDto, SeriesMissingDto, SeriesMissingQuery, SeriesMissingSeriesDto,
 };
 use reelix_core::BookFormat;
 
