@@ -216,6 +216,15 @@ pub struct SeriesMissingQuery {
     pub include_unreleased: bool,
 }
 
+impl Default for SeriesMissingQuery {
+    fn default() -> Self {
+        Self {
+            series_id: None,
+            include_unreleased: true,
+        }
+    }
+}
+
 /// One book a series is missing, with the formats that would be monitored for it.
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
 #[cfg_attr(feature = "openapi", derive(utoipa::ToSchema))]
@@ -672,14 +681,5 @@ mod tests {
         .unwrap();
         assert!(r.monitored);
         assert_eq!(r.monitor, AuthorMonitor::All);
-    }
-}
-
-impl Default for SeriesMissingQuery {
-    fn default() -> Self {
-        Self {
-            series_id: None,
-            include_unreleased: true,
-        }
     }
 }
