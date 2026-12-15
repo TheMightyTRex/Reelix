@@ -50,9 +50,7 @@ async fn key_for(db: &Db, name: &str, permissions: Permissions) -> String {
 }
 
 fn random_key() -> [u8; 32] {
-    let mut k = [0u8; 32];
-    k.copy_from_slice(&reelix_api::auth::random_token().as_bytes()[..32]);
-    k
+    reelix_api::auth::random_token().as_bytes()[..32].try_into().unwrap()
 }
 
 async fn app() -> TestApp {
