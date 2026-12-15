@@ -204,10 +204,6 @@ pub struct BookSeriesDto {
     pub books: Vec<(String, i64)>,
 }
 
-fn yes() -> bool {
-    true
-}
-
 /// `GET /bookseries/missing` query.
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
 #[cfg_attr(feature = "openapi", derive(utoipa::IntoParams))]
