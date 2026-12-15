@@ -468,7 +468,10 @@ async fn download_client_categories_endpoint_is_read_only_for_managers_and_has_n
     assert_eq!(s, StatusCode::OK);
     let text = list.to_string();
     for secret in ["topsecret", "othersecret", "api_key", "sab.lan", "password"] {
-        assert!(!text.contains(secret), "leaked {secret}: {text}");
+        assert!(
+            !text.contains(secret),
+            "the categories response contains a secret or address"
+        );
     }
     let rows = list.as_array().unwrap();
     assert_eq!(rows.len(), 2);
