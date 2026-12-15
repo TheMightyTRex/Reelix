@@ -187,3 +187,51 @@ async fn wrong_password_is_auth_error() {
     assert!(r.checks[0].ok && !r.checks[1].ok);
     assert!(matches!(c.test().await, Err(ClientError::Auth(_))));
 }
+
+#[tokio::test]
+async fn append_uses_the_audiobook_and_radio_categories() {
+    use reelix_core::ContentKind::{Audiobook, Radio};
+    for (extra, kind, expected) in [
+        (
+            json!({ "audiobook_category": "audiobooks", "radio_category": "radio" }),
+            Audiobook,
+            "audiobooks",
+        ),
+        (
+            json!({ "audiobook_category": "audiobooks", "radio_category": "radio" }),
+            Radio,
+            "radio",
+        ),
+        // Empty = today's behaviour: the book category, then the movie category.
+        (json!({ "book_category": "books" }), Audiobook, "books"),
+        (json!({ "book_category": "books" }), Radio, "books"),
+        (json!({}), Audiobook, "movies"),
+        (json!({}), Radio, "movies"),
+    ] {
+        let server = MockServer::start().await;
+        rpc("append")
+            .respond_with(json_fixture("nzbget/append.json"))
+            .expect(1)
+            .mount(&server)
+            .await;
+        let c = build("nzbget", settings_for(&server, extra));
+        let opts = AddOptions {
+            category: c.category_for_kind(kind),
+            title: "Some Audio".into(),
+            ..Default::default()
+        };
+        let nzb = fixture("sabnzbd/release.nzb").into_bytes();
+        c.add(
+            &ReleasePayload::NzbFile {
+                bytes: nzb,
+                name: "x.nzb".into(),
+            },
+            &opts,
+        )
+        .await
+        .unwrap();
+        let req = &server.received_requests().await.unwrap()[0];
+        let body: serde_json::Value = serde_json::from_slice(&req.body).unwrap();
+        assert_eq!(body["params"][2], expected, "{kind:?}");
+    }
+}

@@ -281,3 +281,12 @@ async fn test_report_and_status() {
     assert!(!r.ok());
     assert!(r.first_failure().unwrap().starts_with("api key"), "{r:?}");
 }
+
+#[tokio::test]
+async fn soulseek_has_no_category_for_any_kind() {
+    let server = MockServer::start().await;
+    let c = build("slskd", settings(&server, json!({})));
+    for kind in reelix_core::ContentKind::ALL {
+        assert_eq!(c.category_for_kind(kind), None, "{kind:?}");
+    }
+}

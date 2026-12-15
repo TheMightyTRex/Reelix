@@ -24,6 +24,10 @@ pub const USENET_IMPLEMENTATION: &str = "usenet_blackhole";
 pub const BOOK_CATEGORY: &str = "books";
 /// Category reported for items found in `music_folder`.
 pub const MUSIC_CATEGORY: &str = "music";
+/// Category reported for items found in `audiobook_folder`.
+pub const AUDIOBOOK_CATEGORY: &str = "audiobooks";
+/// Category reported for items found in `radio_folder`.
+pub const RADIO_CATEGORY: &str = "radio";
 
 #[derive(Debug, Clone, Deserialize)]
 pub struct BlackholeSettings {
@@ -39,6 +43,12 @@ pub struct BlackholeSettings {
     /// Optional watch folder for finished music downloads.
     #[serde(default, deserialize_with = "de_opt_path")]
     pub music_folder: Option<PathBuf>,
+    /// Optional watch folder for finished audiobook downloads; empty = the book watch folder.
+    #[serde(default, deserialize_with = "de_opt_path")]
+    pub audiobook_folder: Option<PathBuf>,
+    /// Optional watch folder for finished radio downloads; empty = the book watch folder.
+    #[serde(default, deserialize_with = "de_opt_path")]
+    pub radio_folder: Option<PathBuf>,
     /// Torrent only: write magnets as `<title>.magnet` files.
     #[serde(default)]
     pub save_magnet_files: bool,
@@ -80,6 +90,12 @@ fn base_fields(default_name: &str, ext: &str) -> Vec<FieldSchema> {
             .advanced(),
         FieldSchema::new("music_folder", "Music watch folder", FieldKind::Path)
             .help("Finished music downloads appear here. Empty = use the watch folder")
+            .advanced(),
+        FieldSchema::new("audiobook_folder", "Audiobook watch folder", FieldKind::Path)
+            .help("Finished audiobook downloads appear here. Empty = use the book watch folder")
+            .advanced(),
+        FieldSchema::new("radio_folder", "Radio watch folder", FieldKind::Path)
+            .help("Finished radio downloads appear here. Empty = use the book watch folder")
             .advanced(),
     ]
 }
@@ -192,6 +208,8 @@ impl Blackhole {
         for (dir, cat) in [
             (&self.settings.book_folder, BOOK_CATEGORY),
             (&self.settings.music_folder, MUSIC_CATEGORY),
+            (&self.settings.audiobook_folder, AUDIOBOOK_CATEGORY),
+            (&self.settings.radio_folder, RADIO_CATEGORY),
         ] {
             if let Some(d) = dir
                 && *d != self.settings.watch_folder
@@ -221,6 +239,13 @@ impl Blackhole {
         .into_iter()
         .chain(self.settings.book_folder.as_ref().map(|p| ("book watch", p)))
         .chain(self.settings.music_folder.as_ref().map(|p| ("music watch", p)))
+        .chain(
+            self.settings
+                .audiobook_folder
+                .as_ref()
+                .map(|p| ("audiobook watch", p)),
+        )
+        .chain(self.settings.radio_folder.as_ref().map(|p| ("radio watch", p)))
         {
             if !p.is_dir() {
                 return Err(ClientError::InvalidSettings(format!(
@@ -269,13 +294,17 @@ impl DownloadClient for Blackhole {
         &self.info
     }
 
-    /// `books`/`music` when the matching watch folder is set; otherwise the main watch folder.
-    /// Radio episodes go with books (spoken-word audio, played in Audiobookshelf).
+    /// `books`/`audiobooks`/`radio`/`music` when the matching watch folder is set; audiobooks and radio
+    /// fall back to the book watch folder, then to the main watch folder (no category).
     fn category_for_kind(&self, kind: ContentKind) -> Option<String> {
+        let s = &self.settings;
         let (folder, cat) = match kind {
-            ContentKind::Ebook | ContentKind::Audiobook | ContentKind::Radio => {
-                (&self.settings.book_folder, BOOK_CATEGORY)
+            ContentKind::Ebook => (&s.book_folder, BOOK_CATEGORY),
+            ContentKind::Audiobook if s.audiobook_folder.is_some() => {
+                (&s.audiobook_folder, AUDIOBOOK_CATEGORY)
             }
+            ContentKind::Radio if s.radio_folder.is_some() => (&s.radio_folder, RADIO_CATEGORY),
+            ContentKind::Audiobook | ContentKind::Radio => (&s.book_folder, BOOK_CATEGORY),
             ContentKind::Music => (&self.settings.music_folder, MUSIC_CATEGORY),
             ContentKind::Movie | ContentKind::Series => return None,
         };

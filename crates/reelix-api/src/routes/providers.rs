@@ -14,9 +14,9 @@ use axum::http::StatusCode;
 use axum::response::{IntoResponse, Response};
 use axum::routing::{delete, get, post, put};
 use reelix_api_types::providers::{
-    CategoryDto, IndexerSearchOutcome, IndexerSearchResponse, IndexerSettingsDto, IndexerStatsDto,
-    IndexerStatusDto, MetadataSettingsDto, PlexPinDto, PlexPinStatusDto, ProviderDto, ProviderInput,
-    ProviderKind, ProviderSchemaDto, ProviderTestRequest, ReleaseDto, RemotePathMappingDto,
+    CategoryDto, ClientCategoriesDto, IndexerSearchOutcome, IndexerSearchResponse, IndexerSettingsDto,
+    IndexerStatsDto, IndexerStatusDto, MetadataSettingsDto, PlexPinDto, PlexPinStatusDto, ProviderDto,
+    ProviderInput, ProviderKind, ProviderSchemaDto, ProviderTestRequest, ReleaseDto, RemotePathMappingDto,
     RemotePathMappingInput, TagDto, TagInput, TestResultDto,
 };
 use reelix_api_types::{ApiErrorBody, HealthCheck};
@@ -58,6 +58,7 @@ pub fn routes() -> Router<AppState> {
         .route("/indexers/stats", get(indexer_stats))
         .route("/indexers/search", get(indexer_search))
         .route("/indexers/categories", get(indexer_categories))
+        .route("/downloadclients/categories", get(clients_categories))
         .route("/downloadclients/{id}/categories", get(client_categories))
         .route("/mediaservers/plex/pin", post(plex_pin))
         .route("/mediaservers/plex/pin/{id}", get(plex_pin_status))
@@ -121,12 +122,13 @@ pub fn routes() -> Router<AppState> {
 #[openapi(
     paths(
         list, get_one, create, update, remove, schemas, test_unsaved, test_saved,
-        indexer_stats, indexer_search, indexer_categories, client_categories, plex_pin, plex_pin_status,
+        indexer_stats, indexer_search, indexer_categories, clients_categories, client_categories, plex_pin, plex_pin_status,
         list_tags, create_tag, delete_tag, list_mappings, create_mapping, update_mapping, delete_mapping,
         get_metadata, put_metadata, test_metadata, get_indexer_settings, put_indexer_settings,
         sync_definitions, definitions_status, get_definitions_settings, put_definitions_settings,
     ),
     components(schemas(
+        reelix_api_types::providers::CategoryNamesDto, ClientCategoriesDto,
         ProviderKind, ProviderDto, ProviderInput, ProviderTestRequest, ProviderSchemaDto, TestResultDto,
         reelix_api_types::providers::TestCheckDto, IndexerStatusDto, IndexerStatsDto, ReleaseDto,
         IndexerSearchOutcome, IndexerSearchResponse, CategoryDto, TagDto, TagInput, RemotePathMappingDto,
@@ -532,6 +534,21 @@ pub async fn indexer_categories(user: CurrentUser) -> ApiResult<ApiJson<Vec<Cate
 }
 
 // ---------------- download clients / media servers ----------------
+
+/// The categories Reelix sends to each enabled download client, for apps that hand downloads to it.
+#[utoipa::path(get, path = "/api/v1/downloadclients/categories", tag = "providers",
+    security(("session" = []), ("api_key" = [])),
+    responses(
+        (status = 200, description = "One entry per enabled download client, by priority; category names only, no secrets", body = Vec<ClientCategoriesDto>),
+        (status = 403, description = "Requires MANAGE_LIBRARY", body = ApiErrorBody),
+    ))]
+pub async fn clients_categories(
+    State(state): State<AppState>,
+    user: CurrentUser,
+) -> ApiResult<ApiJson<Vec<ClientCategoriesDto>>> {
+    user.require(Permissions::MANAGE_LIBRARY)?;
+    Ok(ApiJson(svc(&state)?.download_client_category_map()))
+}
 
 /// Categories / labels known to a download client.
 #[utoipa::path(get, path = "/api/v1/downloadclients/{id}/categories", tag = "providers",

@@ -221,3 +221,38 @@ async fn book_watch_folder_items_carry_the_book_category() {
     let status = c.status().await.unwrap();
     assert_eq!(status.output_dirs.len(), 2);
 }
+
+#[tokio::test]
+async fn audiobook_and_radio_watch_folder_items_carry_their_own_categories() {
+    let d = dirs();
+    let parent = d.watch.parent().unwrap().to_path_buf();
+    let (audio, radio) = (parent.join("audiobooks"), parent.join("radio"));
+    for (dir, name) in [(&audio, "Dune.1965.M4B"), (&radio, "Show.S01E01.MP3")] {
+        let item = dir.join(name);
+        std::fs::create_dir_all(&item).unwrap();
+        std::fs::write(item.join("a.m4b"), b"audio").unwrap();
+        backdate(&item.join("a.m4b"), 600);
+    }
+    let c = build(
+        "usenet_blackhole",
+        settings(
+            &d,
+            json!({ "audiobook_folder": audio, "radio_folder": radio, "settle_seconds": 1 }),
+        ),
+    );
+    c.test().await.unwrap();
+    let items = c.items().await.unwrap();
+    let cat = |id: &str| {
+        items
+            .iter()
+            .find(|i| i.download_id.as_str() == id)
+            .unwrap()
+            .category
+            .clone()
+    };
+    assert_eq!(
+        cat("Dune.1965.M4B").as_deref(),
+        Some(blackhole::AUDIOBOOK_CATEGORY)
+    );
+    assert_eq!(cat("Show.S01E01.MP3").as_deref(), Some(blackhole::RADIO_CATEGORY));
+}

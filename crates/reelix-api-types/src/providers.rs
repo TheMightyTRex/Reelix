@@ -197,6 +197,34 @@ pub struct IndexerStatsDto {
     pub status: IndexerStatusDto,
 }
 
+/// A category name for each kind of content. An empty string means unset.
+#[derive(Debug, Clone, Default, PartialEq, Eq, Serialize, Deserialize)]
+#[cfg_attr(feature = "openapi", derive(utoipa::ToSchema))]
+pub struct CategoryNamesDto {
+    pub movie: String,
+    pub tv: String,
+    pub book: String,
+    pub audiobook: String,
+    pub music: String,
+    pub radio: String,
+}
+
+/// One enabled download client and the categories Reelix sends to it (`GET /downloadclients/categories`).
+/// No secrets: only category names.
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+#[cfg_attr(feature = "openapi", derive(utoipa::ToSchema))]
+pub struct ClientCategoriesDto {
+    pub id: i64,
+    pub name: String,
+    /// `torrent`, `usenet` or `soulseek`.
+    pub protocol: String,
+    /// As set on the client, empty = unset. Watch-folder clients have none (they use folders).
+    pub categories: CategoryNamesDto,
+    /// What a grab of each kind sends after the fallbacks (audiobook, then book, then movie; radio,
+    /// then book, then movie). Empty = no category (the client default).
+    pub effective: CategoryNamesDto,
+}
+
 /// One release from a manual indexer search.
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
 #[cfg_attr(feature = "openapi", derive(utoipa::ToSchema))]
