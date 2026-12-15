@@ -29,6 +29,7 @@ mod repo;
 mod root_folders;
 mod scan;
 pub mod search_api;
+mod series_missing;
 mod service;
 mod settings;
 pub mod tags;
