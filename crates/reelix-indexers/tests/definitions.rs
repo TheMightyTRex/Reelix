@@ -547,3 +547,69 @@ async fn builtin_knaben_definition() {
     .unwrap();
     assert!(moved.owns_url(&url::Url::parse("https://api.knaben.org/v2/search").unwrap()));
 }
+
+/// The built-in AudioBookBay definition reads the search page, and builds a magnet with its
+/// trackers from the audiobook's own page when a result is grabbed.
+#[tokio::test]
+async fn builtin_audiobookbay_definition() {
+    let mut store = DefinitionStore::default();
+    for yaml in reelix_indexers::definition::BUILTIN {
+        store.add_yaml(yaml).unwrap();
+    }
+    let def = store.get("audiobookbay").expect("audiobookbay is built in");
+    assert_eq!(def.links[0], "https://audiobookbay.lu/");
+    let mut c = ctx(13, "AudioBookBay");
+    c.definitions = Some(std::sync::Arc::new(store));
+
+    let server = MockServer::start().await;
+    Mock::given(method("GET"))
+        .and(path("/"))
+        .and(query_param("s", "pride and prejudice"))
+        .respond_with(html("html/audiobookbay_search.html"))
+        .expect(1)
+        .mount(&server)
+        .await;
+    Mock::given(method("GET"))
+        .and(path("/page/2/"))
+        .and(query_param("s", "pride and prejudice"))
+        .respond_with(ResponseTemplate::new(200).set_body_string("<html><body></body></html>"))
+        .expect(1)
+        .mount(&server)
+        .await;
+    Mock::given(method("GET"))
+        .and(path("/abss/dpride-and-prejudice-jane-austen-lulu-raczka/"))
+        .respond_with(html("html/audiobookbay_details.html"))
+        .expect(1)
+        .mount(&server)
+        .await;
+    let idx = build("definition:audiobookbay", &json!({"base_url": server.uri()}), &c).unwrap();
+    let r = idx
+        .search(&SearchQuery::basic("pride and prejudice"))
+        .await
+        .unwrap();
+    assert_eq!(r.len(), 3, "{r:#?}");
+    assert_eq!(r[1].title, "Pride and Prejudice - Jane Austen, Lulu Raczka");
+    assert_eq!(r[0].size, Some(2_566_242_959), "2.39 GB");
+    assert_eq!(r[0].categories, [3030], "Audiobook");
+    assert_eq!(
+        r[0].publish_date.unwrap().to_rfc3339(),
+        "2026-12-05T00:00:00+00:00"
+    );
+
+    match idx.download(r[1].download_url.as_deref().unwrap()).await {
+        Err(IndexerError::MagnetRedirect(m)) => {
+            assert!(
+                m.starts_with(
+                    "magnet:?xt=urn:btih:71e5dcec06caf1de986a278c22a3172ac81d49ec&dn=Pride+and+Prejudice"
+                ),
+                "{m}"
+            );
+            assert_eq!(m.matches("&tr=").count(), 10, "{m}");
+            assert!(
+                m.contains("&tr=udp%3A%2F%2Ftracker.opentrackr.org%3A1337%2Fannounce"),
+                "{m}"
+            );
+        }
+        other => panic!("{other:?}"),
+    }
+}

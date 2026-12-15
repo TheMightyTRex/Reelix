@@ -135,9 +135,13 @@ pub(crate) fn base_name(k: &str) -> &str {
 }
 
 /// Definitions written for Reelix and shipped with it (sites whose Prowlarr indexer is built
-/// into Prowlarr rather than a catalog definition, so a move from Prowlarr can keep them).
+/// into Prowlarr rather than a catalog definition, so a move from Prowlarr can keep them, and
+/// sites the catalog lacks, such as AudioBookBay).
 /// A downloaded or custom definition with the same id takes their place.
-pub const BUILTIN: &[&str] = &[include_str!("../../definitions/knaben.yml")];
+pub const BUILTIN: &[&str] = &[
+    include_str!("../../definitions/knaben.yml"),
+    include_str!("../../definitions/audiobookbay.yml"),
+];
 
 /// Settings schema for a definition: `base_url` plus its declared settings.
 pub fn schema(d: &Definition) -> ProviderSchema {
