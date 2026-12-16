@@ -544,6 +544,7 @@ impl ActivityService {
         } else if movie_id.is_none() && series_id.is_none() {
             let msg = match content_kind {
                 Some(ContentKind::Music) => "Unknown download: not matched to an album in the library",
+                Some(ContentKind::Radio) => "Unknown download: not matched to a radio episode in the library",
                 Some(_) => "Unknown download: not matched to a book in the library",
                 None => "Unknown download: not matched to a movie or series in the library",
             };
@@ -554,8 +555,8 @@ impl ActivityService {
         Ok(())
     }
 
-    /// Ebook / music when the item sits in the client's book or music category (and that
-    /// category isn't shared with movies or TV).
+    /// Ebook / audiobook / music / radio when the item sits in the client's matching category (and
+    /// that category isn't shared with movies or TV).
     fn category_kind(&self, h: &ClientHandle, item: &DownloadItem) -> Option<ContentKind> {
         let cat = item.category.as_deref()?.trim();
         if cat.is_empty() {
@@ -570,8 +571,14 @@ impl ActivityService {
         };
         if is(ContentKind::Ebook) && self.books.get().is_some() {
             Some(ContentKind::Ebook)
+        } else if is(ContentKind::Audiobook) && self.books.get().is_some() {
+            // Its own category (otherwise it shares the book category and is an Ebook above).
+            Some(ContentKind::Audiobook)
         } else if is(ContentKind::Music) && self.music.get().is_some() {
             Some(ContentKind::Music)
+        } else if is(ContentKind::Radio) && self.radio.get().is_some() {
+            // Never matched by title as a film or series; the episode is attached by hand.
+            Some(ContentKind::Radio)
         } else {
             None
         }
@@ -580,6 +587,7 @@ impl ActivityService {
     /// Book (format) / album for a release title found in a book / music category.
     async fn map_content_title(&self, kind: ContentKind, title: &str) -> ContentRef {
         match kind {
+            ContentKind::Radio => ContentRef::default(),
             ContentKind::Music => {
                 let Some(m) = self.music.get() else {
                     return ContentRef::default();

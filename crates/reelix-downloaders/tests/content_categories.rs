@@ -54,64 +54,134 @@ fn schemas_expose_book_and_music_categories() {
     }
     for imp in ["torrent_blackhole", "usenet_blackhole"] {
         let schema = schema(imp).unwrap();
-        assert!(schema.fields.iter().any(|f| f.name == "book_folder"));
-        assert!(schema.fields.iter().any(|f| f.name == "music_folder"));
+        for name in ["book_folder", "music_folder", "audiobook_folder", "radio_folder"] {
+            let f = schema.fields.iter().find(|f| f.name == name).unwrap();
+            assert!(f.advanced, "{imp} {name}");
+        }
     }
 }
 
 #[test]
-fn category_for_kind_defaults_to_the_movie_category() {
-    let tmp = tempfile::tempdir().unwrap();
-    let ctx = BuildContext::default();
-    for (imp, movie, tv) in CATEGORY_CLIENTS {
-        let c = build(imp, &base(imp, tmp.path()), &ctx).unwrap();
-        let k = |kind| c.category_for_kind(kind);
-        assert_eq!(k(ContentKind::Movie).as_deref(), Some(movie), "{imp}");
-        assert_eq!(k(ContentKind::Series).as_deref(), Some(tv), "{imp}");
-        assert_eq!(k(ContentKind::Ebook).as_deref(), Some(movie), "{imp}");
-        assert_eq!(k(ContentKind::Audiobook).as_deref(), Some(movie), "{imp}");
-        assert_eq!(k(ContentKind::Music).as_deref(), Some(movie), "{imp}");
+fn schemas_expose_audiobook_and_radio_categories_empty_by_default() {
+    for (imp, _, _) in CATEGORY_CLIENTS {
+        let schema = schema(imp).unwrap();
+        for name in ["audiobook_category", "radio_category"] {
+            let f = schema
+                .fields
+                .iter()
+                .find(|f| f.name == name)
+                .unwrap_or_else(|| panic!("{imp}: no {name}"));
+            assert_eq!(f.default, Some(json!("")), "{imp} {name}");
+            assert!(f.advanced, "{imp} {name}");
+            assert!(
+                f.help.as_deref().unwrap().starts_with("Audiobooks.")
+                    || f.help.as_deref().unwrap().starts_with("Radio")
+            );
+        }
     }
 }
 
 #[test]
-fn category_for_kind_uses_the_book_and_music_categories() {
+fn category_for_kind_uses_the_audiobook_and_radio_categories() {
     let tmp = tempfile::tempdir().unwrap();
     let ctx = BuildContext::default();
     for (imp, movie, _) in CATEGORY_CLIENTS {
         let settings = with(
             base(imp, tmp.path()),
-            json!({ "book_category": " books-reelix ", "music_category": "music-reelix" }),
+            json!({
+                "book_category": "books-r", "audiobook_category": " audiobooks ",
+                "radio_category": "radio", "music_category": "music-r"
+            }),
         );
         let c = build(imp, &settings, &ctx).unwrap();
         let k = |kind| c.category_for_kind(kind);
-        assert_eq!(k(ContentKind::Ebook).as_deref(), Some("books-reelix"), "{imp}");
+        assert_eq!(k(ContentKind::Ebook).as_deref(), Some("books-r"), "{imp}");
+        assert_eq!(k(ContentKind::Audiobook).as_deref(), Some("audiobooks"), "{imp}");
+        assert_eq!(k(ContentKind::Radio).as_deref(), Some("radio"), "{imp}");
+        assert_eq!(k(ContentKind::Music).as_deref(), Some("music-r"), "{imp}");
+        assert_eq!(k(ContentKind::Movie).as_deref(), Some(movie), "{imp}");
+        // Only one of the two set: the other keeps following the book category.
+        let settings = with(
+            base(imp, tmp.path()),
+            json!({ "book_category": "books-r", "radio_category": "radio" }),
+        );
+        let c = build(imp, &settings, &ctx).unwrap();
         assert_eq!(
-            k(ContentKind::Audiobook).as_deref(),
-            Some("books-reelix"),
+            c.category_for_kind(ContentKind::Audiobook).as_deref(),
+            Some("books-r"),
             "{imp}"
         );
-        assert_eq!(k(ContentKind::Music).as_deref(), Some("music-reelix"), "{imp}");
-        assert_eq!(k(ContentKind::Movie).as_deref(), Some(movie), "{imp}");
+        assert_eq!(
+            c.category_for_kind(ContentKind::Radio).as_deref(),
+            Some("radio"),
+            "{imp}"
+        );
     }
 }
 
 #[test]
-fn blackhole_category_follows_the_extra_watch_folders() {
+fn settings_saved_before_the_new_keys_still_build_and_behave_as_before() {
+    // An old provider row: no audiobook_category or radio_category at all.
     let tmp = tempfile::tempdir().unwrap();
     let ctx = BuildContext::default();
-    let c = build("usenet_blackhole", &base("usenet_blackhole", tmp.path()), &ctx).unwrap();
-    assert_eq!(c.category_for_kind(ContentKind::Ebook), None);
-    assert_eq!(c.category_for_kind(ContentKind::Movie), None);
-    let books = tmp.path().join("books");
+    for (imp, movie, tv) in CATEGORY_CLIENTS {
+        let old = with(
+            base(imp, tmp.path()),
+            json!({ "movie_category": movie, "tv_category": tv, "book_category": "books-old", "music_category": "" }),
+        );
+        let c = build(imp, &old, &ctx).unwrap_or_else(|e| panic!("{imp}: {e}"));
+        assert_eq!(
+            c.category_for_kind(ContentKind::Audiobook).as_deref(),
+            Some("books-old"),
+            "{imp}"
+        );
+        assert_eq!(
+            c.category_for_kind(ContentKind::Radio).as_deref(),
+            Some("books-old"),
+            "{imp}"
+        );
+    }
+}
+
+#[test]
+fn blackhole_has_audiobook_and_radio_watch_folders() {
+    let tmp = tempfile::tempdir().unwrap();
+    let ctx = BuildContext::default();
+    let (books, audio, radio) = (tmp.path().join("b"), tmp.path().join("a"), tmp.path().join("r"));
+    // Own folders: each kind reports its own category.
     let s = with(
-        base("torrent_blackhole", tmp.path()),
-        json!({ "book_folder": books, "music_folder": "" }),
+        base("usenet_blackhole", tmp.path()),
+        json!({ "book_folder": books, "audiobook_folder": audio, "radio_folder": radio }),
     );
-    let c = build("torrent_blackhole", &s, &ctx).unwrap();
+    let c = build("usenet_blackhole", &s, &ctx).unwrap();
+    assert_eq!(
+        c.category_for_kind(ContentKind::Ebook).as_deref(),
+        Some(blackhole::BOOK_CATEGORY)
+    );
+    assert_eq!(
+        c.category_for_kind(ContentKind::Audiobook).as_deref(),
+        Some(blackhole::AUDIOBOOK_CATEGORY)
+    );
+    assert_eq!(
+        c.category_for_kind(ContentKind::Radio).as_deref(),
+        Some(blackhole::RADIO_CATEGORY)
+    );
+    // Empty = today's behaviour: audiobooks and radio follow the book folder.
+    let s = with(
+        base("usenet_blackhole", tmp.path()),
+        json!({ "book_folder": books, "audiobook_folder": "", "radio_folder": "" }),
+    );
+    let c = build("usenet_blackhole", &s, &ctx).unwrap();
     assert_eq!(
         c.category_for_kind(ContentKind::Audiobook).as_deref(),
         Some(blackhole::BOOK_CATEGORY)
     );
-    assert_eq!(c.category_for_kind(ContentKind::Music), None);
+    assert_eq!(
+        c.category_for_kind(ContentKind::Radio).as_deref(),
+        Some(blackhole::BOOK_CATEGORY)
+    );
+    // No folders at all: no category.
+    let c = build("usenet_blackhole", &base("usenet_blackhole", tmp.path()), &ctx).unwrap();
+    assert_eq!(c.category_for_kind(ContentKind::Audiobook), None);
+    assert_eq!(c.category_for_kind(ContentKind::Radio), None);
 }

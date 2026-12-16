@@ -177,26 +177,50 @@ pub fn configured_categories_all(categories: &[&str]) -> Vec<String> {
     v
 }
 
-/// Category for a content kind: books (ebook and audiobook) and radio use `book`, music uses
-/// `music`; either falls back to the movie category when empty. `None` when the result is empty.
-pub fn category_for_kind(
-    kind: ContentKind,
-    movie: &str,
-    tv: &str,
-    book: &str,
-    music: &str,
-) -> Option<String> {
-    fn pick<'a>(c: &'a str, movie: &'a str) -> &'a str {
-        if c.trim().is_empty() { movie } else { c }
+/// The category settings of one download client, one field per kind of content. Empty means unset.
+#[derive(Debug, Clone, Copy, Default)]
+pub struct Categories<'a> {
+    pub movie: &'a str,
+    pub tv: &'a str,
+    /// Ebooks; also the fallback for audiobooks and radio.
+    pub book: &'a str,
+    pub audiobook: &'a str,
+    pub music: &'a str,
+    pub radio: &'a str,
+}
+
+impl Categories<'_> {
+    /// Every configured category, deduplicated, non-empty, in order. This is the list Reelix tracks:
+    /// a download in a category that is missing here is not recognised as Reelix's own.
+    pub fn all(&self) -> Vec<String> {
+        configured_categories_all(&[
+            self.movie,
+            self.tv,
+            self.book,
+            self.audiobook,
+            self.music,
+            self.radio,
+        ])
     }
-    let c = match kind {
-        ContentKind::Movie => movie,
-        ContentKind::Series => tv,
-        ContentKind::Ebook | ContentKind::Audiobook | ContentKind::Radio => pick(book, movie),
-        ContentKind::Music => pick(music, movie),
+}
+
+/// Category for a content kind. Ebooks use `book`; audiobooks use `audiobook`, then `book`; radio uses
+/// `radio`, then `book`; music uses `music`; each falls back to the movie category when still empty.
+/// `None` when the result is empty.
+pub fn category_for_kind(kind: ContentKind, c: &Categories<'_>) -> Option<String> {
+    fn first<'a>(order: &[&'a str]) -> &'a str {
+        order.iter().copied().find(|s| !s.trim().is_empty()).unwrap_or("")
+    }
+    let chosen = match kind {
+        ContentKind::Movie => c.movie,
+        ContentKind::Series => c.tv,
+        ContentKind::Ebook => first(&[c.book, c.movie]),
+        ContentKind::Audiobook => first(&[c.audiobook, c.book, c.movie]),
+        ContentKind::Radio => first(&[c.radio, c.book, c.movie]),
+        ContentKind::Music => first(&[c.music, c.movie]),
     };
-    let c = c.trim();
-    (!c.is_empty()).then(|| c.to_owned())
+    let chosen = chosen.trim();
+    (!chosen.is_empty()).then(|| chosen.to_owned())
 }
 
 // ---- schema field builders ----
@@ -263,16 +287,25 @@ pub fn f_categories(movie: &str, tv: &str, label: &str) -> [FieldSchema; 2] {
     ]
 }
 
-/// `book_category`, `music_category` (advanced, empty = use the movie category).
-pub fn f_extra_categories(label: &str) -> [FieldSchema; 2] {
+/// `book_category`, `audiobook_category`, `music_category`, `radio_category` (advanced, empty = the
+/// fallback named in each help text, so existing installs behave as before).
+pub fn f_extra_categories(label: &str) -> [FieldSchema; 4] {
     [
         FieldSchema::new("book_category", &format!("Book {label}"), FieldKind::Text)
             .default_value("")
-            .help("Ebooks and audiobooks. Empty = use the movie category")
+            .help("Ebooks, and audiobooks and radio when they have none of their own. Empty = use the movie category")
+            .advanced(),
+        FieldSchema::new("audiobook_category", &format!("Audiobook {label}"), FieldKind::Text)
+            .default_value("")
+            .help("Audiobooks. Empty = use the book category, then the movie category")
             .advanced(),
         FieldSchema::new("music_category", &format!("Music {label}"), FieldKind::Text)
             .default_value("")
             .help("Empty = use the movie category")
+            .advanced(),
+        FieldSchema::new("radio_category", &format!("Radio {label}"), FieldKind::Text)
+            .default_value("")
+            .help("Radio episodes. Empty = use the book category, then the movie category")
             .advanced(),
     ]
 }
@@ -536,23 +569,63 @@ mod tests {
 
     #[test]
     fn content_categories() {
+        let full = Categories {
+            movie: "movies",
+            tv: "tv",
+            book: "books",
+            audiobook: "audiobooks",
+            music: "music",
+            radio: "radio",
+        };
+        let kind = |k, c: &Categories<'_>| category_for_kind(k, c);
+        assert_eq!(kind(ContentKind::Movie, &full).as_deref(), Some("movies"));
+        assert_eq!(kind(ContentKind::Series, &full).as_deref(), Some("tv"));
+        assert_eq!(kind(ContentKind::Ebook, &full).as_deref(), Some("books"));
+        assert_eq!(kind(ContentKind::Audiobook, &full).as_deref(), Some("audiobooks"));
+        assert_eq!(kind(ContentKind::Music, &full).as_deref(), Some("music"));
+        assert_eq!(kind(ContentKind::Radio, &full).as_deref(), Some("radio"));
+
+        // Today's behaviour: audiobook and radio empty -> books, then movies.
+        let old = Categories {
+            audiobook: " ",
+            radio: "",
+            music: " ",
+            ..full
+        };
+        assert_eq!(kind(ContentKind::Audiobook, &old).as_deref(), Some("books"));
+        assert_eq!(kind(ContentKind::Radio, &old).as_deref(), Some("books"));
+        assert_eq!(kind(ContentKind::Music, &old).as_deref(), Some("movies"));
+        let no_books = Categories { book: "", ..old };
+        assert_eq!(kind(ContentKind::Audiobook, &no_books).as_deref(), Some("movies"));
+        assert_eq!(kind(ContentKind::Radio, &no_books).as_deref(), Some("movies"));
+        // One set, the other empty.
+        let only_radio = Categories {
+            audiobook: "",
+            ..full
+        };
         assert_eq!(
-            category_for_kind(ContentKind::Ebook, "movies", "tv", "books", "").as_deref(),
+            kind(ContentKind::Audiobook, &only_radio).as_deref(),
             Some("books")
         );
+        assert_eq!(kind(ContentKind::Radio, &only_radio).as_deref(), Some("radio"));
+        // Nothing at all.
+        assert_eq!(kind(ContentKind::Audiobook, &Categories::default()), None);
         assert_eq!(
-            category_for_kind(ContentKind::Audiobook, "movies", "tv", "books", "").as_deref(),
-            Some("books")
+            kind(
+                ContentKind::Radio,
+                &Categories {
+                    tv: "tv",
+                    ..Default::default()
+                }
+            ),
+            None
         );
+        // Tracking list: new names included, books kept, duplicates removed.
         assert_eq!(
-            category_for_kind(ContentKind::Music, "movies", "tv", "books", " ").as_deref(),
-            Some("movies")
+            full.all(),
+            ["movies", "tv", "books", "audiobooks", "music", "radio"]
         );
-        assert_eq!(
-            category_for_kind(ContentKind::Series, "movies", "tv", "books", "music").as_deref(),
-            Some("tv")
-        );
-        assert_eq!(category_for_kind(ContentKind::Music, "", "tv", "", ""), None);
+        assert_eq!(old.all(), ["movies", "tv", "books"]);
         assert_eq!(
             configured_categories_all(&["movies", " tv ", "", "movies", "books"]),
             ["movies", "tv", "books"]

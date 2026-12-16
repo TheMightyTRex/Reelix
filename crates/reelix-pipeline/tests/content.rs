@@ -533,6 +533,8 @@ async fn book_search_grabs_the_ebook_into_the_book_category() {
             download_client_id: None,
             download_url: None,
             title: None,
+            content_kind: None,
+            categories: Vec::new(),
         })
         .await
         .unwrap();

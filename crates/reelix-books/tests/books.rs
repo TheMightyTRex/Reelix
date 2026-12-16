@@ -1181,3 +1181,72 @@ cat "$list" "$meta" > "$out"
     let b = env.svc.get_book(well.id).await.unwrap();
     assert_eq!(b.audiobook_file.unwrap().parts.len(), 2);
 }
+
+#[tokio::test]
+async fn series_missing_lists_books_to_add() {
+    let env = env().await;
+    // Only the first book is held (monitored); the rest of the catalogue is not monitored.
+    let a = env
+        .svc
+        .add_author(add_req(&env, "OL1A", AuthorMonitor::All))
+        .await
+        .unwrap();
+    let books = books_of(&env, a.id).await;
+    let empire = by_title(&books, "The Final Empire").id;
+    let well = by_title(&books, "The Well of Ascension").id;
+    let ids: Vec<i64> = books.iter().map(|b| b.id).collect();
+    env.svc
+        .monitor_books(BookMonitorRequest {
+            book_ids: ids,
+            format: None,
+            monitored: false,
+        })
+        .await
+        .unwrap();
+    // Nothing is in the library yet: no series is in play.
+    let none = env
+        .svc
+        .series_missing(&SeriesMissingQuery::default())
+        .await
+        .unwrap();
+    assert!(none.series.is_empty() && none.book_count == 0);
+
+    env.svc
+        .monitor_books(BookMonitorRequest {
+            book_ids: vec![empire],
+            format: Some(BookFormat::Ebook),
+            monitored: true,
+        })
+        .await
+        .unwrap();
+    let r = env
+        .svc
+        .series_missing(&SeriesMissingQuery::default())
+        .await
+        .unwrap();
+    assert_eq!((r.series_count, r.book_count), (1, 1));
+    assert_eq!(r.series[0].title, "Mistborn");
+    // The held book lacks only the formats the series is not kept in: ebooks only.
+    let listed: Vec<_> = r.series[0]
+        .books
+        .iter()
+        .map(|b| (b.book_id, b.formats.clone()))
+        .collect();
+    assert_eq!(listed, vec![(well, vec![BookFormat::Ebook])]);
+
+    // Applying the answer leaves nothing missing.
+    env.svc
+        .monitor_books(BookMonitorRequest {
+            book_ids: vec![well],
+            format: Some(BookFormat::Ebook),
+            monitored: true,
+        })
+        .await
+        .unwrap();
+    let r = env
+        .svc
+        .series_missing(&SeriesMissingQuery::default())
+        .await
+        .unwrap();
+    assert!(r.series.is_empty());
+}

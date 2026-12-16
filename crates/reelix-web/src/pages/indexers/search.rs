@@ -53,6 +53,8 @@ pub fn IndexerSearchPage() -> impl IntoView {
             download_client_id: None,
             download_url: r.download_url.clone().or(r.magnet_url.clone()),
             title: Some(r.title.clone()),
+            content_kind: None,
+            categories: r.categories.clone(),
         };
         grabbing.set(Some(key.clone()));
         spawn_local(async move {

@@ -145,6 +145,18 @@ pub struct GrabRequest {
     pub download_url: Option<String>,
     #[serde(default)]
     pub title: Option<String>,
+    /// Raw grab only: what the release is, `ebook`, `audiobook`, `radio` or `music`, so it goes to
+    /// that kind's download category. Omitted = inferred from `categories` when that is safe, else the
+    /// movie category as before. Only used when the guid is not a cached search result; movie and series are
+    /// refused.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    #[cfg_attr(feature = "openapi", schema(value_type = Option<String>))]
+    pub content_kind: Option<reelix_core::ContentKind>,
+    /// Raw grab only: the indexer categories the release was listed in (`ReleaseDto.categories`).
+    /// Used only to infer the kind: 3030 means audiobook and 7xxx means ebook; anything else
+    /// (3000, 8000, mixed) infers nothing.
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub categories: Vec<u32>,
 }
 
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
@@ -254,6 +266,10 @@ pub struct HistoryQuery {
     pub radio_episode_id: Option<i64>,
     /// grabbed, imported, download_failed, import_failed, file_deleted, renamed, ignored
     pub event_type: Option<String>,
+    /// Only rows about books (`book`) or albums (`album`); used by the Readarr and Lidarr
+    /// compatible history.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub only: Option<String>,
 }
 
 /// `DELETE /history?before=`: removes every history row dated before this time.
@@ -365,6 +381,12 @@ pub struct HistoryDto {
     /// Event details (paths, messages, release info).
     #[cfg_attr(feature = "openapi", schema(value_type = Object))]
     pub data: serde_json::Value,
+    /// Author (book rows) or artist (album rows) of the event.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub owner_id: Option<i64>,
+    /// Book or album of the event, whether or not it can still be looked up.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub content_id: Option<i64>,
 }
 
 #[derive(Debug, Clone, Default, PartialEq, Eq, Serialize, Deserialize)]
