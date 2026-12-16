@@ -1319,7 +1319,25 @@ async fn openapi_only_grows_against_the_baseline() {
     }
     let base: Value = serde_json::from_str(&std::fs::read_to_string(file).unwrap()).unwrap();
     let mut problems = Vec::new();
+    // The fork's lite build has no direct (YouTube and Spotify) downloads, so those routes and
+    // schemas are not in its document; the baseline is the full build's.
+    let lite = !cfg!(feature = "direct");
+    let direct_schemas = [
+        "DirectDownload",
+        "DirectHealth",
+        "DirectPreview",
+        "DirectRequest",
+        "DirectSettings",
+        "DirectSource",
+        "DownloadMode",
+        "SpotifyLoginFinish",
+        "SpotifyLoginStart",
+        "SpotifyStatus",
+    ];
     for (p, methods) in base["paths"].as_object().unwrap() {
+        if lite && p.starts_with("/api/v1/downloads") {
+            continue;
+        }
         for m in methods.as_array().unwrap() {
             if !now["paths"][p].as_array().is_some_and(|ms| ms.contains(m)) {
                 problems.push(format!("removed {m} {p}"));
@@ -1333,6 +1351,9 @@ async fn openapi_only_grows_against_the_baseline() {
         "CreateContentRootFolderRequest",
     ];
     for (name, b) in base["schemas"].as_object().unwrap() {
+        if lite && direct_schemas.contains(&name.as_str()) {
+            continue;
+        }
         let Some(n) = now["schemas"].get(name) else {
             problems.push(format!("removed schema {name}"));
             continue;
