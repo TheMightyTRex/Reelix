@@ -992,6 +992,12 @@ impl DefinitionIndexer {
                 let dn: String = url::form_urlencoded::byte_serialize(title.as_bytes()).collect();
                 magnet.push_str(&format!("&dn={dn}"));
             }
+            if let Some(t) = ih.trackers.as_ref() {
+                for tr in tracker_values(doc.root_element(), t, &ctx, now) {
+                    let tr: String = url::form_urlencoded::byte_serialize(tr.as_bytes()).collect();
+                    magnet.push_str(&format!("&tr={tr}"));
+                }
+            }
             return Err(IndexerError::MagnetRedirect(magnet));
         }
         if let Some(d) = dl.filter(|d| !d.selectors.is_empty()) {
@@ -1181,6 +1187,42 @@ fn html_value(row: ElementRef<'_>, f: &FieldDef, ctx: &Context) -> Option<String
             .map(|(_, v)| v.to_string()),
         None => Some(element_text(el, f.remove.as_deref(), ctx)),
     }
+}
+
+/// Most trackers put in one magnet by `download.infohash.trackers`.
+const MAX_TRACKERS: usize = 20;
+
+/// Every element the tracker rule matches, as a value (text or attribute) after its filters,
+/// keeping only tracker addresses and each once.
+fn tracker_values(root: ElementRef<'_>, f: &FieldDef, ctx: &Context, now: DateTime<Utc>) -> Vec<String> {
+    let Some(s) = f.selector.as_deref().and_then(|s| sel(s, ctx).ok()) else {
+        return Vec::new();
+    };
+    let mut out: Vec<String> = Vec::new();
+    for el in s.select(*root, Some(root)) {
+        let raw = match &f.attribute {
+            Some(a) => el
+                .value()
+                .attrs()
+                .find(|(k, _)| k.eq_ignore_ascii_case(a))
+                .map(|(_, v)| v.to_string()),
+            None => Some(element_text(el, f.remove.as_deref(), ctx)),
+        };
+        let Some(v) = raw.and_then(|v| filters::apply(v, &f.filters, ctx, now).ok()) else {
+            continue;
+        };
+        let v = v.trim().to_string();
+        let ok = ["http://", "https://", "udp://", "wss://"]
+            .iter()
+            .any(|p| v.to_ascii_lowercase().starts_with(p));
+        if ok && !out.contains(&v) {
+            out.push(v);
+        }
+        if out.len() >= MAX_TRACKERS {
+            break;
+        }
+    }
+    out
 }
 
 /// Raw value of a field rule against a JSON row (`..x` reads the parent row in `multiple` mode).
@@ -1724,6 +1766,9 @@ pub(super) fn validate(d: &Definition) -> Result<(), String> {
         if let Some(ih) = &dl.infohash {
             field(&ih.hash, true)?;
             if let Some(t) = &ih.title {
+                field(t, true)?;
+            }
+            if let Some(t) = &ih.trackers {
                 field(t, true)?;
             }
         }

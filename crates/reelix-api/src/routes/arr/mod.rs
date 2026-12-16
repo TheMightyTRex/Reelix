@@ -10,6 +10,8 @@
 //! `records` envelopes). Ids are Reelix ids.
 
 mod content;
+mod content_history;
+mod content_lookup;
 mod radarr;
 mod signalr;
 mod sonarr;

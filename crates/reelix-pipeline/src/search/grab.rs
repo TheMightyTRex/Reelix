@@ -31,6 +31,8 @@ pub struct GrabTarget {
     pub album: Option<Box<AlbumTarget>>,
     /// One radio episode.
     pub radio: Option<Box<RadioTarget>>,
+    /// What a raw grab (no media) is, so it goes to that kind's download category.
+    pub kind_hint: Option<ContentKind>,
 }
 
 impl GrabTarget {
@@ -85,12 +87,13 @@ impl GrabTarget {
             .unwrap_or_default()
     }
 
-    fn content_kind(&self) -> Option<ContentKind> {
+    pub(super) fn content_kind(&self) -> Option<ContentKind> {
         self.book
             .as_ref()
             .map(|b| b.format.content_kind())
             .or_else(|| self.album.as_ref().map(|_| ContentKind::Music))
             .or_else(|| self.radio.as_ref().map(|_| ContentKind::Radio))
+            .or(self.kind_hint)
     }
 
     fn kind(&self) -> Option<MediaKind> {

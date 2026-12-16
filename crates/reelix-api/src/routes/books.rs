@@ -16,7 +16,7 @@ use reelix_api_types::books::{
     AuthorLookupDto, BookDto, BookEdit, BookFileDto, BookFilesQuery, BookImportCandidateDto,
     BookImportScanQuery, BookLibraryImportRequest, BookListQuery, BookLookupDto, BookMonitorRequest,
     BookRenameQuery, BookSearchRequest, BookSeriesDto, BookSettingsDto, BookWantedQuery, EditionDto,
-    LookupTermQuery,
+    LookupTermQuery, SeriesMissingDto, SeriesMissingQuery,
 };
 use reelix_api_types::content::{ContentRootFolderDto, CreateContentRootFolderRequest};
 use reelix_api_types::library::{
@@ -57,6 +57,7 @@ pub fn routes() -> Router<AppState> {
         .route("/bookfiles/{id}", delete(delete_book_file))
         .route("/bookfiles/{id}/merge", post(merge_book_file))
         .route("/bookseries", get(list_book_series))
+        .route("/bookseries/missing", get(missing_in_series))
         .route("/bookrootfolders", get(list_root_folders).post(add_root_folder))
         .route("/bookrootfolders/{id}", delete(delete_root_folder))
         .route("/bookimport/scan", get(import_scan))
@@ -72,7 +73,7 @@ pub fn routes() -> Router<AppState> {
         rescan_author, list_books, add_book, lookup_books, monitor_books, search_books, wanted_books,
         rename_preview, rename_run, get_book, edit_book, delete_book, book_editions, book_audiobook,
         refresh_book_audiobook, list_book_files,
-        delete_book_file, merge_book_file, list_book_series, list_root_folders, add_root_folder, delete_root_folder,
+        delete_book_file, merge_book_file, list_book_series, missing_in_series, list_root_folders, add_root_folder, delete_root_folder,
         import_scan, import_match, library_import, get_settings, put_settings,
     ),
     components(schemas(
@@ -95,6 +96,10 @@ pub fn routes() -> Router<AppState> {
         reelix_api_types::books::BookSearchRequest,
         reelix_api_types::books::EditionDto,
         reelix_api_types::books::BookSeriesDto,
+        reelix_api_types::books::SeriesMissingDto,
+        reelix_api_types::books::SeriesMissingSeriesDto,
+        reelix_api_types::books::SeriesMissingBookDto,
+        reelix_api_types::books::SeriesLeftOutDto,
         reelix_api_types::books::BookSettingsDto,
         reelix_api_types::books::BookNamingDto,
         reelix_api_types::books::CalibreSettingsDto,
@@ -543,6 +548,20 @@ pub async fn list_book_series(
 ) -> ApiResult<ApiJson<Vec<BookSeriesDto>>> {
     require_lib(&user)?;
     Ok(ApiJson(svc(&state)?.book_series().await?))
+}
+
+/// The books each series is missing, for the formats the series is kept in. Reads the stored
+/// metadata only (no Open Library calls) and changes nothing.
+#[utoipa::path(get, path = "/api/v1/bookseries/missing", tag = "books", params(SeriesMissingQuery),
+    security(("session" = []), ("api_key" = [])),
+    responses((status = 200, description = "Missing books by series", body = SeriesMissingDto)))]
+pub async fn missing_in_series(
+    State(state): State<AppState>,
+    user: CurrentUser,
+    ApiQuery(q): ApiQuery<SeriesMissingQuery>,
+) -> ApiResult<ApiJson<SeriesMissingDto>> {
+    require_lib(&user)?;
+    Ok(ApiJson(svc(&state)?.series_missing(&q).await?))
 }
 
 // ---------------- root folders & library import ----------------

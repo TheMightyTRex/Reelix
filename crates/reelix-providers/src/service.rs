@@ -8,10 +8,10 @@ use std::time::Duration;
 
 use chrono::Utc;
 use reelix_api_types::providers::{
-    DefinitionLoadErrorDto, DefinitionSource, DefinitionsSettingsDto, DefinitionsStatusDto,
-    IndexerSettingsDto, IndexerStatusDto, MetadataSettingsDto, PlexPinDto, PlexPinStatusDto, PlexServerDto,
-    ProviderDto, ProviderInput, ProviderKind, ProviderSchemaDto, ProviderTestRequest, ProxyDto, TestCheckDto,
-    TestResultDto,
+    CategoryNamesDto, ClientCategoriesDto, DefinitionLoadErrorDto, DefinitionSource, DefinitionsSettingsDto,
+    DefinitionsStatusDto, IndexerSettingsDto, IndexerStatusDto, MetadataSettingsDto, PlexPinDto,
+    PlexPinStatusDto, PlexServerDto, ProviderDto, ProviderInput, ProviderKind, ProviderSchemaDto,
+    ProviderTestRequest, ProxyDto, TestCheckDto, TestResultDto,
 };
 use reelix_api_types::{HealthCheck, HealthLevel};
 use reelix_core::bus::EventBus;
@@ -1138,6 +1138,46 @@ impl ProviderService {
             });
         }
         Ok(self.run_test(&row).await)
+    }
+
+    /// The categories Reelix sends to each enabled download client, as set and as sent after the
+    /// fallbacks. Names only, never settings with secrets.
+    pub fn download_client_category_map(&self) -> Vec<ClientCategoriesDto> {
+        use reelix_core::ContentKind as K;
+        self.download_clients()
+            .into_iter()
+            .map(|(row, client)| {
+                let set = |key: &str| {
+                    row.settings
+                        .get(key)
+                        .and_then(Value::as_str)
+                        .map(|v| v.trim().to_owned())
+                        .unwrap_or_default()
+                };
+                let sent = |k: K| client.category_for_kind(k).unwrap_or_default();
+                ClientCategoriesDto {
+                    id: row.id,
+                    name: row.name.clone(),
+                    protocol: client.protocol().as_str().to_owned(),
+                    categories: CategoryNamesDto {
+                        movie: set("movie_category"),
+                        tv: set("tv_category"),
+                        book: set("book_category"),
+                        audiobook: set("audiobook_category"),
+                        music: set("music_category"),
+                        radio: set("radio_category"),
+                    },
+                    effective: CategoryNamesDto {
+                        movie: sent(K::Movie),
+                        tv: sent(K::Series),
+                        book: sent(K::Ebook),
+                        audiobook: sent(K::Audiobook),
+                        music: sent(K::Music),
+                        radio: sent(K::Radio),
+                    },
+                }
+            })
+            .collect()
     }
 
     /// Categories/labels a download client knows (for category dropdowns).

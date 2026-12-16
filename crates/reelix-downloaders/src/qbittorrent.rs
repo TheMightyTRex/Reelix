@@ -37,6 +37,12 @@ pub struct QBittorrentSettings {
     /// Empty = the movie category.
     #[serde(default)]
     pub music_category: String,
+    /// Audiobooks; empty = the book category, then the movie category.
+    #[serde(default)]
+    pub audiobook_category: String,
+    /// Radio episodes; empty = the book category, then the movie category.
+    #[serde(default)]
+    pub radio_category: String,
     /// Extra tags applied to every torrent Reelix adds.
     #[serde(default)]
     pub torrent_tags: Vec<String>,
@@ -371,12 +377,32 @@ impl QBittorrent {
     }
 
     fn categories_cfg(&self) -> Vec<String> {
-        common::configured_categories_all(&[
-            &self.settings.movie_category,
-            &self.settings.tv_category,
-            &self.settings.book_category,
-            &self.settings.music_category,
-        ])
+        common::Categories {
+            movie: &self.settings.movie_category,
+            tv: &self.settings.tv_category,
+            book: &self.settings.book_category,
+            audiobook: &self.settings.audiobook_category,
+            music: &self.settings.music_category,
+            radio: &self.settings.radio_category,
+        }
+        .all()
+    }
+
+    /// A torrent qBittorrent already holds (the add was answered "already added"): when it is there
+    /// by hash, move it into `category` if that differs, so Reelix tracks it. `false` = not found.
+    async fn adopt(&self, hash: &str, category: Option<&str>) -> Result<bool, ClientError> {
+        let body = self.get("torrents/info", &[("hashes", hash)]).await?;
+        let list: Vec<Value> = serde_json::from_str(&body)?;
+        let Some(t) = list.first() else {
+            return Ok(false);
+        };
+        if let Some(c) = category
+            && t.get("category").and_then(Value::as_str) != Some(c)
+        {
+            self.post("torrents/setCategory", &[("hashes", hash), ("category", c)])
+                .await?;
+        }
+        Ok(true)
     }
 
     async fn ensure_category(&self, cat: &str) -> Result<(), ClientError> {
@@ -446,10 +472,14 @@ impl DownloadClient for QBittorrent {
         let s = &self.settings;
         common::category_for_kind(
             kind,
-            &s.movie_category,
-            &s.tv_category,
-            &s.book_category,
-            &s.music_category,
+            &common::Categories {
+                movie: &s.movie_category,
+                tv: &s.tv_category,
+                book: &s.book_category,
+                audiobook: &s.audiobook_category,
+                music: &s.music_category,
+                radio: &s.radio_category,
+            },
         )
     }
 
@@ -518,13 +548,27 @@ impl DownloadClient for QBittorrent {
                 };
                 c.post(&url).multipart(form)
             })
-            .await?;
-        if body.trim() == "Fails." {
-            return Err(ClientError::Rejected(
-                "qBittorrent refused the torrent (duplicate or invalid)".into(),
-            ));
-        }
+            .await;
         let hash = source.hash().to_owned();
+        // Newer qBittorrent answers 409 (older ones "Fails.") when the torrent is already there:
+        // adopt it into tracking (right category) instead of failing the grab.
+        let already = match &body {
+            Err(ClientError::Http { status: 409, .. }) => true,
+            Ok(b) => b.trim() == "Fails.",
+            Err(_) => false,
+        };
+        if already {
+            if self.adopt(&hash, category.as_deref()).await.unwrap_or(false) {
+                return Ok(DownloadId(hash));
+            }
+            return Err(match body {
+                Err(e) => e,
+                Ok(_) => {
+                    ClientError::Rejected("qBittorrent refused the torrent (duplicate or invalid)".into())
+                }
+            });
+        }
+        body?;
         if prio == Priority::Force || prio == Priority::High {
             // Best effort: needs the torrent to be registered and queueing enabled.
             let _ = self.set_priority(&DownloadId(hash.clone()), prio).await;

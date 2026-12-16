@@ -204,6 +204,78 @@ pub struct BookSeriesDto {
     pub books: Vec<(String, i64)>,
 }
 
+/// `GET /bookseries/missing` query.
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
+#[cfg_attr(feature = "openapi", derive(utoipa::IntoParams))]
+#[cfg_attr(feature = "openapi", into_params(parameter_in = Query))]
+pub struct SeriesMissingQuery {
+    /// One series; none = every series.
+    pub series_id: Option<i64>,
+    /// List books that are not released yet too (default: yes); `false` leaves them out.
+    #[serde(default = "yes")]
+    pub include_unreleased: bool,
+}
+
+impl Default for SeriesMissingQuery {
+    fn default() -> Self {
+        Self {
+            series_id: None,
+            include_unreleased: true,
+        }
+    }
+}
+
+/// One book a series is missing, with the formats that would be monitored for it.
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
+#[cfg_attr(feature = "openapi", derive(utoipa::ToSchema))]
+pub struct SeriesMissingBookDto {
+    pub book_id: i64,
+    pub title: String,
+    pub author_name: String,
+    pub position: Option<String>,
+    pub release_date: Option<NaiveDate>,
+    /// Not released yet (a release date or year still to come).
+    #[serde(default)]
+    pub not_released: bool,
+    #[cfg_attr(feature = "openapi", schema(value_type = Vec<String>))]
+    pub formats: Vec<BookFormat>,
+}
+
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
+#[cfg_attr(feature = "openapi", derive(utoipa::ToSchema))]
+pub struct SeriesMissingSeriesDto {
+    pub id: i64,
+    pub title: String,
+    pub books: Vec<SeriesMissingBookDto>,
+}
+
+/// Books found in a series but left out, and why (each book counted once).
+#[derive(Debug, Clone, Default, PartialEq, Serialize, Deserialize)]
+#[cfg_attr(feature = "openapi", derive(utoipa::ToSchema))]
+pub struct SeriesLeftOutDto {
+    /// The author is not monitored, so a monitored book would not be wanted.
+    pub author_not_monitored: u32,
+    /// Box sets, omnibuses and ranges such as "1-3".
+    pub box_sets: u32,
+    /// The metadata gives no position in the series.
+    pub no_position: u32,
+    pub not_released: u32,
+    /// Another book already holds the same position (probably another edition).
+    pub duplicates: u32,
+}
+
+/// `GET /bookseries/missing`: the books each series is missing. Nothing is changed; monitor the
+/// chosen books with `PUT /books/monitor`.
+#[derive(Debug, Clone, Default, PartialEq, Serialize, Deserialize)]
+#[cfg_attr(feature = "openapi", derive(utoipa::ToSchema))]
+pub struct SeriesMissingDto {
+    pub series: Vec<SeriesMissingSeriesDto>,
+    /// Different books listed (a book in two series counts once).
+    pub book_count: u32,
+    pub series_count: u32,
+    pub left_out: SeriesLeftOutDto,
+}
+
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
 #[cfg_attr(feature = "openapi", derive(utoipa::ToSchema))]
 pub struct AuthorLookupDto {

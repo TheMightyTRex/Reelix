@@ -18,17 +18,17 @@ use serde::Deserialize;
 use serde_json::{Value, json};
 
 use super::{
-    App, CommandBody, PageQuery, Reply, authorize, date, ok, paged, r_get, run_task, unknown_command,
+    App, CommandBody, PageQuery, Reply, authorize, date, images, ok, paged, r_get, run_task, unknown_command,
 };
 use crate::auth::CurrentUser;
 use crate::error::ApiResult;
 use crate::state::AppState;
 
-fn books(state: &AppState) -> ApiResult<Arc<BooksService>> {
+pub(super) fn books(state: &AppState) -> ApiResult<Arc<BooksService>> {
     state.ext::<BooksService>()
 }
 
-fn music(state: &AppState) -> ApiResult<Arc<MusicService>> {
+pub(super) fn music(state: &AppState) -> ApiResult<Arc<MusicService>> {
     state.ext::<MusicService>()
 }
 
@@ -39,8 +39,9 @@ pub(super) fn readarr_routes() -> Router<AppState> {
         .route("/book", r_get(book_list))
         .route("/wanted/missing", r_get(wanted_books))
         .route("/wanted/cutoff", r_get(cutoff_books))
-        .route("/calendar", r_get(empty_list))
         .route("/metadataprofile", r_get(book_metadata_profiles))
+        .merge(super::content_history::routes())
+        .merge(super::content_lookup::readarr_routes())
 }
 
 pub(super) fn lidarr_routes() -> Router<AppState> {
@@ -50,23 +51,21 @@ pub(super) fn lidarr_routes() -> Router<AppState> {
         .route("/album", r_get(album_list))
         .route("/wanted/missing", r_get(wanted_albums))
         .route("/wanted/cutoff", r_get(cutoff_albums))
-        .route("/calendar", r_get(empty_list))
         .route("/metadataprofile", r_get(music_metadata_profiles))
-}
-
-async fn empty_list(user: CurrentUser) -> Reply {
-    authorize(&user)?;
-    ok(json!([]))
+        .merge(super::content_history::routes())
+        .merge(super::content_lookup::lidarr_routes())
 }
 
 // ---------------------------------------------------------------- Readarr
 
-fn author_json(a: &AuthorDto) -> Value {
+pub(super) fn author_json(a: &AuthorDto) -> Value {
     let s = &a.statistics;
     json!({
         "id": a.id,
         "authorName": a.name,
         "sortName": a.sort_name,
+        "overview": a.overview,
+        "images": images(&a.images.poster, &a.images.backdrop, &a.images.logo),
         "foreignAuthorId": a.openlibrary_id,
         "titleSlug": a.openlibrary_id,
         "monitored": a.monitored,
@@ -88,7 +87,7 @@ fn author_json(a: &AuthorDto) -> Value {
     })
 }
 
-fn book_json(b: &BookDto) -> Value {
+pub(super) fn book_json(b: &BookDto) -> Value {
     let files = u32::from(b.ebook_file.is_some()) + u32::from(b.audiobook_file.is_some());
     let size = b.ebook_file.as_ref().map_or(0, |f| f.size) + b.audiobook_file.as_ref().map_or(0, |f| f.size);
     json!({
@@ -96,6 +95,8 @@ fn book_json(b: &BookDto) -> Value {
         "authorId": b.author_id,
         "author": {"id": b.author_id, "authorName": b.author_name},
         "title": b.title,
+        "overview": b.overview,
+        "images": images(&b.images.poster, &b.images.backdrop, &b.images.logo),
         "foreignBookId": b.openlibrary_work_id,
         "titleSlug": b.openlibrary_work_id,
         "releaseDate": date(b.release_date),
@@ -180,12 +181,16 @@ async fn book_metadata_profiles(user: CurrentUser) -> Reply {
 
 // ---------------------------------------------------------------- Lidarr
 
-fn artist_json(a: &ArtistDto) -> Value {
+pub(super) fn artist_json(a: &ArtistDto) -> Value {
     let s = &a.statistics;
     json!({
         "id": a.id,
         "artistName": a.name,
         "sortName": a.sort_name,
+        "overview": a.overview,
+        "disambiguation": a.disambiguation,
+        "artistType": a.artist_type,
+        "images": images(&a.images.poster, &a.images.backdrop, &a.images.logo),
         "foreignArtistId": a.musicbrainz_id,
         "mbId": a.musicbrainz_id,
         "monitored": a.monitored,
@@ -207,13 +212,14 @@ fn artist_json(a: &ArtistDto) -> Value {
     })
 }
 
-fn album_json(a: &AlbumDto) -> Value {
+pub(super) fn album_json(a: &AlbumDto) -> Value {
     let s = &a.statistics;
     json!({
         "id": a.id,
         "artistId": a.artist_id,
         "artist": {"id": a.artist_id, "artistName": a.artist_name},
         "title": a.title,
+        "images": images(&a.images.poster, &a.images.backdrop, &a.images.logo),
         "foreignAlbumId": a.musicbrainz_release_group_id,
         "albumType": a.album_type,
         "releaseDate": date(a.release_date),

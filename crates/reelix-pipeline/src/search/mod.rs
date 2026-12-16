@@ -28,7 +28,7 @@ use reelix_api_types::music::AlbumSearchRequest;
 use reelix_api_types::pipeline::{GrabRequest, GrabResponse, ReleaseDto, ReleaseQuery};
 use reelix_books::{BooksError, BooksService};
 use reelix_core::bus::EventBus;
-use reelix_core::{BookFormat, DomainEvent};
+use reelix_core::{BookFormat, ContentKind, DomainEvent};
 use reelix_db::Db;
 use reelix_decision::{RankedRelease, SearchKind};
 use reelix_indexers::{ReleaseInfo, SearchQuery};
@@ -572,6 +572,7 @@ impl SearchService {
 
     /// `POST /releases/grab`: grabs a cached interactive result (or a raw `download_url`).
     pub async fn grab_request(&self, req: &GrabRequest) -> Result<GrabResponse> {
+        let raw = raw_kind(req)?;
         let cached = {
             let cache = lock(&self.cache);
             cache
@@ -579,6 +580,7 @@ impl SearchService {
                 .filter(|c| c.at.elapsed() < self.opts.cache_ttl)
                 .cloned()
         };
+        let raw_grab = cached.is_none();
         let (release, movie_id, mut episode_ids, content) = match cached {
             Some(c) => {
                 if !c.rejections.is_empty() && !req.force {
@@ -607,7 +609,7 @@ impl SearchService {
         if let Some(ids) = &req.episode_ids {
             episode_ids = ids.clone();
         }
-        let target = if req.movie_id.is_none() && req.episode_ids.is_none() && !content.is_empty() {
+        let mut target = if req.movie_id.is_none() && req.episode_ids.is_none() && !content.is_empty() {
             self.grab_target_content(&content).await?
         } else if req.movie_id.is_some() {
             self.grab_target(movie_id, &[]).await?
@@ -616,6 +618,10 @@ impl SearchService {
         } else {
             self.grab_target(movie_id, &episode_ids).await?
         };
+        // A raw grab has no media; the kind only picks the download category.
+        if raw_grab && target.content_kind().is_none() {
+            target.kind_hint = raw;
+        }
         self.grab(&release, &target, req.download_client_id).await
     }
 
@@ -1139,4 +1145,27 @@ impl SearchService {
             }
         }
     }
+}
+
+/// The kind of a raw grab: the explicit `content_kind` (ebook, audiobook, radio or music only), else
+/// inferred from the indexer categories when that is safe. Only 3030 (audiobook) and 7xxx (ebook)
+/// infer anything, and only when they do not disagree; 3000, 8000 and the rest are ambiguous.
+pub(crate) fn raw_kind(req: &GrabRequest) -> Result<Option<ContentKind>> {
+    if let Some(k) = req.content_kind {
+        return match k {
+            ContentKind::Ebook | ContentKind::Audiobook | ContentKind::Radio | ContentKind::Music => {
+                Ok(Some(k))
+            }
+            ContentKind::Movie | ContentKind::Series => Err(SearchError::Validation(
+                "content_kind must be ebook, audiobook, radio or music".into(),
+            )),
+        };
+    }
+    let audio = req.categories.contains(&3030);
+    let book = req.categories.iter().any(|c| (7000..8000).contains(c));
+    Ok(match (audio, book) {
+        (true, false) => Some(ContentKind::Audiobook),
+        (false, true) => Some(ContentKind::Ebook),
+        _ => None,
+    })
 }

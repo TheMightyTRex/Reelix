@@ -150,12 +150,24 @@ mod tests {
     use super::*;
     use crate::config::CliOverrides;
 
+    /// Loads the configuration with the process environment held still: the `config` tests set
+    /// `REELIX_*` variables (some of them invalid on purpose) inside `figment::Jail`, which locks
+    /// the whole process's environment while it runs. Loading under the same lock keeps another
+    /// test's variables from leaking into this one (it failed now and then on macOS).
+    #[allow(clippy::result_large_err)]
     fn config(data_dir: &Path) -> Config {
-        Config::load(&CliOverrides {
-            data_dir: Some(data_dir.to_path_buf()),
-            ..Default::default()
-        })
-        .unwrap()
+        let mut loaded = None;
+        figment::Jail::expect_with(|_| {
+            loaded = Some(
+                Config::load(&CliOverrides {
+                    data_dir: Some(data_dir.to_path_buf()),
+                    ..Default::default()
+                })
+                .unwrap(),
+            );
+            Ok(())
+        });
+        loaded.unwrap()
     }
 
     #[tokio::test]
