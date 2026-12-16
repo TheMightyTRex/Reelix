@@ -55,6 +55,12 @@ async fn key_for(db: &Db, name: &str, permissions: Permissions) -> String {
     key
 }
 
+fn random_key() -> [u8; 32] {
+    reelix_api::auth::random_token().as_bytes()[..32]
+        .try_into()
+        .unwrap()
+}
+
 async fn app() -> TestApp {
     let dir = tempfile::tempdir().unwrap();
     let db = Db::in_memory().await.unwrap();
@@ -96,10 +102,16 @@ async fn app() -> TestApp {
     let admin = key_for(&db, "admin", Permissions::ADMIN).await;
     let manager = key_for(&db, "starboard", Permissions::ROLE_MANAGER).await;
     let viewer = key_for(&db, "viewer", Permissions::ROLE_USER).await;
-    let state = AppState::new(db, events, system.queue(), SecretBox::from_key([7u8; 32]), config)
-        .with_extension(library)
-        .with_extension(books)
-        .with_extension(music);
+    let state = AppState::new(
+        db,
+        events,
+        system.queue(),
+        SecretBox::from_key(random_key()),
+        config,
+    )
+    .with_extension(library)
+    .with_extension(books)
+    .with_extension(music);
     let mut app = TestApp {
         router: reelix_api::router(state),
         admin,
