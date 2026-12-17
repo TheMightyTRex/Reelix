@@ -10,7 +10,7 @@ Reelix does the jobs of Radarr, Sonarr, Prowlarr, Jellyseerr, Readarr and Lidarr
 | **Books & audiobooks** | Monitors authors and books, with ebooks and audiobooks as separate formats of one book |
 | **Music** | Monitors artists and albums, matches releases against MusicBrainz, tags and renames tracks |
 | **Radio & podcasts** | Follows radio shows and podcasts, keeps their series and episodes, and files new episodes into an Audiobookshelf podcast library |
-| **Indexers** | Torznab and Newznab indexers, Cardigann-style definitions and Soulseek (through slskd), with health checks, statistics and a manual multi-indexer search |
+| **Indexers** | Torznab and Newznab indexers, Cardigann-style definitions (AudioBookBay for audiobooks is built in) and Soulseek (through slskd), with health checks, statistics and a manual multi-indexer search |
 | **Requests** | A discovery and request portal with users, approvals, quotas and media-server login |
 
 This copy is the TheMightyTRex fork. Which image to run (upstream's, the fork's full image or Reelix Lite), and how Starboard uses it, are in [docs/FORK.md](docs/FORK.md).
@@ -31,6 +31,7 @@ This copy is the TheMightyTRex fork. Which image to run (upstream's, the fork's 
 - Recycle bin instead of hard deletes.
 - Calendar of upcoming releases, with an iCal feed.
 - Wanted views for missing items and items below their quality cutoff.
+- Books a series is missing: `GET /api/v1/bookseries/missing` lists, for each series, the books you do not hold or follow, and `PUT /api/v1/books/monitor` adds the ones you choose.
 
 ### Quality and decisions
 - Quality definitions with size limits, and quality profiles with ordered and grouped qualities, an upgrade cutoff and upgrade toggles.
@@ -100,7 +101,7 @@ This copy is the TheMightyTRex fork. Which image to run (upstream's, the fork's 
 ### Migration and compatibility
 - **Migrate from the \*arr stack** (System → Migrate): connect to Radarr, Sonarr, Prowlarr, Readarr, Lidarr or Jellyseerr with its URL and API key, preview what will be added, reused or skipped, then import tags, root folders, quality profiles, indexers, download clients, remote path mappings, movies, series, authors, artists, users and requests. Path rewrites cover different volume mounts, hidden passwords can be entered in the preview, and running it again doesn't duplicate anything.
 - **Use Reelix as an indexer**: `/api/torznab/all` (torrents) and `/api/newznab/all` (Usenet) search every indexer configured in Reelix; add them to other apps as one Torznab/Newznab indexer. Download links go through Reelix, so passkeys never leave it.
-- **\*arr-compatible APIs** for tools such as Homepage, Bazarr, LunaSea, nzb360 and Recyclarr: point a Radarr client at `http://reelix:7700/radarr`, a Sonarr client at `/sonarr`, Readarr at `/readarr` and Lidarr at `/lidarr`, with a Reelix API key.
+- **\*arr-compatible APIs** for tools such as Homepage, Bazarr, LunaSea, nzb360 and Recyclarr: point a Radarr client at `http://reelix:7700/radarr`, a Sonarr client at `/sonarr`, Readarr at `/readarr` and Lidarr at `/lidarr`, with a Reelix API key. The Readarr and Lidarr routes cover author and artist lookup and add, history and the calendar; a path that does not exist answers with JSON.
 
 ---
 

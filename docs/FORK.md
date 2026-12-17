@@ -18,4 +18,4 @@ Starboard sets Reelix up for you over its API: the admin account, a key for Star
 
 ## What the fork adds
 
-Every change since upstream 0.8.7 is under Unreleased in [CHANGELOG.md](../CHANGELOG.md), for example subtitles, the Bazarr hub, books and audiobook details, the metadata languages, the stalled-download flag and the fixes for small servers. A fix that upstream takes is dropped from the fork when the fork next merges upstream.
+Every change since upstream 0.8.7 is under Unreleased in [CHANGELOG.md](../CHANGELOG.md), for example subtitles, the Bazarr hub, books and audiobook details, the metadata languages, the stalled-download flag, AudioBookBay, books a series is missing, separate audiobook and radio download categories, the Readarr and Lidarr lookup, history and calendar routes, and the fixes for small servers. A fix that upstream takes is dropped from the fork when the fork next merges upstream.

@@ -42,7 +42,7 @@ Put the categories' save paths under one mounted downloads volume, for example `
 ## What happens when a category does not exist in the client
 
 - qBittorrent: Reelix creates the category when it adds the torrent.
-- SABnzbd and NZBGet: see the result of the bench check in the changelog entry for this change.
+- SABnzbd and NZBGet: create the category in the client and set its folder there. A client that does not know the name may file the download in its default folder.
 
 ## Reading the categories over the API
 
