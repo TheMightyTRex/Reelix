@@ -219,6 +219,28 @@ async fn falls_back_to_plain_search_without_book_or_audio_caps() {
 }
 
 #[tokio::test]
+async fn free_text_book_search_is_a_plain_search_in_the_book_categories() {
+    let server = MockServer::start().await;
+    caps(&server, "newznab_caps_media.xml").await;
+    Mock::given(method("GET"))
+        .and(path("/api"))
+        .and(query_param("t", "search"))
+        .and(query_param("q", "star trek"))
+        .and(query_param("cat", "3030"))
+        .and(query_param_is_missing("author"))
+        .respond_with(xml(fixture("newznab_media_search.xml")))
+        .expect(1)
+        .mount(&server)
+        .await;
+    let q = SearchQuery {
+        term: Some("star trek".into()),
+        book_format: Some(BookFormat::Audiobook),
+        ..SearchQuery::book("", "")
+    };
+    newznab(&server, json!({})).search(&q).await.unwrap();
+}
+
+#[tokio::test]
 async fn unsupported_book_params_go_into_q() {
     let server = MockServer::start().await;
     caps(&server, "torznab_caps_music.xml").await;
