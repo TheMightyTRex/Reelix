@@ -208,7 +208,18 @@ impl NewznabIndexer {
     /// Builds the API parameters for a query, or `None` when the indexer can't serve it.
     fn params(&self, q: &SearchQuery, caps: &IndexerCapabilities) -> Option<Vec<(&'static str, String)>> {
         let mode = caps.mode(q.kind);
-        let structured = q.kind != SearchKind::Basic && mode.available;
+        // Free words only (no author, title, artist or album): `t=search&q=` with the kind's categories. Some sites
+        // (NZBFinder) ignore `q` under `t=book` and answer with their newest items; `t=search` always honours it.
+        let free_text = match q.kind {
+            SearchKind::Book => [&q.author, &q.title]
+                .iter()
+                .all(|v| v.as_deref().is_none_or(|v| v.trim().is_empty())),
+            SearchKind::Music => [&q.artist, &q.album]
+                .iter()
+                .all(|v| v.as_deref().is_none_or(|v| v.trim().is_empty())),
+            _ => false,
+        } && q.term.as_deref().is_some_and(|t| !t.trim().is_empty());
+        let structured = q.kind != SearchKind::Basic && mode.available && !free_text;
         let mut p: Vec<(&'static str, String)> = Vec::new();
         let mut has_criteria = false;
         if structured && matches!(q.kind, SearchKind::Book | SearchKind::Music) {
