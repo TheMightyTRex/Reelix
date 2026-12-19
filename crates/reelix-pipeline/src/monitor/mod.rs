@@ -6,6 +6,7 @@
 //! removal from the client).
 
 mod content;
+mod pack;
 pub mod error;
 pub mod jobs;
 pub mod providers;
@@ -499,6 +500,7 @@ impl ActivityService {
             self.map_title(&parsed).await?
         };
         let content = match content_kind {
+            Some(ContentKind::Radio) => ContentRef::default(),
             Some(k) => self.map_content_title(k, &item.title).await,
             None => ContentRef::default(),
         };
@@ -541,6 +543,10 @@ impl ActivityService {
         .await?;
         if !content.is_empty() {
             tracked::set_content(&self.db, id, &content).await?;
+        } else if let Some(k @ (ContentKind::Radio | ContentKind::Audiobook)) = content_kind {
+            // A radio or audiobook download found in its own category: imported as a pack,
+            // matched by name when it finishes.
+            tracked::set_pack(&self.db, id, Some(k), &[]).await?;
         } else if movie_id.is_none() && series_id.is_none() {
             let msg = match content_kind {
                 Some(ContentKind::Music) => "Unknown download: not matched to an album in the library",
@@ -569,7 +575,14 @@ impl ActivityService {
                 c.eq_ignore_ascii_case(cat) && !video.iter().flatten().any(|v| v.eq_ignore_ascii_case(cat))
             })
         };
-        if is(ContentKind::Ebook) && self.books.get().is_some() {
+        // Audiobook and radio only when their category is their own (not the book category
+        // they fall back to).
+        let own = |k: ContentKind| is(k) && of(k) != of(ContentKind::Ebook);
+        if own(ContentKind::Radio) && self.radio.get().is_some() {
+            Some(ContentKind::Radio)
+        } else if own(ContentKind::Audiobook) && self.books.get().is_some() {
+            Some(ContentKind::Audiobook)
+        } else if is(ContentKind::Ebook) && self.books.get().is_some() {
             Some(ContentKind::Ebook)
         } else if is(ContentKind::Audiobook) && self.books.get().is_some() {
             // Its own category (otherwise it shares the book category and is an Ebook above).
@@ -655,7 +668,7 @@ impl ActivityService {
 
     /// Matched to a film, series, book, album or radio show (not an unknown download).
     fn is_matched(&self, t: &TrackedDownload) -> bool {
-        t.movie_id.is_some() || t.series_id.is_some() || !t.content.is_empty()
+        t.movie_id.is_some() || t.series_id.is_some() || !t.content.is_empty() || t.is_pack()
     }
 
     async fn process(&self, t: &TrackedDownload, h: &ClientHandle, item: &DownloadItem) -> Result<()> {
@@ -723,7 +736,7 @@ impl ActivityService {
                 )
                 .await;
         }
-        if t.movie_id.is_none() && t.series_id.is_none() && t.content.is_empty() {
+        if t.movie_id.is_none() && t.series_id.is_none() && t.content.is_empty() && !t.is_pack() {
             let msg = "Unknown download: it couldn't be matched to a movie or series. Use manual import.";
             self.needs_manual(t, vec![msg.to_owned()]).await?;
             return Ok(());
@@ -737,6 +750,10 @@ impl ActivityService {
             t.protocol == Protocol::Usenet,
             item.can_move_files,
         );
+        if t.is_pack() {
+            self.import_pack(t, &local, mode, Some((h, item))).await?;
+            return Ok(());
+        }
         if !t.content.is_empty() {
             self.import_content(t, &local, mode, Some((h, item))).await?;
             return Ok(());
@@ -1347,7 +1364,7 @@ impl ActivityService {
                 "the download client doesn't report this download and its output path is unknown",
             ));
         };
-        if t.movie_id.is_none() && t.series_id.is_none() && t.content.is_empty() {
+        if t.movie_id.is_none() && t.series_id.is_none() && t.content.is_empty() && !t.is_pack() {
             return Err(ActivityError::validation(
                 "the download isn't matched to a movie or series; use manual import",
             ));
@@ -1358,7 +1375,9 @@ impl ActivityService {
         }
         let mm = self.library.media_management().await?;
         let mode = transfer_mode(mm.import_mode, t.protocol == Protocol::Usenet, false);
-        let ok = if t.content.is_empty() {
+        let ok = if t.is_pack() {
+            self.import_pack(&t, Path::new(&path), mode, None).await?
+        } else if t.content.is_empty() {
             self.import_tracked(&t, Path::new(&path), mode, None).await?
         } else {
             self.import_content(&t, Path::new(&path), mode, None).await?
@@ -1406,6 +1425,8 @@ impl ActivityService {
                     episode_ids: grabs.iter().filter_map(|g| g.episode_id).collect(),
                     release: None,
                     content: h.content,
+                    content_kind: None,
+                    content_ids: Vec::new(),
                     state: TrackedState::Imported,
                     status_messages: Vec::new(),
                     output_path: None,
