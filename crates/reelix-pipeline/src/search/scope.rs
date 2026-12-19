@@ -748,7 +748,11 @@ fn snapshot_info(i: &ReleaseInfo, kind: ContentKind) -> GrabbedRelease {
         release_group: group,
         custom_formats: Vec::<FormatRef>::new(),
         format_score: 0,
-        indexer_flags: i.indexer_flags.iter().map(|f| mapping::flag_name(*f)).collect(),
+        indexer_flags: i
+            .indexer_flags
+            .iter()
+            .filter_map(|f| serde_json::to_value(f).ok()?.as_str().map(String::from))
+            .collect(),
         seed_ratio: i.minimum_ratio,
         seed_time_minutes: i.minimum_seed_time.map(|s| s.div_ceil(60) as u32),
         soulseek: i.soulseek.clone(),
