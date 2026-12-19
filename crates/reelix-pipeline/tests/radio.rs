@@ -616,7 +616,7 @@ async fn finished_radio_pack_is_filed_file_by_file_and_the_rest_is_held() {
         .find(|e| e.external_id == "e4")
         .unwrap()
         .id;
-    assert_eq!(radio.get_show(show_id).await.unwrap().wanted_count, 1);
+    assert_eq!(radio.get_show(show_id).await.unwrap().statistics.wanted_count, 1);
     let client = Arc::new(FakeClient {
         info: ClientInfo {
             implementation: "fake".into(),
@@ -708,7 +708,7 @@ async fn finished_radio_pack_is_filed_file_by_file_and_the_rest_is_held() {
     // Nothing in the download is moved or removed.
     assert!(folder.join("The News Quiz S20E03.mp3").is_file());
     // The filed episode no longer counts as wanted.
-    assert_eq!(radio.get_show(show_id).await.unwrap().wanted_count, 0);
+    assert_eq!(radio.get_show(show_id).await.unwrap().statistics.wanted_count, 0);
 
     let preview = svc
         .content_import_preview(&reelix_api_types::pipeline::ContentImportQuery {
