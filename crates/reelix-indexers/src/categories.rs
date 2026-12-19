@@ -89,6 +89,8 @@ pub const AUDIO_LOSSLESS: u32 = 3040;
 pub const AUDIO_OTHER: u32 = 3050;
 pub const AUDIO_FOREIGN: u32 = 3060;
 pub const BOOKS: u32 = 7000;
+/// Other (8000): some indexers file radio packs here.
+pub const OTHER: u32 = 8000;
 pub const BOOKS_MAGS: u32 = 7010;
 pub const BOOKS_EBOOK: u32 = 7020;
 pub const BOOKS_COMICS: u32 = 7030;
@@ -107,6 +109,19 @@ pub const DEFAULT_MUSIC: &[u32] = &[AUDIO, AUDIO_MP3, AUDIO_LOSSLESS];
 /// wanted episode, so music and audiobooks found here are not grabbed as radio. The Audio parent
 /// is left out: on many indexers it would also return Lossless and Audio/Video.
 pub const DEFAULT_RADIO: &[u32] = &[AUDIO_MP3, AUDIO_AUDIOBOOK, AUDIO_OTHER];
+
+/// Added to the radio categories for a search for a whole series or show only (plan decision 8):
+/// the query itself carries the show name and results must still match the show, so the noise
+/// of Audio and Other stays out of episode searches.
+pub const RADIO_SHOW_EXTRA: &[u32] = &[AUDIO, OTHER];
+
+/// Video categories (Movies 2000 to 2999, TV 5000 to 5999, Audio/Video 3020): never radio or
+/// audiobooks.
+pub fn is_video_category(categories: &[u32]) -> bool {
+    categories
+        .iter()
+        .any(|&c| c == AUDIO_VIDEO || (2000..3000).contains(&c) || (5000..6000).contains(&c))
+}
 
 /// Default search categories for a content kind (`None` = format-less book search).
 pub fn defaults_for(kind: Option<ContentKind>) -> &'static [u32] {
@@ -269,6 +284,8 @@ mod tests {
         assert_eq!(defaults_for(Some(Radio)), [3010, 3030, 3050]);
         assert!(!defaults_for(Some(Radio)).contains(&AUDIO_VIDEO));
         assert!(is_excluded(Some(Radio), DEFAULT_RADIO, &[3020]));
+        assert!(is_video_category(&[2040]) && is_video_category(&[5030]) && is_video_category(&[3020]));
+        assert!(!is_video_category(&[3030, 8000]) && !is_video_category(&[]));
         assert!(is_excluded(Some(Radio), DEFAULT_RADIO, &[3000, 3020]));
         for cat in [3010, 3030, 3050] {
             assert!(!is_excluded(Some(Radio), DEFAULT_RADIO, &[3000, cat]), "{cat}");
