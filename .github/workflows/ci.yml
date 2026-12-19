@@ -29,6 +29,8 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       # Standard library only: the command-line client and its key redaction.
       - run: python3 -I scripts/test_reelix_find.py
+      # The bench stand-ins (indexers and download clients) on their own.
+      - run: python3 -I scripts/bench-rxcat/fakes.py --selftest
 
   fmt:
     name: rustfmt
