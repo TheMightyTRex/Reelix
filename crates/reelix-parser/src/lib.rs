@@ -32,7 +32,9 @@ mod title;
 pub use book::{ParsedBook, book_quality_from_extension, parse_book};
 pub use model::*;
 pub use music::{MusicSource, ParsedMusic, music_quality, parse_music};
-pub use pack::{PackConfidence, PackCoverage, PackInfo, PackKind, PackScope, classify_pack, is_video_release, pack_rank};
+pub use pack::{
+    PackConfidence, PackCoverage, PackInfo, PackKind, PackScope, classify_pack, is_video_release, pack_rank,
+};
 pub use parser::parse;
 pub use path::parse_path;
 pub use radio::{ParsedRadio, is_bbc_pid, parse_radio, radio_codec, radio_quality};

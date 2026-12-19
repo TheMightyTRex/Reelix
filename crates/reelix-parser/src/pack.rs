@@ -128,7 +128,11 @@ pub fn classify_pack(title: &str, size: Option<u64>, kind: PackKind) -> PackInfo
         && let (Some(a), Some(b)) = (num(&c[1]), num(&c[2]))
         && sane(a, b)
     {
-        let word = c[0].split(|ch: char| !ch.is_alphabetic()).next().unwrap_or("").to_ascii_lowercase();
+        let word = c[0]
+            .split(|ch: char| !ch.is_alphabetic())
+            .next()
+            .unwrap_or("")
+            .to_ascii_lowercase();
         let scope = if word.starts_with("book") || word.starts_with("vol") || word.starts_with("part") {
             PackScope::Range
         } else if a == b {
@@ -189,7 +193,10 @@ pub fn classify_pack(title: &str, size: Option<u64>, kind: PackKind) -> PackInfo
     {
         return PackInfo::new(PackScope::Range, High, format!("#{a}-{b}")).range(a, b);
     }
-    re!(EPISODES, r"(?i)\b(\d{1,3})\s+(?:episodes|eps|programmes|shows|books|novels|audiobooks)\b");
+    re!(
+        EPISODES,
+        r"(?i)\b(\d{1,3})\s+(?:episodes|eps|programmes|shows|books|novels|audiobooks)\b"
+    );
     if let Some(c) = EPISODES.captures(&t)
         && let Some(n) = num(&c[1])
         && n > 1
@@ -242,7 +249,11 @@ pub fn classify_pack(title: &str, size: Option<u64>, kind: PackKind) -> PackInfo
         if let Some(c) = SERIES_ONE.captures(&t)
             && let Some(n) = c.get(1).or_else(|| c.get(2)).and_then(|m| num(m.as_str()))
         {
-            let mut p = PackInfo::new(PackScope::Series, Medium, format!("\"{}\" without an episode", c[0].trim()));
+            let mut p = PackInfo::new(
+                PackScope::Series,
+                Medium,
+                format!("\"{}\" without an episode", c[0].trim()),
+            );
             p.from = Some(n);
             p.to = Some(n);
             return p;
@@ -265,7 +276,11 @@ pub fn classify_pack(title: &str, size: Option<u64>, kind: PackKind) -> PackInfo
             return p;
         }
     }
-    PackInfo::new(PackScope::Single, if names_one { High } else { Medium }, "one item")
+    PackInfo::new(
+        PackScope::Single,
+        if names_one { High } else { Medium },
+        "one item",
+    )
 }
 
 /// Video rips: codec, resolution, source or container words in the title (not `mp4`, which
@@ -350,68 +365,376 @@ mod tests {
     #[test]
     fn classifies_titles() {
         let table: &[(&str, PackKind, PackScope, Option<u32>, Option<u32>, Option<u32>)] = &[
-            ("Old Harry's Game - Complete Series 1-7 (BBC Radio 4)", Radio, Range, Some(1), Some(7), Some(7)),
-            ("Old.Harrys.Game.Complete.Series.MP3", Radio, Show, None, None, None),
-            ("Hancock's Half Hour - The Complete Archive", Radio, Show, None, None, None),
-            ("The Navy Lark Complete Series 3", Radio, Series, Some(3), Some(3), None),
-            ("Cabin Pressure Series 1-4 [MP3]", Radio, Range, Some(1), Some(4), Some(4)),
-            ("Cabin Pressure Series 1 to 4", Radio, Range, Some(1), Some(4), Some(4)),
-            ("The News Quiz S01-S05 MP3", Radio, Range, Some(1), Some(5), Some(5)),
+            (
+                "Old Harry's Game - Complete Series 1-7 (BBC Radio 4)",
+                Radio,
+                Range,
+                Some(1),
+                Some(7),
+                Some(7),
+            ),
+            (
+                "Old.Harrys.Game.Complete.Series.MP3",
+                Radio,
+                Show,
+                None,
+                None,
+                None,
+            ),
+            (
+                "Hancock's Half Hour - The Complete Archive",
+                Radio,
+                Show,
+                None,
+                None,
+                None,
+            ),
+            (
+                "The Navy Lark Complete Series 3",
+                Radio,
+                Series,
+                Some(3),
+                Some(3),
+                None,
+            ),
+            (
+                "Cabin Pressure Series 1-4 [MP3]",
+                Radio,
+                Range,
+                Some(1),
+                Some(4),
+                Some(4),
+            ),
+            (
+                "Cabin Pressure Series 1 to 4",
+                Radio,
+                Range,
+                Some(1),
+                Some(4),
+                Some(4),
+            ),
+            (
+                "The News Quiz S01-S05 MP3",
+                Radio,
+                Range,
+                Some(1),
+                Some(5),
+                Some(5),
+            ),
             ("Just a Minute S10-S12", Radio, Range, Some(10), Some(12), Some(3)),
-            ("Seasons 1-4 of The Unbelievable Truth", Radio, Range, Some(1), Some(4), Some(4)),
-            ("Round the Horne 1965-1968", Radio, Show, Some(1965), Some(1968), None),
-            ("I'm Sorry I Haven't a Clue 1972 to 2019", Radio, Show, Some(1972), Some(2019), None),
+            (
+                "Seasons 1-4 of The Unbelievable Truth",
+                Radio,
+                Range,
+                Some(1),
+                Some(4),
+                Some(4),
+            ),
+            (
+                "Round the Horne 1965-1968",
+                Radio,
+                Show,
+                Some(1965),
+                Some(1968),
+                None,
+            ),
+            (
+                "I'm Sorry I Haven't a Clue 1972 to 2019",
+                Radio,
+                Show,
+                Some(1972),
+                Some(2019),
+                None,
+            ),
             ("The Goon Show 20 episodes", Radio, Series, None, None, Some(20)),
             ("Dead Ringers 12 Programmes", Radio, Series, None, None, Some(12)),
-            ("The Archers Omnibus 2026-11-08", Radio, Collection, None, None, None),
-            ("Mornington Crescent 1-12 of 12", Radio, Series, Some(1), Some(12), Some(12)),
-            ("Mornington Crescent 1-6 of 12", Radio, Range, Some(1), Some(6), Some(6)),
+            (
+                "The Archers Omnibus 2026-11-08",
+                Radio,
+                Collection,
+                None,
+                None,
+                None,
+            ),
+            (
+                "Mornington Crescent 1-12 of 12",
+                Radio,
+                Series,
+                Some(1),
+                Some(12),
+                Some(12),
+            ),
+            (
+                "Mornington Crescent 1-6 of 12",
+                Radio,
+                Range,
+                Some(1),
+                Some(6),
+                Some(6),
+            ),
             ("Cabin Pressure Series 2", Radio, Series, Some(2), Some(2), None),
             ("Cabin Pressure S02 MP3", Radio, Series, Some(2), Some(2), None),
             ("The News Quiz S20E03 MP3-GRP", Radio, Single, None, None, None),
             ("The.News.Quiz.S20E03.AAC-GRP", Radio, Single, None, None, None),
             ("The Archers 2026-11-04", Radio, Single, None, None, None),
             ("The Archers 2026 11 04", Radio, Single, None, None, None),
-            ("Desert Island Discs - Episode title", Radio, Single, None, None, None),
+            (
+                "Desert Island Discs - Episode title",
+                Radio,
+                Single,
+                None,
+                None,
+                None,
+            ),
             ("In Our Time 3x05", Radio, Single, None, None, None),
-            ("Le Masque et la Plume Saison 3 MP3", Radio, Series, Some(3), Some(3), None),
-            ("Die Drei Fragezeichen Folgen 1-50", Radio, Range, Some(1), Some(50), Some(50)),
+            (
+                "Le Masque et la Plume Saison 3 MP3",
+                Radio,
+                Series,
+                Some(3),
+                Some(3),
+                None,
+            ),
+            (
+                "Die Drei Fragezeichen Folgen 1-50",
+                Radio,
+                Range,
+                Some(1),
+                Some(50),
+                Some(50),
+            ),
             ("Hörspiel Staffel 2", Radio, Series, Some(2), Some(2), None),
-            ("The Goon Show Episodes 1-12", Radio, Range, Some(1), Some(12), Some(12)),
-            ("The Hitchhiker's Guide Radio Series Box Set", Radio, Collection, None, None, None),
-            ("The Hitchhiker's Guide to the Galaxy Trilogy", Radio, Collection, None, None, Some(3)),
-            ("Terry Pratchett - Discworld Books 1-5", Audiobook, Range, Some(1), Some(5), Some(5)),
-            ("Terry Pratchett - Discworld Book 1 to 5 (Unabridged)", Audiobook, Range, Some(1), Some(5), Some(5)),
-            ("Discworld #1-12 M4B", Audiobook, Range, Some(1), Some(12), Some(12)),
-            ("Discworld #1 - #12", Audiobook, Range, Some(1), Some(12), Some(12)),
+            (
+                "The Goon Show Episodes 1-12",
+                Radio,
+                Range,
+                Some(1),
+                Some(12),
+                Some(12),
+            ),
+            (
+                "The Hitchhiker's Guide Radio Series Box Set",
+                Radio,
+                Collection,
+                None,
+                None,
+                None,
+            ),
+            (
+                "The Hitchhiker's Guide to the Galaxy Trilogy",
+                Radio,
+                Collection,
+                None,
+                None,
+                Some(3),
+            ),
+            (
+                "Terry Pratchett - Discworld Books 1-5",
+                Audiobook,
+                Range,
+                Some(1),
+                Some(5),
+                Some(5),
+            ),
+            (
+                "Terry Pratchett - Discworld Book 1 to 5 (Unabridged)",
+                Audiobook,
+                Range,
+                Some(1),
+                Some(5),
+                Some(5),
+            ),
+            (
+                "Discworld #1-12 M4B",
+                Audiobook,
+                Range,
+                Some(1),
+                Some(12),
+                Some(12),
+            ),
+            (
+                "Discworld #1 - #12",
+                Audiobook,
+                Range,
+                Some(1),
+                Some(12),
+                Some(12),
+            ),
             ("Discworld Vol 1-6", Audiobook, Range, Some(1), Some(6), Some(6)),
-            ("Discworld Volumes 7-9", Audiobook, Range, Some(7), Some(9), Some(3)),
-            ("The Expanse Books 1 & 2", Audiobook, Range, Some(1), Some(2), Some(2)),
-            ("Harry Potter Complete Collection (Stephen Fry)", Audiobook, Collection, None, None, None),
-            ("Harry Potter - Complete Series", Audiobook, Series, None, None, None),
-            ("The Wheel of Time Complete Saga", Audiobook, Series, None, None, None),
-            ("Jane Austen - Complete Novels", Audiobook, Collection, None, None, None),
+            (
+                "Discworld Volumes 7-9",
+                Audiobook,
+                Range,
+                Some(7),
+                Some(9),
+                Some(3),
+            ),
+            (
+                "The Expanse Books 1 & 2",
+                Audiobook,
+                Range,
+                Some(1),
+                Some(2),
+                Some(2),
+            ),
+            (
+                "Harry Potter Complete Collection (Stephen Fry)",
+                Audiobook,
+                Collection,
+                None,
+                None,
+                None,
+            ),
+            (
+                "Harry Potter - Complete Series",
+                Audiobook,
+                Series,
+                None,
+                None,
+                None,
+            ),
+            (
+                "The Wheel of Time Complete Saga",
+                Audiobook,
+                Series,
+                None,
+                None,
+                None,
+            ),
+            (
+                "Jane Austen - Complete Novels",
+                Audiobook,
+                Collection,
+                None,
+                None,
+                None,
+            ),
             ("Sherlock Holmes Box Set", Audiobook, Collection, None, None, None),
-            ("Sherlock Holmes Boxed Set", Audiobook, Collection, None, None, None),
+            (
+                "Sherlock Holmes Boxed Set",
+                Audiobook,
+                Collection,
+                None,
+                None,
+                None,
+            ),
             ("Sherlock Holmes Boxset", Audiobook, Collection, None, None, None),
-            ("The Lord of the Rings Omnibus", Audiobook, Collection, None, None, None),
-            ("The Millennium Trilogy", Audiobook, Collection, None, None, Some(3)),
+            (
+                "The Lord of the Rings Omnibus",
+                Audiobook,
+                Collection,
+                None,
+                None,
+                None,
+            ),
+            (
+                "The Millennium Trilogy",
+                Audiobook,
+                Collection,
+                None,
+                None,
+                Some(3),
+            ),
             ("The Raj Quartet", Audiobook, Collection, None, None, Some(4)),
-            ("Science Fiction Anthology 2020", Audiobook, Collection, None, None, None),
-            ("P G Wodehouse 25 Audiobooks", Audiobook, Collection, None, None, Some(25)),
-            ("Agatha Christie 1-10 of 66", Audiobook, Range, Some(1), Some(10), Some(10)),
-            ("Brandon Sanderson - Mistborn Parts 1-3", Audiobook, Range, Some(1), Some(3), Some(3)),
-            ("Terry Pratchett - Mort (Unabridged) M4B", Audiobook, Single, None, None, None),
+            (
+                "Science Fiction Anthology 2020",
+                Audiobook,
+                Collection,
+                None,
+                None,
+                None,
+            ),
+            (
+                "P G Wodehouse 25 Audiobooks",
+                Audiobook,
+                Collection,
+                None,
+                None,
+                Some(25),
+            ),
+            (
+                "Agatha Christie 1-10 of 66",
+                Audiobook,
+                Range,
+                Some(1),
+                Some(10),
+                Some(10),
+            ),
+            (
+                "Brandon Sanderson - Mistborn Parts 1-3",
+                Audiobook,
+                Range,
+                Some(1),
+                Some(3),
+                Some(3),
+            ),
+            (
+                "Terry Pratchett - Mort (Unabridged) M4B",
+                Audiobook,
+                Single,
+                None,
+                None,
+                None,
+            ),
             ("Terry Pratchett - Mort 1987", Audiobook, Single, None, None, None),
-            ("Andy Weir - Project Hail Mary [2021] MP3 64kbps", Audiobook, Single, None, None, None),
+            (
+                "Andy Weir - Project Hail Mary [2021] MP3 64kbps",
+                Audiobook,
+                Single,
+                None,
+                None,
+                None,
+            ),
             ("Stephen King - 11 22 63", Audiobook, Single, None, None, None),
             ("George Orwell - 1984", Audiobook, Single, None, None, None),
-            ("Ken Follett - Fall of Giants Book 1", Audiobook, Single, None, None, None),
-            ("Patrick O'Brian - Master and Commander (Aubrey-Maturin 1)", Audiobook, Single, None, None, None),
-            ("Michel Bussi - Nymphéas noirs", Audiobook, Single, None, None, None),
-            ("Stieg Larsson - Män som hatar kvinnor", Audiobook, Single, None, None, None),
-            ("Cixin Liu - The Three-Body Problem", Audiobook, Single, None, None, None),
-            ("The Goon Show 1951 to 1960", Radio, Show, Some(1951), Some(1960), None),
+            (
+                "Ken Follett - Fall of Giants Book 1",
+                Audiobook,
+                Single,
+                None,
+                None,
+                None,
+            ),
+            (
+                "Patrick O'Brian - Master and Commander (Aubrey-Maturin 1)",
+                Audiobook,
+                Single,
+                None,
+                None,
+                None,
+            ),
+            (
+                "Michel Bussi - Nymphéas noirs",
+                Audiobook,
+                Single,
+                None,
+                None,
+                None,
+            ),
+            (
+                "Stieg Larsson - Män som hatar kvinnor",
+                Audiobook,
+                Single,
+                None,
+                None,
+                None,
+            ),
+            (
+                "Cixin Liu - The Three-Body Problem",
+                Audiobook,
+                Single,
+                None,
+                None,
+                None,
+            ),
+            (
+                "The Goon Show 1951 to 1960",
+                Radio,
+                Show,
+                Some(1951),
+                Some(1960),
+                None,
+            ),
         ];
         assert!(table.len() >= 60, "{}", table.len());
         for (title, kind, scope, from, to, count) in table {
@@ -427,11 +750,17 @@ mod tests {
     #[test]
     fn size_decides_when_the_words_do_not() {
         let p = classify_pack("Some Show MP3", Some(400 * MB), Radio);
-        assert_eq!((p.scope, p.confidence, p.count), (Series, PackConfidence::Low, Some(10)));
+        assert_eq!(
+            (p.scope, p.confidence, p.count),
+            (Series, PackConfidence::Low, Some(10))
+        );
         let p = classify_pack("Some Show MP3", Some(30 * MB), Radio);
         assert_eq!(p.scope, Single);
         // A named episode is one item, whatever its size.
-        assert_eq!(classify_pack("Some Show S01E01 FLAC", Some(900 * MB), Radio).scope, Single);
+        assert_eq!(
+            classify_pack("Some Show S01E01 FLAC", Some(900 * MB), Radio).scope,
+            Single
+        );
         let p = classify_pack("Author - Book", Some(3000 * MB), Audiobook);
         assert_eq!((p.scope, p.count), (Collection, Some(6)));
     }

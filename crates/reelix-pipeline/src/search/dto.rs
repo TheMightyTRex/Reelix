@@ -89,8 +89,19 @@ pub fn release_dto(e: &Eval, t: &Target, rank: u32, now: DateTime<Utc>) -> Relea
         soulseek: i.soulseek.clone(),
         pack: pack_kind(t).map(|k| reelix_parser::classify_pack(&c.title, i.size, k)),
         covers: match (d.accepted, t.content()) {
-            (true, ContentRef { radio_episode_id: Some(id), .. }) => vec![id],
-            (true, ContentRef { book_id: Some(id), .. }) => vec![id],
+            (
+                true,
+                ContentRef {
+                    radio_episode_id: Some(id),
+                    ..
+                },
+            ) => vec![id],
+            (
+                true,
+                ContentRef {
+                    book_id: Some(id), ..
+                },
+            ) => vec![id],
             _ => Vec::new(),
         },
         already_have: Vec::new(),

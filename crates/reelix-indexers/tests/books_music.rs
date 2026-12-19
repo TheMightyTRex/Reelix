@@ -391,7 +391,9 @@ async fn radio_searches_use_the_radio_categories_and_add_audio_and_other_for_a_s
     idx.search(&radio("Cabin Pressure S01E01", RadioScope::Episode))
         .await
         .unwrap();
-    idx.search(&radio("Cabin Pressure", RadioScope::Show)).await.unwrap();
+    idx.search(&radio("Cabin Pressure", RadioScope::Show))
+        .await
+        .unwrap();
 
     // The indexer's own radio categories win over the defaults.
     let server = MockServer::start().await;
