@@ -493,16 +493,15 @@ pub async fn indexer_search(
         radio: None,
     };
     let mut query = query;
-    if content == "radio" {
-        if query.categories.is_empty() {
-            query.categories = reelix_indexers::categories::DEFAULT_RADIO.to_vec();
-            query
-                .categories
-                .extend(reelix_indexers::categories::RADIO_SHOW_EXTRA);
-            // Each indexer's own radio categories (plus Audio and Other) when none were given.
-            query.radio = Some(reelix_indexers::RadioScope::Show);
-        }
+    // Each indexer's own radio categories (plus Audio and Other) when none were given.
+    if content == "radio" && query.categories.is_empty() {
+        query.categories = reelix_indexers::categories::DEFAULT_RADIO.to_vec();
+        query
+            .categories
+            .extend(reelix_indexers::categories::RADIO_SHOW_EXTRA);
+        query.radio = Some(reelix_indexers::RadioScope::Show);
     }
+
     let s = svc(&state)?;
     let results = s
         .search(&query, (!ids.is_empty()).then_some(ids.as_slice()), true)
