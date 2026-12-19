@@ -347,17 +347,27 @@ impl RadioService {
     /// The followed show a release or folder name is for, when exactly one show fits.
     pub async fn show_for_release(&self, title: &str) -> Result<Option<i64>> {
         let p = parse_radio(title);
-        if p.show.trim().is_empty() {
-            return Ok(None);
-        }
-        let found: Vec<i64> = repo::shows::load(&self.db, None)
-            .await?
-            .into_iter()
-            .filter(|s| show_matches(&s.title, &p))
+        let shows = repo::shows::load(&self.db, None).await?;
+        let found: Vec<i64> = shows
+            .iter()
+            .filter(|s| !p.show.trim().is_empty() && show_matches(&s.title, &p))
             .map(|s| s.id)
             .collect();
-        Ok(match found.as_slice() {
-            [one] => Some(*one),
+        if let [one] = found.as_slice() {
+            return Ok(Some(*one));
+        }
+        // A pack name says more after the show (`The.News.Quiz.Series.20.MP3`): the longest
+        // show name the release name starts with, when only one is that long.
+        let key = normalize_title(title);
+        let mut prefix: Vec<(usize, i64)> = shows
+            .iter()
+            .map(|s| (normalize_title(&s.title), s.id))
+            .filter(|(t, _)| t.len() >= 4 && key.starts_with(t.as_str()))
+            .map(|(t, id)| (t.len(), id))
+            .collect();
+        prefix.sort_unstable_by(|a, b| b.cmp(a));
+        Ok(match prefix.as_slice() {
+            [(n, id), rest @ ..] if rest.first().is_none_or(|(m, _)| m < n) => Some(*id),
             _ => None,
         })
     }
