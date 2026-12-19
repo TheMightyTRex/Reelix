@@ -373,7 +373,7 @@ impl SearchService {
         let mut single: Vec<i64> = Vec::new();
         if s.kind == ContentKind::Radio {
             let p = parse_radio(&info.title);
-            if !reelix_radio::search::show_matches(&s.name, &p) {
+            if !names_show(&s.name, &info.title) {
                 rejections.push(format!("Wrong show: {:?} is not {}", p.show, s.name));
             }
             if pack.scope == PackScope::Single {
@@ -717,6 +717,16 @@ impl SearchService {
     }
 }
 
+/// Whether a release names the show: the parsed show matches, or the name starts with the
+/// show's title (a pack name says more after the show: `Show Complete Series 1-2`).
+fn names_show(show: &str, title: &str) -> bool {
+    if reelix_radio::search::show_matches(show, &parse_radio(title)) {
+        return true;
+    }
+    let want = normalize_title(show);
+    want.len() >= 4 && normalize_title(title).starts_with(&want)
+}
+
 fn radio_err(e: reelix_radio::RadioError) -> SearchError {
     match e {
         reelix_radio::RadioError::NotFound(m) => SearchError::NotFound(m),
@@ -811,6 +821,18 @@ fn release_row(j: &Judged, g: &GrabbedRelease, rank: u32, now: chrono::DateTime<
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn packs_name_their_show_first() {
+        assert!(names_show("The News Quiz", "The.News.Quiz.S20E03.MP3"));
+        assert!(names_show(
+            "Cabin Pressure",
+            "Cabin Pressure Complete Series 1-4 MP3"
+        ));
+        assert!(names_show("Cabin Pressure", "Cabin.Pressure.Series.2.MP3"));
+        assert!(!names_show("Cabin Pressure", "The Now Show S01E01"));
+        assert!(!names_show("Cabin Pressure", "Pressure Cabin S01E01"));
+    }
 
     #[test]
     fn leading_numbers() {
