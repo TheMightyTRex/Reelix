@@ -360,11 +360,14 @@ mod tests {
         (p.scope, p.from, p.to, p.count)
     }
 
+    /// Title, kind, then the expected scope, from, to and count.
+    type Case = (&'static str, PackKind, PackScope, Option<u32>, Option<u32>, Option<u32>);
+
     /// Real-world shaped titles (radio and audiobooks, packs and single items, English and
     /// not): scope, from, to, count.
     #[test]
     fn classifies_titles() {
-        let table: &[(&str, PackKind, PackScope, Option<u32>, Option<u32>, Option<u32>)] = &[
+        let table: &[Case] = &[
             (
                 "Old Harry's Game - Complete Series 1-7 (BBC Radio 4)",
                 Radio,
