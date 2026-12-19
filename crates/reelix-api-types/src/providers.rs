@@ -256,6 +256,11 @@ pub struct ReleaseDto {
     #[serde(default, skip_serializing_if = "Option::is_none")]
     #[cfg_attr(feature = "openapi", schema(value_type = Option<Object>))]
     pub soulseek: Option<reelix_core::soulseek::SoulseekRelease>,
+    /// `kind=audiobook` or `kind=radio` searches: one item or a pack (`scope`, `from`, `to`,
+    /// `count`, `confidence`, `reason`).
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    #[cfg_attr(feature = "openapi", schema(value_type = Option<Object>))]
+    pub pack: Option<reelix_parser::PackInfo>,
 }
 
 /// Per-indexer outcome of a manual search.

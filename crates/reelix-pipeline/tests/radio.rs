@@ -190,6 +190,7 @@ struct SearchEnv {
     db: Db,
     svc: SearchService,
     episode: i64,
+    show: i64,
     indexer: MockServer,
     sab: MockServer,
     _dir: tempfile::TempDir,
@@ -288,6 +289,7 @@ async fn search_env() -> SearchEnv {
         Arc::new(DynMetadata::unconfigured()),
     ));
     let (radio, episode) = radio(&db, &events, &dir.path().join("podcasts")).await;
+    let show = radio.get_episode(episode).await.unwrap().show_id;
     let svc = SearchService::new(
         db.clone(),
         events,
@@ -303,6 +305,7 @@ async fn search_env() -> SearchEnv {
         db,
         svc,
         episode,
+        show,
         indexer,
         sab,
         _dir: dir,
@@ -390,6 +393,86 @@ async fn radio_search_scores_and_grabs_wanted_episodes_only() {
     // Again: the queued download blocks a second grab.
     let again = e.svc.run_radio_search(&req, &|| false).await.unwrap();
     assert_eq!(again.grabbed, 0);
+}
+
+#[tokio::test]
+async fn show_search_maps_every_release_to_the_show_and_a_grab_is_attached() {
+    let e = search_env().await;
+    let radio_show = e.show;
+    let rows = e
+        .svc
+        .scope_releases(reelix_api_types::pipeline::ScopeKind::RadioShow, radio_show)
+        .await
+        .unwrap();
+    assert_eq!(rows.len(), 4, "{rows:#?}");
+    let row = |guid: &str| rows.iter().find(|r| r.guid == guid).unwrap();
+    // The wanted episode: accepted, covered; one item, not a pack.
+    for g in ["mp3", "aac"] {
+        assert!(row(g).accepted, "{:?}", row(g).rejections);
+        assert_eq!(row(g).covers, vec![e.episode]);
+        assert_eq!(
+            row(g).pack.as_ref().map(|p| p.scope),
+            Some(reelix_parser::PackScope::Single)
+        );
+    }
+    // Another show, and an episode the show does not list: refused with the reason.
+    assert!(
+        row("other")
+            .rejections
+            .iter()
+            .any(|r| r.reason.contains("Wrong show"))
+    );
+    assert!(!row("e02").accepted && row("e02").covers.is_empty());
+    // One show query in the radio categories plus Audio and Other.
+    let cats: Vec<String> = e
+        .indexer
+        .received_requests()
+        .await
+        .unwrap()
+        .iter()
+        .filter(|r| r.url.query_pairs().any(|(k, v)| k == "q" && v == "The News Quiz"))
+        .filter_map(|r| {
+            r.url
+                .query_pairs()
+                .find(|(k, _)| k == "cat")
+                .map(|(_, v)| v.into_owned())
+        })
+        .collect();
+    assert_eq!(cats, vec!["3010,3030,3050,3000,8000".to_owned()]);
+
+    // A grab from the list goes to the radio category and is attached to what it covers.
+    let aac = row("aac");
+    e.svc
+        .grab_request(&reelix_api_types::pipeline::GrabRequest {
+            guid: aac.guid.clone(),
+            indexer_id: aac.indexer_id,
+            force: false,
+            movie_id: None,
+            episode_ids: None,
+            download_client_id: None,
+            download_url: None,
+            title: None,
+            content_kind: None,
+            categories: vec![],
+        })
+        .await
+        .unwrap();
+    let queue = tracked::active(&e.db).await.unwrap();
+    assert_eq!(queue.len(), 1);
+    assert_eq!(queue[0].content_kind, Some(ContentKind::Radio));
+    assert_eq!(queue[0].content_ids, vec![e.episode]);
+    assert_eq!(sab_categories(&e).await, vec!["books".to_owned()]);
+    // Now queued: the next list says so.
+    let again = e
+        .svc
+        .scope_releases(reelix_api_types::pipeline::ScopeKind::RadioShow, radio_show)
+        .await
+        .unwrap();
+    let aac = again.iter().find(|r| r.guid == "aac").unwrap();
+    assert!(
+        aac.covers.is_empty() && aac.already_have == vec![e.episode],
+        "{aac:?}"
+    );
 }
 
 #[tokio::test]

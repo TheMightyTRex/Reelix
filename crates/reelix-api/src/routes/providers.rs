@@ -359,7 +359,9 @@ pub struct SearchParams {
     pub cat: Option<String>,
     /// Comma-separated indexer ids (default: all with interactive search enabled).
     pub ids: Option<String>,
-    /// `basic` (default), `movie`, `tv`, `book` or `music`.
+    /// `basic` (default), `movie`, `tv`, `book`, `music`, `audiobook` (a book search in the
+    /// audiobook categories) or `radio` (a free search in the radio categories plus Audio and
+    /// Other). Audiobook and radio results say whether each is one item or a pack.
     pub kind: Option<String>,
     pub imdb_id: Option<String>,
     pub tmdb_id: Option<u32>,
@@ -430,6 +432,7 @@ fn release_dto(r: ReleaseInfo) -> ReleaseDto {
             .filter_map(|f| serde_json::to_value(f).ok()?.as_str().map(String::from))
             .collect(),
         soulseek: r.soulseek,
+        pack: None,
     }
 }
 
@@ -447,7 +450,15 @@ pub async fn indexer_search(
 ) -> ApiResult<ApiJson<IndexerSearchResponse>> {
     user.require(Permissions::MANAGE_LIBRARY)?;
     let ids: Vec<i64> = csv(p.ids.as_deref(), "indexer id")?;
-    let kind = match p.kind.as_deref().unwrap_or("basic") {
+    let content = p.kind.as_deref().map(str::trim).unwrap_or("basic");
+    let pack_kind = match content {
+        "audiobook" => Some(reelix_parser::PackKind::Audiobook),
+        "radio" => Some(reelix_parser::PackKind::Radio),
+        _ => None,
+    };
+    let kind = match content {
+        "audiobook" => SearchKind::Book,
+        "radio" => SearchKind::Basic,
         "basic" | "" => SearchKind::Basic,
         "movie" => SearchKind::Movie,
         "tv" => SearchKind::Tv,
@@ -472,6 +483,7 @@ pub async fn indexer_search(
         artist: trimmed(p.artist),
         album: trimmed(p.album),
         book_format: match p.format.as_deref().map(str::trim) {
+            _ if content == "audiobook" => Some(BookFormat::Audiobook),
             None | Some("") => None,
             Some(f) => Some(
                 BookFormat::parse(f)
@@ -480,6 +492,16 @@ pub async fn indexer_search(
         },
         radio: None,
     };
+    let mut query = query;
+    // Each indexer's own radio categories (plus Audio and Other) when none were given.
+    if content == "radio" && query.categories.is_empty() {
+        query.categories = reelix_indexers::categories::DEFAULT_RADIO.to_vec();
+        query
+            .categories
+            .extend(reelix_indexers::categories::RADIO_SHOW_EXTRA);
+        query.radio = Some(reelix_indexers::RadioScope::Show);
+    }
+
     let s = svc(&state)?;
     let results = s
         .search(&query, (!ids.is_empty()).then_some(ids.as_slice()), true)
@@ -497,7 +519,11 @@ pub async fn indexer_search(
                     elapsed_ms,
                     error: None,
                 });
-                releases.extend(list.into_iter().map(release_dto));
+                releases.extend(list.into_iter().map(|r| {
+                    let mut dto = release_dto(r);
+                    dto.pack = pack_kind.map(|k| reelix_parser::classify_pack(&dto.title, dto.size, k));
+                    dto
+                }));
             }
             Err(e) => indexers.push(IndexerSearchOutcome {
                 indexer_id: r.indexer_id,

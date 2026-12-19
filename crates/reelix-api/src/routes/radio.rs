@@ -44,6 +44,8 @@ pub fn routes() -> Router<AppState> {
         .route("/radio/shows/{id}/artwork", get(show_artwork))
         .route("/radio/shows/{id}/refresh", post(refresh_show))
         .route("/radio/shows/{id}/search", post(search_show))
+        .route("/radio/shows/{id}/releases", get(show_releases))
+        .route("/radio/series/{id}/releases", get(series_releases))
         .route("/radio/episodes/{id}", get(get_episode).put(edit_episode))
         .route("/radio/series/{id}", put(edit_series))
         .route("/radio/episodes/{id}/search", post(search_episode))
@@ -72,6 +74,7 @@ pub fn routes() -> Router<AppState> {
         get_episode, set_episode_file, clear_episode_file, search, preview, stations, station_logo, providers, genres,
         library_review, list_root_folders, add_root_folder, delete_root_folder, get_settings, put_settings,
         search_show, search_episode, episode_releases, get_naming, put_naming, edit_episode, edit_series,
+        show_releases, series_releases,
     ),
     components(schemas(
         reelix_api_types::radio::RadioFollow,
@@ -312,9 +315,11 @@ pub async fn refresh_show(
     Ok(accepted(s.queue_refresh(vec![id]).await?))
 }
 
-/// Queues an indexer search for the show's wanted episodes (job `radio_episode_search`).
+/// Queues an indexer search for the show's wanted episodes (job `radio_episode_search`). With
+/// `scope=whole` (the whole show) or `scope=series&series_id=` (one series), a pack is searched
+/// for first and the episodes no pack covers after (job `pack_search`).
 #[utoipa::path(post, path = "/api/v1/radio/shows/{id}/search", tag = "radio",
-    params(("id" = i64, Path, description = "Show id")),
+    params(("id" = i64, Path, description = "Show id"), reelix_api_types::pipeline::ScopeQuery),
     security(("session" = []), ("api_key" = [])),
     responses(
         (status = 202, description = "Queued", body = EnqueuedJob),
@@ -325,9 +330,33 @@ pub async fn search_show(
     State(state): State<AppState>,
     user: CurrentUser,
     ApiPath(id): ApiPath<i64>,
+    ApiQuery(scope): ApiQuery<reelix_api_types::pipeline::ScopeQuery>,
 ) -> ApiResult<Response> {
+    use reelix_api_types::pipeline::{ScopeKind, SearchScope};
     require_lib(&user)?;
-    let job = svc(&state)?
+    let radio = svc(&state)?;
+    match scope.scope {
+        Some(SearchScope::Whole) => {
+            radio.get_show(id).await?;
+            return Ok(accepted(
+                crate::routes::pipeline_search::queue_pack_search(&state, ScopeKind::RadioShow, id).await?,
+            ));
+        }
+        Some(SearchScope::Series) => {
+            let sid = scope
+                .series_id
+                .ok_or_else(|| ApiError::validation("scope=series needs series_id"))?;
+            if radio.get_series(sid).await?.show_id != id {
+                return Err(ApiError::validation("the series is not one of this show's"));
+            }
+            return Ok(accepted(
+                crate::routes::pipeline_search::queue_pack_search(&state, ScopeKind::RadioSeries, sid)
+                    .await?,
+            ));
+        }
+        Some(SearchScope::Item) | None => {}
+    }
+    let job = radio
         .request_search(RadioSearchRequest {
             kind: ContentSearchKind::Parent,
             ids: vec![id],
@@ -696,4 +725,54 @@ pub async fn put_naming(
 ) -> ApiResult<ApiJson<RadioNamingDto>> {
     require_admin(&user)?;
     Ok(ApiJson(svc(&state)?.set_naming(n).await?))
+}
+
+/// Interactive search for a whole show: one or two show queries (radio categories plus Audio and
+/// Other), every release classified as one episode or a pack, with the episodes it covers, the
+/// ones already in the library or queue, and what it names that the show does not list; best
+/// first. Grab one with `POST /releases/grab`: it is attached to the episodes it covers.
+#[utoipa::path(get, path = "/api/v1/radio/shows/{id}/releases", tag = "radio",
+    params(("id" = i64, Path, description = "Show id")),
+    security(("session" = []), ("api_key" = [])),
+    responses(
+        (status = 200, description = "Releases, best first", body = Vec<ReleaseDto>),
+        (status = 403, description = "Requires MANAGE_LIBRARY", body = ApiErrorBody),
+        (status = 404, description = "Not found", body = ApiErrorBody),
+    ))]
+pub async fn show_releases(
+    State(state): State<AppState>,
+    user: CurrentUser,
+    ApiPath(id): ApiPath<i64>,
+) -> ApiResult<ApiJson<Vec<ReleaseDto>>> {
+    require_lib(&user)?;
+    let search = state.ext::<SearchService>()?;
+    Ok(ApiJson(
+        search
+            .scope_releases(reelix_api_types::pipeline::ScopeKind::RadioShow, id)
+            .await?,
+    ))
+}
+
+/// Interactive search for one series of a show (`{show} Series N`, `{show} complete series`);
+/// see `GET /radio/shows/{id}/releases`.
+#[utoipa::path(get, path = "/api/v1/radio/series/{id}/releases", tag = "radio",
+    params(("id" = i64, Path, description = "Series id")),
+    security(("session" = []), ("api_key" = [])),
+    responses(
+        (status = 200, description = "Releases, best first", body = Vec<ReleaseDto>),
+        (status = 403, description = "Requires MANAGE_LIBRARY", body = ApiErrorBody),
+        (status = 404, description = "Not found", body = ApiErrorBody),
+    ))]
+pub async fn series_releases(
+    State(state): State<AppState>,
+    user: CurrentUser,
+    ApiPath(id): ApiPath<i64>,
+) -> ApiResult<ApiJson<Vec<ReleaseDto>>> {
+    require_lib(&user)?;
+    let search = state.ext::<SearchService>()?;
+    Ok(ApiJson(
+        search
+            .scope_releases(reelix_api_types::pipeline::ScopeKind::RadioSeries, id)
+            .await?,
+    ))
 }

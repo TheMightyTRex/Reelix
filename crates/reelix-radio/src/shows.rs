@@ -84,6 +84,11 @@ impl RadioService {
     }
 
     /// One episode with its matched file.
+    /// One series (any show).
+    pub async fn get_series(&self, id: i64) -> Result<reelix_api_types::radio::RadioSeriesDto> {
+        repo::series::require(&self.db, id).await
+    }
+
     pub async fn get_episode(&self, id: i64) -> Result<RadioEpisodeDto> {
         let mut e = repo::episodes::require(&self.db, id).await?;
         if let Some(f) = e.file_id {
