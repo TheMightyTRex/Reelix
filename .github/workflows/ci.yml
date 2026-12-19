@@ -22,6 +22,14 @@ env:
   CARGO_PROFILE_DEV_DEBUG: line-tables-only
 
 jobs:
+  scripts:
+    name: scripts
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      # Standard library only: the command-line client and its key redaction.
+      - run: python3 -I scripts/test_reelix_find.py
+
   fmt:
     name: rustfmt
     runs-on: ubuntu-latest
