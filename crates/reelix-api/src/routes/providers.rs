@@ -478,6 +478,7 @@ pub async fn indexer_search(
                     .ok_or_else(|| ApiError::validation(format!("unknown book format `{f}`")))?,
             ),
         },
+        radio: None,
     };
     let s = svc(&state)?;
     let results = s
