@@ -51,6 +51,9 @@ const SCOPE_CACHE_TTL: Duration = Duration::from_secs(30 * 60);
 /// A scheduled radio search tries a pack first only for shows missing this many episodes.
 const PACK_FIRST_MIN_WANTED: usize = 3;
 
+/// Books of a scope: `(series position, book id)`.
+type Members = Vec<(Option<u32>, i64)>;
+
 /// One item of a scope.
 #[derive(Debug, Clone)]
 struct Item {
@@ -245,7 +248,7 @@ impl SearchService {
                     .books_for_matching()
                     .await
                     .map_err(|e| SearchError::Unavailable(e.to_string()))?;
-                let (name, author, members): (String, Option<String>, Vec<(Option<u32>, i64)>) = match kind {
+                let (name, author, members): (String, Option<String>, Members) = match kind {
                     ScopeKind::BookSeries => {
                         let s = books
                             .book_series()
@@ -494,7 +497,7 @@ impl SearchService {
                 j.info.seeders.unwrap_or(0),
             )
         };
-        judged.sort_by(|a, b| (b.rejections.is_empty(), key(b)).cmp(&(a.rejections.is_empty(), key(a))));
+        judged.sort_by_key(|j| std::cmp::Reverse((j.rejections.is_empty(), key(j))));
         let n = judged.len() as u32;
         let now = chrono::Utc::now();
         let at = Instant::now();
