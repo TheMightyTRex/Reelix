@@ -43,6 +43,7 @@ pub fn routes() -> Router<AppState> {
         )
         .route("/authors/{id}/refresh", post(refresh_author))
         .route("/authors/{id}/rescan", post(rescan_author))
+        .route("/authors/{id}/releases", get(author_releases))
         .route("/books", get(list_books).post(add_book))
         .route("/books/lookup", get(lookup_books))
         .route("/books/monitor", put(monitor_books))
@@ -58,6 +59,7 @@ pub fn routes() -> Router<AppState> {
         .route("/bookfiles/{id}/merge", post(merge_book_file))
         .route("/bookseries", get(list_book_series))
         .route("/bookseries/missing", get(missing_in_series))
+        .route("/bookseries/{id}/releases", get(book_series_releases))
         .route("/bookrootfolders", get(list_root_folders).post(add_root_folder))
         .route("/bookrootfolders/{id}", delete(delete_root_folder))
         .route("/bookimport/scan", get(import_scan))
@@ -75,6 +77,7 @@ pub fn routes() -> Router<AppState> {
         refresh_book_audiobook, list_book_files,
         delete_book_file, merge_book_file, list_book_series, missing_in_series, list_root_folders, add_root_folder, delete_root_folder,
         import_scan, import_match, library_import, get_settings, put_settings,
+        author_releases, book_series_releases,
     ),
     components(schemas(
         reelix_api_types::books::AuthorDto,
@@ -332,7 +335,11 @@ pub async fn monitor_books(
 }
 
 /// Queues a book search (job kind `book_search`, executed by the pipeline).
+/// With `scope=series` the ids are book series and with `scope=whole` authors: audiobooks only,
+/// a pack (series, box set or collection) is searched for first and the books no pack covers
+/// after (one `pack_search` job each; the response holds the first job id).
 #[utoipa::path(post, path = "/api/v1/books/search", tag = "books", request_body = BookSearchRequest,
+    params(reelix_api_types::pipeline::ScopeQuery),
     security(("session" = []), ("api_key" = [])),
     responses(
         (status = 202, description = "Queued", body = EnqueuedJob),
@@ -341,9 +348,32 @@ pub async fn monitor_books(
 pub async fn search_books(
     State(state): State<AppState>,
     user: CurrentUser,
+    ApiQuery(scope): ApiQuery<reelix_api_types::pipeline::ScopeQuery>,
     ApiJson(req): ApiJson<BookSearchRequest>,
 ) -> ApiResult<Response> {
+    use reelix_api_types::pipeline::{ScopeKind, SearchScope};
     require_lib(&user)?;
+    let kind = match scope.scope {
+        Some(SearchScope::Series) => Some(ScopeKind::BookSeries),
+        Some(SearchScope::Whole) => Some(ScopeKind::Author),
+        Some(SearchScope::Item) | None => None,
+    };
+    if let Some(kind) = kind {
+        if req.ids.is_empty() {
+            return Err(ApiError::validation("`ids` must not be empty"));
+        }
+        if req.format == Some(reelix_core::BookFormat::Ebook) {
+            return Err(ApiError::validation(
+                "series and author searches are for audiobooks only",
+            ));
+        }
+        let mut first = None;
+        for id in &req.ids {
+            let job = crate::routes::pipeline_search::queue_pack_search(&state, kind, *id).await?;
+            first = first.or(job);
+        }
+        return Ok(accepted(first));
+    }
     Ok(accepted(svc(&state)?.request_search(req).await?))
 }
 
@@ -689,4 +719,70 @@ pub async fn put_settings(
 ) -> ApiResult<ApiJson<BookSettingsDto>> {
     user.require(Permissions::ADMIN)?;
     Ok(ApiJson(svc(&state)?.set_settings(s).await?))
+}
+
+/// Interactive audiobook search for a whole book series (`{author} {series}`): every release
+/// classified as one book or a pack (box set, `Books 1-5`, collection), with the books it covers,
+/// the ones already in the library or queue, and what it names that the series does not list;
+/// best first. Grab one with `POST /releases/grab`: it is attached to the books it covers.
+#[utoipa::path(get, path = "/api/v1/bookseries/{id}/releases", tag = "books",
+    params(("id" = i64, Path, description = "Book series id")),
+    security(("session" = []), ("api_key" = [])),
+    responses(
+        (status = 200, description = "Releases, best first", body = Vec<reelix_api_types::pipeline::ReleaseDto>),
+        (status = 404, description = "Not found", body = ApiErrorBody),
+    ))]
+pub async fn book_series_releases(
+    State(state): State<AppState>,
+    user: CurrentUser,
+    ApiPath(id): ApiPath<i64>,
+) -> ApiResult<ApiJson<Vec<reelix_api_types::pipeline::ReleaseDto>>> {
+    require_lib(&user)?;
+    let search = state.ext::<reelix_pipeline::search::SearchService>()?;
+    Ok(ApiJson(
+        search
+            .scope_releases(reelix_api_types::pipeline::ScopeKind::BookSeries, id)
+            .await?,
+    ))
+}
+
+/// Interactive audiobook search for an author's books (`{author}`); see
+/// `GET /bookseries/{id}/releases`. `format`, when given, must be `audiobook`.
+#[utoipa::path(get, path = "/api/v1/authors/{id}/releases", tag = "books",
+    params(("id" = i64, Path, description = "Author id"), AuthorReleasesQuery),
+    security(("session" = []), ("api_key" = [])),
+    responses(
+        (status = 200, description = "Releases, best first", body = Vec<reelix_api_types::pipeline::ReleaseDto>),
+        (status = 400, description = "Not an audiobook search", body = ApiErrorBody),
+        (status = 404, description = "Not found", body = ApiErrorBody),
+    ))]
+pub async fn author_releases(
+    State(state): State<AppState>,
+    user: CurrentUser,
+    ApiPath(id): ApiPath<i64>,
+    ApiQuery(q): ApiQuery<AuthorReleasesQuery>,
+) -> ApiResult<ApiJson<Vec<reelix_api_types::pipeline::ReleaseDto>>> {
+    require_lib(&user)?;
+    if q.format
+        .as_deref()
+        .is_some_and(|f| !f.trim().eq_ignore_ascii_case("audiobook"))
+    {
+        return Err(ApiError::validation(
+            "author searches are for audiobooks only (format=audiobook)",
+        ));
+    }
+    let search = state.ext::<reelix_pipeline::search::SearchService>()?;
+    Ok(ApiJson(
+        search
+            .scope_releases(reelix_api_types::pipeline::ScopeKind::Author, id)
+            .await?,
+    ))
+}
+
+/// `GET /authors/{id}/releases` query.
+#[derive(Debug, Default, serde::Deserialize, utoipa::IntoParams)]
+#[into_params(parameter_in = Query)]
+pub struct AuthorReleasesQuery {
+    /// `audiobook` (the only format searched by author).
+    pub format: Option<String>,
 }

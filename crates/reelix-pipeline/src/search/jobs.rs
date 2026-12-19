@@ -1,6 +1,7 @@
 //! Job handlers: `search` (payload [`SearchRequest`]), `book_search` ([`BookSearchRequest`]),
 //! `album_search` ([`AlbumSearchRequest`]), `radio_episode_search` ([`RadioSearchRequest`]),
-//! `radio_missing_search`, `rss_sync` and `process_pending`.
+//! `radio_missing_search`, `pack_search` ([`reelix_api_types::pipeline::PackSearchRequest`]),
+//! `rss_sync` and `process_pending`.
 
 use std::sync::Arc;
 use std::time::Duration;
@@ -25,6 +26,25 @@ pub const ALBUM_SEARCH: &str = reelix_music::kinds::ALBUM_SEARCH;
 pub const RADIO_EPISODE_SEARCH: &str = reelix_radio::kinds::RADIO_EPISODE_SEARCH;
 /// Scheduled: every wanted radio episode.
 pub const RADIO_MISSING_SEARCH: &str = reelix_radio::kinds::RADIO_MISSING_SEARCH;
+/// A show, series or author: pack first, then single items ([`super::scope`]).
+pub const PACK_SEARCH: &str = "pack_search";
+
+pub struct PackSearchJob(pub Arc<SearchService>);
+
+#[async_trait::async_trait]
+impl JobHandler for PackSearchJob {
+    fn kind(&self) -> &'static str {
+        PACK_SEARCH
+    }
+
+    async fn run(&self, ctx: &JobContext, payload: serde_json::Value) -> anyhow::Result<()> {
+        let req: reelix_api_types::pipeline::PackSearchRequest = serde_json::from_value(payload)?;
+        let cancel = ctx.cancel.clone();
+        let stop = move || cancel.is_cancelled();
+        self.0.run_pack_search(&req, &stop).await?;
+        Ok(())
+    }
+}
 
 pub struct SearchJob(pub Arc<SearchService>);
 
@@ -195,6 +215,7 @@ pub fn register(mut builder: JobSystemBuilder, svc: &Arc<SearchService>) -> JobS
         .handler(AlbumSearchJob(svc.clone()))
         .handler(RadioEpisodeSearchJob(svc.clone()))
         .handler(RadioMissingSearchJob(svc.clone()))
+        .handler(PackSearchJob(svc.clone()))
         .handler(RssSyncJob(svc.clone()))
         .handler(ProcessPendingJob(svc.clone()));
     for t in tasks() {

@@ -598,3 +598,85 @@ pub struct QueueAttachRequest {
     #[serde(default)]
     pub book_ids: Vec<i64>,
 }
+
+// ---------- Series, show and collection searches (packs) ----------
+
+/// How much a search is for: one item, a series (a book series or a radio series) or the whole
+/// show or author.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, Serialize, Deserialize)]
+#[cfg_attr(feature = "openapi", derive(utoipa::ToSchema))]
+#[serde(rename_all = "lowercase")]
+pub enum SearchScope {
+    Item,
+    Series,
+    Whole,
+}
+
+/// `?scope=` (and `series_id` for a radio series) on `POST /books/search` and
+/// `POST /radio/shows/{id}/search`; without it the search is as before.
+#[derive(Debug, Clone, Default, PartialEq, Eq, Serialize, Deserialize)]
+#[cfg_attr(feature = "openapi", derive(utoipa::IntoParams))]
+#[cfg_attr(feature = "openapi", into_params(parameter_in = Query))]
+pub struct ScopeQuery {
+    pub scope: Option<SearchScope>,
+    /// Radio: the series searched when `scope=series`.
+    pub series_id: Option<i64>,
+}
+
+/// What a series or collection search is for.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, Serialize, Deserialize)]
+#[cfg_attr(feature = "openapi", derive(utoipa::ToSchema))]
+#[serde(rename_all = "snake_case")]
+pub enum ScopeKind {
+    RadioShow,
+    RadioSeries,
+    BookSeries,
+    Author,
+}
+
+/// Payload of the `pack_search` job: one show, series or author, pack first, then the items no
+/// pack covered.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
+#[cfg_attr(feature = "openapi", derive(utoipa::ToSchema))]
+pub struct PackSearchRequest {
+    pub kind: ScopeKind,
+    pub id: i64,
+}
+
+/// Whether automatic searches grab packs (`search.packs`).
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Default, Serialize, Deserialize)]
+#[cfg_attr(feature = "openapi", derive(utoipa::ToSchema))]
+#[serde(rename_all = "lowercase")]
+pub enum PackMode {
+    /// A pack is never grabbed on its own; it is listed for an OK (a hand grab). After one
+    /// pack for a show is grabbed by hand, that show's packs are grabbed as with `auto`.
+    #[default]
+    Confirm,
+    /// Grab a pack on its own when it covers every wanted item and its classification is sure.
+    Auto,
+    /// No series or show queries in automatic searches.
+    Off,
+}
+
+/// `GET`/`PUT /settings/packs`.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
+#[cfg_attr(feature = "openapi", derive(utoipa::ToSchema))]
+#[serde(default)]
+pub struct PackSettings {
+    pub mode: PackMode,
+    /// Days a show is left out of scheduled episode searches after one found nothing.
+    pub cooldown_days: u32,
+}
+
+impl Default for PackSettings {
+    fn default() -> Self {
+        Self {
+            mode: PackMode::Confirm,
+            cooldown_days: 7,
+        }
+    }
+}
+
+impl PackSettings {
+    pub const MAX_COOLDOWN_DAYS: u32 = 365;
+}

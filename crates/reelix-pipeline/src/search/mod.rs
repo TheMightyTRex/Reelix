@@ -14,6 +14,7 @@ pub mod mapping;
 mod pending;
 pub mod query;
 mod rss;
+pub mod scope;
 
 use std::collections::{HashMap, HashSet};
 use std::sync::{Arc, Mutex, OnceLock};
@@ -131,6 +132,18 @@ struct Cached {
     content: ContentRef,
     rejections: Vec<String>,
     at: Instant,
+    /// A release of a series, show or author search ([`scope`]).
+    pack: Option<PackGrab>,
+}
+
+/// What a grab of a scope search release attaches the download to.
+#[derive(Debug, Clone)]
+struct PackGrab {
+    kind: ContentKind,
+    /// The wanted items it covers.
+    ids: Vec<i64>,
+    /// The radio show, so a hand grab allows its packs from then on.
+    show_id: Option<i64>,
 }
 
 /// What a search run did.
@@ -155,6 +168,8 @@ pub struct SearchService {
     pub(crate) music: OnceLock<Arc<MusicService>>,
     /// Radio episode searches (set by the server after construction).
     pub(crate) radio: OnceLock<Arc<RadioService>>,
+    /// Scope query results ([`scope`]), reused for 30 minutes.
+    scope_cache: Mutex<HashMap<String, (Instant, Vec<ReleaseInfo>)>>,
 }
 
 fn lock<T>(m: &Mutex<T>) -> std::sync::MutexGuard<'_, T> {
@@ -190,6 +205,7 @@ impl SearchService {
             books: OnceLock::new(),
             music: OnceLock::new(),
             radio: OnceLock::new(),
+            scope_cache: Mutex::new(HashMap::new()),
         }
     }
 
@@ -563,6 +579,7 @@ impl SearchService {
                     content: target.content(),
                     rejections: e.decision().rejections.iter().map(|r| r.reason.clone()).collect(),
                     at: now,
+                    pack: None,
                 },
             );
             out.push(dto::release_dto(e, &target, n - i as u32, shared.now));
@@ -581,6 +598,7 @@ impl SearchService {
                 .cloned()
         };
         let raw_grab = cached.is_none();
+        let pack = cached.as_ref().and_then(|c| c.pack.clone());
         let (release, movie_id, mut episode_ids, content) = match cached {
             Some(c) => {
                 if !c.rejections.is_empty() && !req.force {
@@ -622,7 +640,21 @@ impl SearchService {
         if raw_grab && target.content_kind().is_none() {
             target.kind_hint = raw;
         }
-        self.grab(&release, &target, req.download_client_id).await
+        // A series, show or author release: its kind picks the category, and the download is
+        // attached to the items it covers so the pack import files them.
+        if let Some(p) = &pack
+            && target.content_kind().is_none()
+        {
+            target.kind_hint = Some(p.kind);
+        }
+        let resp = self.grab(&release, &target, req.download_client_id).await?;
+        if let Some(p) = pack {
+            crate::store::tracked::set_pack(&self.db, resp.queue_id, Some(p.kind), &p.ids).await?;
+            if let Some(show) = p.show_id {
+                self.allow_packs_for_show(show).await?;
+            }
+        }
+        Ok(resp)
     }
 
     async fn raw_release(&self, req: &GrabRequest, url: String) -> Result<GrabbedRelease> {
@@ -977,13 +1009,40 @@ impl SearchService {
     ) -> Result<SearchSummary> {
         let targets = self.radio_svc()?.search_targets(req).await?;
         let throttle = matches!(req.kind, ContentSearchKind::Missing | ContentSearchKind::Cutoff);
-        let targets = targets
+        let targets: Vec<_> = targets
             .into_iter()
             // Shows and the wanted list only cover monitored episodes.
             .filter(|t| req.kind == ContentSearchKind::Item || t.monitored)
-            .map(|t| Target::Radio(Box::new(t)))
             .collect();
-        let sum = self.auto_targets(targets, throttle, stop).await?;
+        if req.kind == ContentSearchKind::Item {
+            let targets = targets.into_iter().map(|t| Target::Radio(Box::new(t))).collect();
+            let sum = self.auto_targets(targets, throttle, stop).await?;
+            tracing::info!(kind = ?req.kind, searched = sum.searched, grabbed = sum.grabbed, pending = sum.pending, "radio search finished");
+            return Ok(sum);
+        }
+        // Shows and the wanted list: pack first per show, then the episodes no pack covered; a
+        // show whose scheduled episode searches found nothing rests (`search.packs`).
+        let scheduled = req.kind != ContentSearchKind::Parent;
+        let mut sum = SearchSummary::default();
+        for group in self.radio_pack_first(targets, scheduled, &mut sum).await? {
+            if stop() {
+                break;
+            }
+            let show = group.first().map(|t| t.episode.show_id);
+            let group = group.into_iter().map(|t| Target::Radio(Box::new(t))).collect();
+            let s = self.auto_targets(group, throttle, stop).await?;
+            if scheduled
+                && s.grabbed == 0
+                && s.pending == 0
+                && let Some(show) = show
+                && let Err(e) = self.rest_show(show).await
+            {
+                tracing::warn!(show, error = %e, "could not record the show's rest");
+            }
+            sum.searched += s.searched;
+            sum.grabbed += s.grabbed;
+            sum.pending += s.pending;
+        }
         tracing::info!(kind = ?req.kind, searched = sum.searched, grabbed = sum.grabbed, pending = sum.pending, "radio search finished");
         Ok(sum)
     }

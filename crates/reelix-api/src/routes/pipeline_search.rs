@@ -29,17 +29,24 @@ pub fn routes() -> Router<AppState> {
         .route("/pending", get(list_pending))
         .route("/pending/{id}", delete(delete_pending))
         .route("/pending/{id}/grab", post(grab_pending))
+        .route("/settings/packs", get(get_pack_settings).put(put_pack_settings))
 }
 
 #[derive(OpenApi)]
 #[openapi(
-    paths(releases, grab, list_blocklist, delete_blocklist, clear_blocklist, list_pending, delete_pending, grab_pending),
+    paths(releases, grab, list_blocklist, delete_blocklist, clear_blocklist, list_pending, delete_pending, grab_pending,
+        get_pack_settings, put_pack_settings),
     components(schemas(
         ReleaseDto, GrabRequest, GrabResponse, BlocklistDto, BulkIdsRequest, PendingReleaseDto,
         reelix_api_types::pipeline::FormatRefDto,
         reelix_api_types::pipeline::MediaRefDto,
         reelix_api_types::pipeline::EpisodeRefDto,
         reelix_api_types::pipeline::RejectionDto,
+        reelix_api_types::pipeline::PackSettings,
+        reelix_api_types::pipeline::PackMode,
+        reelix_api_types::pipeline::SearchScope,
+        reelix_api_types::pipeline::ScopeKind,
+        reelix_api_types::pipeline::PackSearchRequest,
     )),
     tags((name = "pipeline", description = "Interactive search, grabbing, queue, history, blocklist, pending releases and manual import")),
 )]
@@ -203,4 +210,53 @@ pub async fn grab_pending(
 ) -> ApiResult<ApiJson<GrabResponse>> {
     require(&user)?;
     Ok(ApiJson(svc(&state)?.grab_pending(id).await?))
+}
+
+/// Queues a `pack_search` job for a show, series or author (pack first, then single items).
+pub(crate) async fn queue_pack_search(
+    state: &AppState,
+    kind: reelix_api_types::pipeline::ScopeKind,
+    id: i64,
+) -> ApiResult<Option<i64>> {
+    let req = reelix_api_types::pipeline::PackSearchRequest { kind, id };
+    let payload = serde_json::to_value(req).map_err(ApiError::internal)?;
+    let dedupe = format!(
+        "pack_search:{}:{id}",
+        serde_json::to_string(&kind).unwrap_or_default()
+    );
+    Ok(state
+        .jobs()
+        .enqueue(reelix_db::NewJob::new(reelix_pipeline::search::jobs::PACK_SEARCH, payload).dedupe(dedupe))
+        .await?)
+}
+
+/// Whether automatic searches grab packs (`confirm`, `auto` or `off`) and how long a radio show
+/// rests after a scheduled search found nothing.
+#[utoipa::path(get, path = "/api/v1/settings/packs", tag = "pipeline",
+    security(("session" = []), ("api_key" = [])),
+    responses((status = 200, description = "Settings", body = reelix_api_types::pipeline::PackSettings)))]
+pub async fn get_pack_settings(
+    State(state): State<AppState>,
+    user: CurrentUser,
+) -> ApiResult<ApiJson<reelix_api_types::pipeline::PackSettings>> {
+    require(&user)?;
+    Ok(ApiJson(svc(&state)?.pack_settings().await?))
+}
+
+/// Saves the pack settings (admin).
+#[utoipa::path(put, path = "/api/v1/settings/packs", tag = "pipeline",
+    request_body = reelix_api_types::pipeline::PackSettings,
+    security(("session" = []), ("api_key" = [])),
+    responses(
+        (status = 200, description = "Saved", body = reelix_api_types::pipeline::PackSettings),
+        (status = 400, description = "Invalid", body = ApiErrorBody),
+        (status = 403, description = "Requires ADMIN", body = ApiErrorBody),
+    ))]
+pub async fn put_pack_settings(
+    State(state): State<AppState>,
+    user: CurrentUser,
+    ApiJson(s): ApiJson<reelix_api_types::pipeline::PackSettings>,
+) -> ApiResult<ApiJson<reelix_api_types::pipeline::PackSettings>> {
+    user.require(Permissions::ADMIN)?;
+    Ok(ApiJson(svc(&state)?.set_pack_settings(s).await?))
 }

@@ -53,7 +53,7 @@ impl RadioService {
 
 impl WantedEpisode {
     /// The search / filing facts of an episode of `show` (whatever its status).
-    pub(crate) fn of(show: &RadioShowDto, e: RadioEpisodeDto) -> Self {
+    pub fn of(show: &RadioShowDto, e: RadioEpisodeDto) -> Self {
         Self {
             episode_id: e.id,
             show_id: show.id,
