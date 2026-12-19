@@ -361,7 +361,14 @@ mod tests {
     }
 
     /// Title, kind, then the expected scope, from, to and count.
-    type Case = (&'static str, PackKind, PackScope, Option<u32>, Option<u32>, Option<u32>);
+    type Case = (
+        &'static str,
+        PackKind,
+        PackScope,
+        Option<u32>,
+        Option<u32>,
+        Option<u32>,
+    );
 
     /// Real-world shaped titles (radio and audiobooks, packs and single items, English and
     /// not): scope, from, to, count.
