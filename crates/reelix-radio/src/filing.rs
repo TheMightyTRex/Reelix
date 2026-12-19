@@ -282,7 +282,12 @@ impl RadioService {
     /// Files one audio file of a pack (already chosen by [`crate::pack`]) as `episode_id`, the
     /// same way as [`Self::file_download`] but without asking the library to scan: the pack
     /// import asks once at the end ([`Self::request_library_scan`]).
-    pub async fn file_pack_file(&self, d: &ContentDownload, episode_id: i64, file: &Path) -> Result<FilingOutcome> {
+    pub async fn file_pack_file(
+        &self,
+        d: &ContentDownload,
+        episode_id: i64,
+        file: &Path,
+    ) -> Result<FilingOutcome> {
         let ep = repo::episodes::require(&self.db, episode_id).await?;
         let show = repo::shows::require(&self.db, ep.show_id).await?;
         let Some(root) = self.library_folder_for(&show).await? else {

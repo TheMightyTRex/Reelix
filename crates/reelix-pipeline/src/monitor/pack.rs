@@ -69,9 +69,10 @@ fn disc_folder(name: &str) -> bool {
     let disc = |s: &str| ["cd", "disc", "disk", "part", "pt"].contains(&s);
     match w.as_slice() {
         [a, n] => disc(a) && n.chars().all(|c| c.is_ascii_digit()),
-        [a] => ["cd", "disc", "disk"]
-            .iter()
-            .any(|p| a.strip_prefix(p).is_some_and(|n| !n.is_empty() && n.chars().all(|c| c.is_ascii_digit()))),
+        [a] => ["cd", "disc", "disk"].iter().any(|p| {
+            a.strip_prefix(p)
+                .is_some_and(|n| !n.is_empty() && n.chars().all(|c| c.is_ascii_digit()))
+        }),
         _ => false,
     }
 }
@@ -117,7 +118,9 @@ pub(crate) fn audiobook_units(source: &Path) -> Vec<(PathBuf, u64)> {
     for (dir, size) in dirs {
         let mut unit = dir;
         while unit != source
-            && unit.file_name().is_some_and(|n| disc_folder(&n.to_string_lossy()))
+            && unit
+                .file_name()
+                .is_some_and(|n| disc_folder(&n.to_string_lossy()))
             && let Some(parent) = unit.parent()
         {
             unit = parent.to_path_buf();
@@ -296,14 +299,24 @@ impl ActivityService {
             });
         };
         Ok(Filed {
-            destination: first.destination.parent().map_or_else(|| first.destination.clone(), Path::to_path_buf),
+            destination: first
+                .destination
+                .parent()
+                .map_or_else(|| first.destination.clone(), Path::to_path_buf),
             size: out.imported.iter().map(|f| f.size).sum(),
             quality: first.quality,
         })
     }
 
     /// History row for one filed file of a pack.
-    async fn record_pack_file(&self, t: &TrackedDownload, r: &DownloadRef, content: ContentRef, f: &Filed, source: &Path) {
+    async fn record_pack_file(
+        &self,
+        t: &TrackedDownload,
+        r: &DownloadRef,
+        content: ContentRef,
+        f: &Filed,
+        source: &Path,
+    ) {
         let mut h = NewHistory::new(HistoryEvent::Imported, &r.title);
         self.fill_content(&mut h, &content).await;
         fill_release(&mut h, r);
@@ -429,7 +442,17 @@ impl ActivityService {
             };
             if let (true, Some(id)) = (m.files_automatically(), m.episode_id) {
                 match self
-                    .file_and_record(t, &r, &d, plan.kind, id, &m.path, m.confidence.as_str(), &m.reason, "auto")
+                    .file_and_record(
+                        t,
+                        &r,
+                        &d,
+                        plan.kind,
+                        id,
+                        &m.path,
+                        m.confidence.as_str(),
+                        &m.reason,
+                        "auto",
+                    )
                     .await?
                 {
                     Ok(()) => {
@@ -510,7 +533,11 @@ impl ActivityService {
     }
 
     /// The finished download of a queue item and its local folder.
-    async fn pack_source(&self, queue_id: Option<i64>, download_id: Option<&str>) -> Result<(TrackedDownload, PathBuf)> {
+    async fn pack_source(
+        &self,
+        queue_id: Option<i64>,
+        download_id: Option<&str>,
+    ) -> Result<(TrackedDownload, PathBuf)> {
         let t = match (queue_id, download_id) {
             (Some(id), _) => self.tracked(id).await?,
             (None, Some(d)) => tracked::by_download_id(&self.db, d)
@@ -523,7 +550,9 @@ impl ActivityService {
             .clone()
             .map(PathBuf::from)
             .filter(|p| p.exists())
-            .ok_or_else(|| ActivityError::validation("the download has not finished, or its folder is not reachable"))?;
+            .ok_or_else(|| {
+                ActivityError::validation("the download has not finished, or its folder is not reachable")
+            })?;
         Ok((t, path))
     }
 
@@ -572,7 +601,9 @@ impl ActivityService {
             .content_kind
             .filter(|k| matches!(k, ContentKind::Radio | ContentKind::Audiobook))
             .ok_or_else(|| {
-                ActivityError::validation("attach the download to radio or audiobooks first (POST /queue/{id}/attach)")
+                ActivityError::validation(
+                    "attach the download to radio or audiobooks first (POST /queue/{id}/attach)",
+                )
             })?;
         if !lock(&self.busy).insert(t.id) {
             return Err(ActivityError::Conflict("the download is being imported".into()));
@@ -582,7 +613,8 @@ impl ActivityService {
             .canonicalize()
             .map_err(|e| ActivityError::validation(format!("{}: {e}", source.display())))?;
         let mm = self.library.media_management().await?;
-        let mode = crate::import::transfer_mode(mm.import_mode, t.protocol == reelix_core::Protocol::Usenet, false);
+        let mode =
+            crate::import::transfer_mode(mm.import_mode, t.protocol == reelix_core::Protocol::Usenet, false);
         let r = self.download_ref(&t);
         let d = ContentDownload {
             source: source.clone(),
@@ -597,11 +629,15 @@ impl ActivityService {
             let item = match (kind, f.radio_episode_id, f.book_id) {
                 (ContentKind::Radio, Some(id), _) | (ContentKind::Audiobook, _, Some(id)) => id,
                 _ => {
-                    errors.push(format!("{}: give the {} id", f.path, if kind == ContentKind::Radio {
-                        "radio_episode_id"
-                    } else {
-                        "book_id"
-                    }));
+                    errors.push(format!(
+                        "{}: give the {} id",
+                        f.path,
+                        if kind == ContentKind::Radio {
+                            "radio_episode_id"
+                        } else {
+                            "book_id"
+                        }
+                    ));
                     continue;
                 }
             };
@@ -614,7 +650,17 @@ impl ActivityService {
                 }
             };
             match self
-                .file_and_record(&t, &r, &d, kind, item, Path::new(&f.path), "manual", "chosen by hand", "manual")
+                .file_and_record(
+                    &t,
+                    &r,
+                    &d,
+                    kind,
+                    item,
+                    Path::new(&f.path),
+                    "manual",
+                    "chosen by hand",
+                    "manual",
+                )
                 .await?
             {
                 Ok(()) => {
@@ -656,7 +702,9 @@ impl ActivityService {
     pub async fn attach(&self, id: i64, req: &QueueAttachRequest) -> Result<Option<i64>> {
         let t = self.tracked(id).await?;
         if !t.state.is_active() {
-            return Err(ActivityError::validation("the download is no longer in the queue"));
+            return Err(ActivityError::validation(
+                "the download is no longer in the queue",
+            ));
         }
         if t.state == TrackedState::Importing {
             return Err(ActivityError::Conflict("the download is being imported".into()));

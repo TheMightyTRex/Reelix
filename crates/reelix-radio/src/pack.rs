@@ -77,7 +77,10 @@ pub struct PackFileMatch {
 impl PackFileMatch {
     /// Whether the pack import files this one on its own.
     pub fn files_automatically(&self) -> bool {
-        self.episode_id.is_some() && self.wanted && !self.already_have && self.confidence.files_automatically()
+        self.episode_id.is_some()
+            && self.wanted
+            && !self.already_have
+            && self.confidence.files_automatically()
     }
 }
 
@@ -183,7 +186,11 @@ fn match_one(root: &Path, file: &Path, episodes: &[WantedEpisode]) -> (Option<i6
             .filter(|e| e.external_id.eq_ignore_ascii_case(pid))
             .collect();
         if let Some(id) = only(found) {
-            return (Some(id), Confidence::High, format!("BBC programme id {pid} in the name"));
+            return (
+                Some(id),
+                Confidence::High,
+                format!("BBC programme id {pid} in the name"),
+            );
         }
     }
     if let (Some(s), Some(n)) = (p.series, p.episode) {
@@ -250,10 +257,7 @@ fn match_one(root: &Path, file: &Path, episodes: &[WantedEpisode]) -> (Option<i6
                         return (
                             None,
                             Confidence::Low,
-                            format!(
-                                "episode {n} is in {} series and nothing says which",
-                                many.len()
-                            ),
+                            format!("episode {n} is in {} series and nothing says which", many.len()),
                         );
                     }
                 }
@@ -263,7 +267,10 @@ fn match_one(root: &Path, file: &Path, episodes: &[WantedEpisode]) -> (Option<i6
     if let Some(d) = p.air_date {
         let found: Vec<_> = episodes
             .iter()
-            .filter(|e| e.first_broadcast.is_some_and(|b| (b.date_naive() - d).num_days().abs() <= 1))
+            .filter(|e| {
+                e.first_broadcast
+                    .is_some_and(|b| (b.date_naive() - d).num_days().abs() <= 1)
+            })
             .collect();
         match found.as_slice() {
             [e] => {
@@ -299,7 +306,11 @@ fn match_one(root: &Path, file: &Path, episodes: &[WantedEpisode]) -> (Option<i6
 
 /// Maps each audio file under `root` to one of `episodes` (see the module docs). Two files
 /// that map to one episode are both held (low).
-pub fn match_pack_files(root: &Path, files: &[(PathBuf, u64)], episodes: &[WantedEpisode]) -> Vec<PackFileMatch> {
+pub fn match_pack_files(
+    root: &Path,
+    files: &[(PathBuf, u64)],
+    episodes: &[WantedEpisode],
+) -> Vec<PackFileMatch> {
     let mut out: Vec<PackFileMatch> = files
         .iter()
         .map(|(path, size)| {
@@ -379,7 +390,12 @@ impl RadioService {
     /// Plans a pack import: the audio files under `source` matched against the shows of
     /// `episode_ids` (or, without ids, the one followed show the release title or folder name
     /// is for). Wanted means status Wanted or one of `episode_ids`. Nothing is changed.
-    pub async fn plan_pack(&self, source: &Path, episode_ids: &[i64], release_title: &str) -> Result<PackPlan> {
+    pub async fn plan_pack(
+        &self,
+        source: &Path,
+        episode_ids: &[i64],
+        release_title: &str,
+    ) -> Result<PackPlan> {
         let mut show_ids = self.shows_of_episodes(episode_ids).await?;
         if show_ids.is_empty() {
             let folder = source
@@ -419,7 +435,8 @@ impl RadioService {
         let mut facts = HashMap::new();
         for show in repo::shows::load(&self.db, Some(&show_ids)).await? {
             for e in repo::episodes::for_show(&self.db, show.id).await? {
-                let have = e.file_id.is_some() || e.filed_path.as_deref().is_some_and(|p| Path::new(p).exists());
+                let have =
+                    e.file_id.is_some() || e.filed_path.as_deref().is_some_and(|p| Path::new(p).exists());
                 let wanted = e.status == RadioEpisodeStatus::Wanted || named.contains(&e.id);
                 facts.insert(e.id, (wanted, have));
                 episodes.push(WantedEpisode::of(&show, e));
@@ -463,7 +480,10 @@ mod tests {
     }
 
     fn files(names: &[&str]) -> Vec<(PathBuf, u64)> {
-        names.iter().map(|n| (PathBuf::from("/d/pack").join(n), 20)).collect()
+        names
+            .iter()
+            .map(|n| (PathBuf::from("/d/pack").join(n), 20))
+            .collect()
     }
 
     fn show() -> Vec<WantedEpisode> {
@@ -492,7 +512,10 @@ mod tests {
     fn explicit_numbers_are_high() {
         let m = match_pack_files(
             Path::new("/d/pack"),
-            &files(&["Old Harry's Game S02E01.mp3", "Old Harry's Game S01E02 The Lost Soul.mp3"]),
+            &files(&[
+                "Old Harry's Game S02E01.mp3",
+                "Old Harry's Game S01E02 The Lost Soul.mp3",
+            ]),
             &show(),
         );
         assert_eq!((m[0].episode_id, m[0].confidence), (Some(21), Confidence::High));
@@ -506,8 +529,16 @@ mod tests {
             &files(&["Series 2/02 - Satan's Birthday.mp3", "Series 2/01.mp3"]),
             &show(),
         );
-        assert_eq!((m[0].episode_id, m[0].confidence), (Some(22), Confidence::High), "{m:?}");
-        assert_eq!((m[1].episode_id, m[1].confidence), (Some(21), Confidence::Medium), "{m:?}");
+        assert_eq!(
+            (m[0].episode_id, m[0].confidence),
+            (Some(22), Confidence::High),
+            "{m:?}"
+        );
+        assert_eq!(
+            (m[1].episode_id, m[1].confidence),
+            (Some(21), Confidence::Medium),
+            "{m:?}"
+        );
     }
 
     #[test]
@@ -543,8 +574,16 @@ mod tests {
         let mut eps = show();
         eps[0].first_broadcast = Some(Utc.with_ymd_and_hms(1999, 1, 4, 18, 30, 0).unwrap());
         eps[1].first_broadcast = Some(Utc.with_ymd_and_hms(1999, 1, 11, 18, 30, 0).unwrap());
-        let m = match_pack_files(Path::new("/d"), &files(&["Old Harry's Game 1999-01-11.mp3"]), &eps);
-        assert_eq!((m[0].episode_id, m[0].confidence), (Some(12), Confidence::Medium), "{m:?}");
+        let m = match_pack_files(
+            Path::new("/d"),
+            &files(&["Old Harry's Game 1999-01-11.mp3"]),
+            &eps,
+        );
+        assert_eq!(
+            (m[0].episode_id, m[0].confidence),
+            (Some(12), Confidence::Medium),
+            "{m:?}"
+        );
     }
 
     #[test]

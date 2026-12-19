@@ -685,13 +685,22 @@ async fn finished_radio_pack_is_filed_file_by_file_and_the_rest_is_held() {
 
     svc.poll().await.unwrap();
     let row = tracked::get(&db, id).await.unwrap().unwrap();
-    assert_eq!(row.state, TrackedState::ImportPending, "{:?}", row.status_messages);
+    assert_eq!(
+        row.state,
+        TrackedState::ImportPending,
+        "{:?}",
+        row.status_messages
+    );
     assert!(
         row.status_messages[0].starts_with("Filed 1 of 3; 1 held"),
         "{:?}",
         row.status_messages
     );
-    assert!(row.status_messages[1].contains("S20E09"), "{:?}", row.status_messages);
+    assert!(
+        row.status_messages[1].contains("S20E09"),
+        "{:?}",
+        row.status_messages
+    );
     let dest = podcasts
         .join("The News Quiz")
         .join("The News Quiz - S20E03 - Episode 3.mp3");
@@ -712,7 +721,10 @@ async fn finished_radio_pack_is_filed_file_by_file_and_the_rest_is_held() {
         let f = preview.iter().find(|f| f.path.ends_with(name)).unwrap();
         (f.state.clone(), f.item_id, f.confidence.clone())
     };
-    assert_eq!(state("S20E03.mp3"), ("filed".into(), Some(episode), "high".into()));
+    assert_eq!(
+        state("S20E03.mp3"),
+        ("filed".into(), Some(episode), "high".into())
+    );
     assert_eq!(state("S20E04.mp3"), ("extra".into(), Some(e4), "high".into()));
     assert_eq!(state("S20E09.mp3"), ("held".into(), None, "low".into()));
 

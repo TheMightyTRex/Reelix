@@ -6,9 +6,9 @@
 //! removal from the client).
 
 mod content;
-mod pack;
 pub mod error;
 pub mod jobs;
+mod pack;
 pub mod providers;
 mod retention;
 mod stalled;

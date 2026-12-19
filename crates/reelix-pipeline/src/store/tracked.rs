@@ -154,7 +154,10 @@ impl From<Row> for TrackedDownload {
                 r.album_id,
                 r.radio_episode_id,
             ),
-            content_kind: r.content_kind.as_deref().and_then(reelix_core::ContentKind::parse),
+            content_kind: r
+                .content_kind
+                .as_deref()
+                .and_then(reelix_core::ContentKind::parse),
             content_ids: from_json(&r.content_ids),
             state: TrackedState::parse(&r.state).unwrap_or(TrackedState::Downloading),
             status_messages: from_json(&r.status_messages),
