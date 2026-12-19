@@ -99,7 +99,9 @@ def up() -> None:
     binary = f"{TARGET}/debug/reelix"
     if not os.path.exists(binary):
         raise SystemExit(f"no Reelix binary at {binary}: run `run_bench.py build` first")
-    os.makedirs(f"{B}/config", exist_ok=True)
+    # A fresh configuration folder for each run (older ones stay in the bench folder).
+    conf = f"{B}/config-{time.strftime('%Y%m%d-%H%M%S')}"
+    os.makedirs(f"{conf}/radio", exist_ok=True)
     cred = f"{B}/test-credentials.json"
     if not os.path.exists(cred):
         with open(cred, "w") as f:
@@ -111,7 +113,7 @@ def up() -> None:
     sh("docker", "run", "-d", "--name", FAKES, "--network", NET, "--memory", "128m", "--read-only",
        "-v", f"{HERE}/fakes.py:/fakes.py:ro", "python:3.12-slim", "python3", "-I", "/fakes.py", "--port", str(FPORT), check=True)
     sh("docker", "run", "-d", "--name", REELIX, "--network", f"{NET}-front", "-p", f"127.0.0.1:{PORT}:7700",
-       "--memory", "512m", "-e", "PUID=1000", "-e", "PGID=1000", "-v", f"{B}/config:/config",
+       "--memory", "512m", "-e", "PUID=1000", "-e", "PGID=1000", "-v", f"{conf}:/config",
        "-v", f"{binary}:/app/reelix:ro", IMAGE, check=True)
     sh("docker", "network", "connect", NET, REELIX, check=True)
     for _ in range(90):
@@ -121,7 +123,7 @@ def up() -> None:
         except Exception:
             time.sleep(2)
     c = json.load(open(cred))
-    tok_file = f"{B}/config/setup-token"
+    tok_file = f"{conf}/setup-token"
     tok = open(tok_file).read().strip() if os.path.exists(tok_file) else None
     st = json.load(urllib.request.urlopen(url("/setup")))
     if st.get("setup_required", not st.get("complete", False)) or st.get("needs_setup"):
@@ -209,20 +211,26 @@ def checks(api: Api, ids: dict) -> list:
     check("the episode filed under Books is refused", books and not books.get("accepted"), books.get("rejections"))
 
     fake("/_reset")
-    g = api("POST", "/releases/grab", {"guid": pack["guid"], "indexer_id": pack["indexer_id"]})
+    try:
+        g = api("POST", "/releases/grab", {"guid": pack.get("guid"), "indexer_id": pack.get("indexer_id")})
+    except AssertionError as e:
+        g = {"error": str(e)}
     queue = api("GET", "/queue?page_size=50")["items"]
     rec = fake("/_recorded")
     sent = rec["qbit"] + rec["sab"] + rec["nzbget"]
-    check("the pack goes to the radio category", sent and sent[-1]["category"] == "radio", sent)
-    check("the pack is in the queue", any(q["id"] == g["queue_id"] for q in queue), g)
+    check("the pack goes to the radio category", sent and sent[-1]["category"] == "radio", sent or g)
+    check("the pack is in the queue", any(q["id"] == g.get("queue_id") for q in queue), g)
 
     fake("/_reset")
     box = [x for x in api("GET", "/indexers/search?q=Bench%20Saga&kind=audiobook")["releases"]
            if "Box Set" in x["title"]]
     if box and box[0].get("download_url"):
-        api("POST", "/releases/grab", {"guid": box[0]["guid"] + "-raw", "indexer_id": box[0]["indexer_id"],
-                                       "download_url": box[0]["download_url"], "title": box[0]["title"],
-                                       "content_kind": "audiobook", "download_client_id": ids["Bench SABnzbd"]})
+        try:
+            api("POST", "/releases/grab", {"guid": box[0]["guid"] + "-raw", "indexer_id": box[0]["indexer_id"],
+                                           "download_url": box[0]["download_url"], "title": box[0]["title"],
+                                           "content_kind": "audiobook", "download_client_id": ids["Bench SABnzbd"]})
+        except AssertionError as e:
+            check("a raw audiobook grab is sent", False, e)
         rec = fake("/_recorded")
         check("a raw audiobook grab goes to the audiobook category", rec["sab"] and rec["sab"][-1]["category"] == "audiobooks", rec["sab"])
         check("SABnzbd keeps an unknown category as Default (as the real one)", rec["sab"] and rec["sab"][-1]["kept"] == "*", rec["sab"])
