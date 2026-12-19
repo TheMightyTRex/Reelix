@@ -520,6 +520,8 @@ pub struct ContentImportQuery {
 pub struct ContentImportFileDto {
     pub path: String,
     pub size: u64,
+    /// `radio` or `audiobook`.
+    #[cfg_attr(feature = "openapi", schema(value_type = String))]
     pub kind: reelix_core::ContentKind,
     /// Radio episode or book id, when one fits.
     pub item_id: Option<i64>,
@@ -573,6 +575,7 @@ pub struct ContentImportResult {
 #[cfg_attr(feature = "openapi", derive(utoipa::ToSchema))]
 pub struct QueueAttachRequest {
     /// `radio` or `audiobook`.
+    #[cfg_attr(feature = "openapi", schema(value_type = String))]
     pub kind: reelix_core::ContentKind,
     #[serde(default)]
     pub radio_show_id: Option<i64>,
