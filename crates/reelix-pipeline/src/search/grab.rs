@@ -449,6 +449,9 @@ impl SearchService {
         .await?;
         if !content.is_empty() {
             tracked::set_content(&self.db, queue_id, &content).await?;
+        } else if let Some(k) = t.kind_hint {
+            // A raw grab that says what it is: imported as a pack of that kind when it finishes.
+            tracked::set_pack(&self.db, queue_id, Some(k), &[]).await?;
         }
         let mut h = NewHistory::new(HistoryEvent::Grabbed, &rel.title);
         h.movie_id = movie_id;
