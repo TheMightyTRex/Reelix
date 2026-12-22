@@ -36,7 +36,10 @@ pub(super) fn routes() -> Router<AppState> {
         .route("/episode/monitor", axum::routing::put(monitor_episodes))
         .route("/episode/{id}", r_get(episode).put(update_episode))
         .route("/episodefile", r_get(episode_files))
-        .route("/episodefile/{id}", r_get(episode_file))
+        .route(
+            "/episodefile/{id}",
+            r_get(episode_file).delete(delete_episode_file),
+        )
         .route("/calendar", r_get(calendar))
         .route("/wanted/missing", r_get(wanted_missing))
         .route("/wanted/cutoff", r_get(wanted_cutoff))
@@ -669,6 +672,18 @@ async fn episode_file(State(state): State<AppState>, user: CurrentUser, Path(id)
         }
     }
     Err(ApiError::not_found("episode file not found"))
+}
+
+/// Deletes one episode file, as Sonarr's `DELETE /episodefile/{id}`: into the recycle bin when one is set (Media
+/// management), otherwise for good. Clean-up tools (Janitorr's season clean-up) use it and keep the series.
+async fn delete_episode_file(
+    State(state): State<AppState>,
+    user: CurrentUser,
+    Path(id): Path<i64>,
+) -> ApiResult<StatusCode> {
+    authorize(&user)?;
+    library(&state)?.delete_episode_file(id).await?;
+    Ok(StatusCode::OK)
 }
 
 #[derive(Debug, Default, Deserialize)]
