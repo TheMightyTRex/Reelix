@@ -180,6 +180,7 @@ impl reelix_api::HealthSource for FakeHealth {
 
 struct TestApp {
     router: Router,
+    library: Arc<LibraryService>,
     health: Arc<FakeHealth>,
     key: String,
     admin_key: String,
@@ -259,13 +260,14 @@ async fn app() -> TestApp {
     let admin_key = key_for(&db, "recyclarr", Permissions::ADMIN).await;
     let health = Arc::new(FakeHealth::default());
     let state = AppState::new(db, events, system.queue(), SecretBox::from_key([3u8; 32]), config)
-        .with_extension(library)
+        .with_extension(library.clone())
         .with_extension(providers)
         .with_extension(Arc::new(reelix_api::HealthSources(vec![
             health.clone() as Arc<dyn reelix_api::HealthSource>
         ])));
     TestApp {
         router: reelix_api::router(state),
+        library,
         health,
         key,
         admin_key,
@@ -921,4 +923,99 @@ async fn signalr_hub_answers_bazarr() {
             other => panic!("Sonarr's hub sends no {other} messages: {m}"),
         }
     }
+}
+
+/// Clean-up tools (Janitorr) delete one movie or episode file and keep the entry: `DELETE /moviefile/{id}` and
+/// `DELETE /episodefile/{id}` go to the recycle bin when one is set, and need library rights.
+#[tokio::test]
+async fn file_deletes_go_to_the_recycle_bin() {
+    let app = app().await;
+    let bin = tempfile::tempdir().unwrap();
+    let mut mm = app.library.media_management().await.unwrap();
+    mm.recycle_bin_path = Some(bin.path().to_str().unwrap().to_owned());
+    mm.recycle_bin_retention_days = 0;
+    app.library.set_media_management(mm).await.unwrap();
+
+    let root = app.movies_dir.path().to_str().unwrap().to_owned();
+    let (_, profiles) = call(&app, Method::GET, "/radarr/api/v3/qualityprofile", None).await;
+    let profile = profiles[0]["id"].as_i64().unwrap();
+    let (s, m) = call(
+        &app,
+        Method::POST,
+        "/radarr/api/v3/movie",
+        Some(json!({
+            "tmdbId": 603, "title": "The Matrix", "qualityProfileId": profile, "rootFolderPath": root,
+            "monitored": true, "tags": [], "addOptions": {"searchForMovie": false}
+        })),
+    )
+    .await;
+    assert_eq!(s, StatusCode::CREATED, "{m}");
+    let id = m["id"].as_i64().unwrap();
+    let folder = std::path::PathBuf::from(m["path"].as_str().unwrap());
+    std::fs::create_dir_all(&folder).unwrap();
+    let file = folder.join("The Matrix (1999) Bluray-1080p.mkv");
+    std::fs::write(&file, vec![0u8; 4096]).unwrap();
+    app.library.scan_movie(id).await.unwrap();
+    let (_, files) = call(
+        &app,
+        Method::GET,
+        &format!("/radarr/api/v3/moviefile?movieId={id}"),
+        None,
+    )
+    .await;
+    let file_id = files[0]["id"].as_i64().expect("the scan found the file");
+
+    let (s, _) = call_as(
+        &app,
+        &app.viewer_key,
+        Method::DELETE,
+        &format!("/radarr/api/v3/moviefile/{file_id}"),
+        None,
+    )
+    .await;
+    assert_eq!(s, StatusCode::FORBIDDEN, "a viewer cannot delete files");
+    assert!(file.exists());
+
+    let (s, body) = call(
+        &app,
+        Method::DELETE,
+        &format!("/radarr/api/v3/moviefile/{file_id}"),
+        None,
+    )
+    .await;
+    assert_eq!(s, StatusCode::OK, "{body}");
+    assert!(!file.exists(), "the file left the library");
+    let recycled: Vec<_> = walk(bin.path());
+    assert!(
+        recycled
+            .iter()
+            .any(|p| p.ends_with("The Matrix (1999) Bluray-1080p.mkv")),
+        "the file is in the recycle bin: {recycled:?}"
+    );
+    let (_, after) = call(&app, Method::GET, &format!("/radarr/api/v3/movie/{id}"), None).await;
+    assert_eq!(after["hasFile"], false, "the movie stays, without its file");
+    let (s, _) = call(
+        &app,
+        Method::DELETE,
+        &format!("/radarr/api/v3/moviefile/{file_id}"),
+        None,
+    )
+    .await;
+    assert_eq!(s, StatusCode::NOT_FOUND);
+
+    let (s, _) = call(&app, Method::DELETE, "/sonarr/api/v3/episodefile/999999", None).await;
+    assert_eq!(s, StatusCode::NOT_FOUND, "an unknown episode file is not found");
+}
+
+fn walk(dir: &std::path::Path) -> Vec<std::path::PathBuf> {
+    let mut out = Vec::new();
+    for e in std::fs::read_dir(dir).into_iter().flatten().flatten() {
+        let p = e.path();
+        if p.is_dir() {
+            out.extend(walk(&p));
+        } else {
+            out.push(p);
+        }
+    }
+    out
 }

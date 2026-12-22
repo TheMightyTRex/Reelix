@@ -1302,6 +1302,10 @@ pub(crate) fn history_record(app: App, h: &reelix_api_types::pipeline::HistoryDt
             "indexer": h.indexer,
             "downloadClient": h.download_client,
             "downloadClientName": h.download_client,
+            // Where an import came from and went to, as Radarr and Sonarr report them: clean-up tools such as
+            // Janitorr only count an import that has both.
+            "droppedPath": h.data.get("source_path").and_then(Value::as_str),
+            "importedPath": h.data.get("destination_path").and_then(Value::as_str),
         },
         "qualityCutoffNotMet": false,
     });
@@ -1322,4 +1326,36 @@ pub(crate) fn history_record(app: App, h: &reelix_api_types::pipeline::HistoryDt
         }
     }
     v
+}
+
+#[cfg(test)]
+mod history_tests {
+    use super::*;
+
+    fn import_row(data: Value) -> reelix_api_types::pipeline::HistoryDto {
+        serde_json::from_value(json!({
+            "id": 7, "event_type": "imported", "date": "2026-06-05T17:03:33Z", "media": null, "episode": null,
+            "source_title": "Nosferatu.1922.1080p", "quality": null, "languages": [], "custom_formats": [],
+            "format_score": 0, "indexer": null, "download_client": null, "download_id": null, "data": data
+        }))
+        .unwrap()
+    }
+
+    #[test]
+    fn an_import_says_where_it_came_from_and_went_to() {
+        let h = import_row(
+            json!({"source_path": "/data/downloads/n.mkv", "destination_path": "/data/media/movies/N/n.mkv"}),
+        );
+        let v = history_record(App::Radarr, &h);
+        assert_eq!(v["eventType"], "downloadFolderImported");
+        assert_eq!(v["data"]["droppedPath"], "/data/downloads/n.mkv");
+        assert_eq!(v["data"]["importedPath"], "/data/media/movies/N/n.mkv");
+    }
+
+    #[test]
+    fn a_row_without_paths_gives_null_paths() {
+        let v = history_record(App::Sonarr, &import_row(json!({"messages": ["x"]})));
+        assert!(v["data"]["droppedPath"].is_null());
+        assert!(v["data"]["importedPath"].is_null());
+    }
 }

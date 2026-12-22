@@ -29,7 +29,7 @@ pub(super) fn routes() -> Router<AppState> {
         .route("/movie/lookup/imdb", r_get(lookup_imdb))
         .route("/movie/{id}", r_get(movie).put(update_movie).delete(delete_movie))
         .route("/moviefile", r_get(movie_files))
-        .route("/moviefile/{id}", r_get(movie_file))
+        .route("/moviefile/{id}", r_get(movie_file).delete(delete_movie_file))
         .route("/calendar", r_get(calendar))
         .route("/wanted/missing", r_get(wanted_missing))
         .route("/wanted/cutoff", r_get(wanted_cutoff))
@@ -422,6 +422,18 @@ async fn movie_file(State(state): State<AppState>, user: CurrentUser, Path(id): 
         }
     }
     Err(ApiError::not_found("movie file not found"))
+}
+
+/// Deletes one movie file, as Radarr's `DELETE /moviefile/{id}`: into the recycle bin when one is set (Media
+/// management), otherwise for good. Clean-up tools (Janitorr's "only delete files") use it and keep the movie.
+async fn delete_movie_file(
+    State(state): State<AppState>,
+    user: CurrentUser,
+    Path(id): Path<i64>,
+) -> ApiResult<StatusCode> {
+    authorize(&user)?;
+    library(&state)?.delete_movie_file(id).await?;
+    Ok(StatusCode::OK)
 }
 
 #[derive(Debug, Default, Deserialize)]
