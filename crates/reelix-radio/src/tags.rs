@@ -73,7 +73,17 @@ pub fn write(path: &Path, t: &EpisodeTags) -> Result<(), String> {
 
 /// Reads the tags back (tests, diagnostics); `None` when the file has none.
 pub fn read(path: &Path) -> Option<EpisodeTags> {
-    let tagged = Probe::open(path).ok()?.guess_file_type().ok()?.read().ok()?;
+    let tagged = Probe::open(path)
+        .ok()?
+        .options(
+            lofty::config::ParseOptions::new()
+                .read_properties(false)
+                .read_cover_art(false),
+        )
+        .guess_file_type()
+        .ok()?
+        .read()
+        .ok()?;
     let tag = tagged.primary_tag().or_else(|| tagged.first_tag())?;
     let s = |v: Option<std::borrow::Cow<'_, str>>| v.map(|c| c.into_owned());
     Some(EpisodeTags {

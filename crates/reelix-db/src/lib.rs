@@ -95,6 +95,8 @@ impl Db {
             .create_if_missing(true)
             .foreign_keys(true)
             .busy_timeout(Duration::from_secs(5))
+            // The default keeps 100 compiled statements per connection; this app uses far fewer.
+            .statement_cache_capacity(32)
             .synchronous(SqliteSynchronous::Normal);
         let file = opts.get_filename();
         if let Some(parent) = file.parent()
@@ -142,14 +144,30 @@ impl Db {
     /// The pool, checked with one read: the shared memory of WAL is only mapped on the first read.
     async fn open(opts: SqliteConnectOptions) -> Result<SqlitePool> {
         let pool = SqlitePoolOptions::new()
-            .max_connections(8)
+            // Four connections serve this app: SQLite has one writer, and each connection keeps its own
+            // page and statement caches. `REELIX_DB_MAX_CONNECTIONS` raises it for a big server.
+            .max_connections(
+                std::env::var("REELIX_DB_MAX_CONNECTIONS")
+                    .ok()
+                    .and_then(|v| v.parse::<u32>().ok())
+                    .filter(|n| (1..=64).contains(n))
+                    .unwrap_or(4),
+            )
+            .min_connections(1)
+            .idle_timeout(std::time::Duration::from_secs(60))
             // Shrink the write-ahead log back to at most 64 MiB after each checkpoint; without a limit it
             // keeps its largest size (after a big import or migration) on disk for good.
             .after_connect(|conn, _| {
                 Box::pin(async move {
                     sqlx::query("PRAGMA journal_size_limit = 67108864")
-                        .execute(conn)
+                        .execute(&mut *conn)
                         .await?;
+                    // 1 MiB of page cache a connection (the default is 2 MiB), and no memory-mapped
+                    // file, so the container's memory use stays predictable.
+                    sqlx::query("PRAGMA cache_size = -1000")
+                        .execute(&mut *conn)
+                        .await?;
+                    sqlx::query("PRAGMA mmap_size = 0").execute(conn).await?;
                     Ok(())
                 })
             })
@@ -233,6 +251,8 @@ impl Db {
     /// Runs `PRAGMA optimize` (housekeeping).
     pub async fn optimize(&self) -> Result<()> {
         sqlx::query("PRAGMA optimize").execute(&self.pool).await?;
+        // Give back what this connection's caches no longer need.
+        sqlx::query("PRAGMA shrink_memory").execute(&self.pool).await?;
         Ok(())
     }
 
