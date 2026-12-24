@@ -61,7 +61,26 @@ fn main() -> ExitCode {
         Some(Command::Migrate { action }) => commands::main(Maintenance::Migrate(action), &config),
         Some(Command::Config { action }) => commands::main(Maintenance::Config(action), &config),
         None => {
-            let runtime = match tokio::runtime::Builder::new_multi_thread().enable_all().build() {
+            // Reelix mostly waits on the network and SQLite: two to four workers are plenty, and every
+            // extra thread costs a stack and allocator state. `REELIX_WORKER_THREADS` overrides.
+            // (`TOKIO_WORKER_THREADS`, which Tokio itself reads, still works: the Lite image sets it.)
+            let workers = std::env::var("REELIX_WORKER_THREADS")
+                .or_else(|_| std::env::var("TOKIO_WORKER_THREADS"))
+                .ok()
+                .and_then(|v| v.parse::<usize>().ok())
+                .filter(|n| *n > 0)
+                .unwrap_or_else(|| {
+                    std::thread::available_parallelism()
+                        .map(|n| n.get().clamp(2, 4))
+                        .unwrap_or(2)
+                });
+            let runtime = match tokio::runtime::Builder::new_multi_thread()
+                .worker_threads(workers)
+                .max_blocking_threads(32)
+                .thread_keep_alive(std::time::Duration::from_secs(30))
+                .enable_all()
+                .build()
+            {
                 Ok(rt) => rt,
                 Err(e) => {
                     eprintln!("reelix: failed to start async runtime: {e}");
