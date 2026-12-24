@@ -9,9 +9,25 @@ use lofty::tag::{ItemKey, Tag};
 
 use super::{BookTags, image_mime};
 
+/// Reads a file with limited options: read-only callers skip the cover picture and what they do not use.
+fn read_with(path: &Path, opts: lofty::config::ParseOptions) -> Option<lofty::file::TaggedFile> {
+    lofty::probe::Probe::open(path)
+        .ok()?
+        .options(opts)
+        .guess_file_type()
+        .ok()?
+        .read()
+        .ok()
+}
+
 /// Duration (seconds) and audio bitrate (kbps) of an audio file.
 pub fn probe(path: &Path) -> Option<(u32, Option<u32>)> {
-    let f = lofty::read_from_path(path).ok()?;
+    let f = read_with(
+        path,
+        lofty::config::ParseOptions::new()
+            .read_tags(false)
+            .read_cover_art(false),
+    )?;
     let p = f.properties();
     Some((
         p.duration().as_secs() as u32,
@@ -21,7 +37,12 @@ pub fn probe(path: &Path) -> Option<(u32, Option<u32>)> {
 
 /// Narrator (composer / `©wrt`) stored in an audio file, if any.
 pub fn narrator(path: &Path) -> Option<String> {
-    let f = lofty::read_from_path(path).ok()?;
+    let f = read_with(
+        path,
+        lofty::config::ParseOptions::new()
+            .read_properties(false)
+            .read_cover_art(false),
+    )?;
     let tag = f.primary_tag().or_else(|| f.first_tag())?;
     tag.get_string(&ItemKey::Composer)
         .map(str::trim)

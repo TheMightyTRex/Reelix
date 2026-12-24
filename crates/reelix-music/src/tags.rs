@@ -108,8 +108,10 @@ pub fn read(path: &Path) -> Result<AudioInfo> {
         channels: None,
         tags: FileTags::default(),
     };
+    // Cover art is never used here, and can be several megabytes a file.
     let tagged = match Probe::open(path)
         .map_err(|e| lofty_err(path, e))?
+        .options(lofty::config::ParseOptions::new().read_cover_art(false))
         .guess_file_type()
         .map_err(|e| lofty_err(path, e))?
         .read()
