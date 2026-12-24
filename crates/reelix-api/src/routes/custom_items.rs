@@ -156,11 +156,21 @@ async fn fetch_picture(address: &str) -> ApiResult<Picture> {
         .filter(|u| matches!(u.scheme(), "http" | "https") && u.host().is_some())
         .filter(|_| address.len() <= IMAGE_URL_MAX)
         .ok_or_else(|| ApiError::validation("the picture's address starts with https:// or http://"))?;
-    let client = reqwest::Client::builder()
-        .timeout(FETCH_TIMEOUT)
-        .user_agent(concat!("Reelix/", env!("CARGO_PKG_VERSION")))
-        .build()
-        .map_err(ApiError::internal)?;
+    // One client for every fetch: each client holds its own connection pool and TLS root store.
+    static CLIENT: std::sync::OnceLock<reqwest::Client> = std::sync::OnceLock::new();
+    let client = match CLIENT.get() {
+        Some(c) => c.clone(),
+        None => {
+            let c = reqwest::Client::builder()
+                .timeout(FETCH_TIMEOUT)
+                .user_agent(concat!("Reelix/", env!("CARGO_PKG_VERSION")))
+                .pool_max_idle_per_host(1)
+                .pool_idle_timeout(std::time::Duration::from_secs(30))
+                .build()
+                .map_err(ApiError::internal)?;
+            CLIENT.get_or_init(|| c).clone()
+        }
+    };
     let fail = |e: String| ApiError::validation(format!("the picture could not be fetched: {e}"));
     let mut res = client.get(url).send().await.map_err(|e| fail(e.to_string()))?;
     if !res.status().is_success() {

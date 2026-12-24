@@ -107,7 +107,7 @@ rpassword = "7"
 # Keys one at a time for the terminal wizard's list with marks (already used by terminal_size).
 rustix = { version = "1", features = ["termios"] }
 terminal_size = "0.4"
-tokio = { version = "1", features = ["full"] }
+tokio = { version = "1", features = ["rt-multi-thread", "macros", "net", "time", "sync", "io-util", "fs", "process", "signal", "io-std"] }
 tokio-util = "0.7"
 toml = "1.1"
 toml_edit = "0.25"
