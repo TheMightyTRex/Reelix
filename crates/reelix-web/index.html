@@ -8,10 +8,11 @@
     <meta name="theme-color" content="#0d1017" />
     <meta name="description" content="Reelix — movies, series, indexers and requests in one place." />
     <title>Reelix</title>
-    <!-- Rust 1.101 (22 December 2026) emits bulk memory instructions (memory.copy, memory.fill) for
-         wasm32 by default, and wasm-opt refuses them unless the feature is turned on. -->
+    <!-- Rust 1.101 (22 December 2026) turns on more WebAssembly features for wasm32 by default (bulk
+         memory, saturating float to int, sign extension and others), and wasm-opt refuses any
+         instruction whose feature is not turned on, so the same set is turned on here. -->
     <link data-trunk rel="rust" data-wasm-opt="z"
-      data-wasm-opt-params="--enable-bulk-memory --enable-bulk-memory-opt" />
+      data-wasm-opt-params="--enable-bulk-memory --enable-bulk-memory-opt --enable-nontrapping-float-to-int --enable-sign-ext --enable-mutable-globals --enable-multivalue --enable-reference-types" />
     <link data-trunk rel="css" href="style/main.css" />
     <link data-trunk rel="icon" href="assets/logo.png" />
     <link data-trunk rel="copy-file" href="assets/logo.png" />

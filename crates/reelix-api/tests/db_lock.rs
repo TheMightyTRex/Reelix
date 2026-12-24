@@ -38,12 +38,14 @@ const HOLD: Duration = Duration::from_secs(7);
 /// An API-key read must answer well inside this, whatever else is writing.
 const READ_LIMIT: Duration = Duration::from_secs(2);
 /// How long another writer usually waits for the database while a refresh runs: nine in ten of
-/// its waits must be shorter than this. Batches committed back to back (the RFX-71 fault) keep
-/// nearly every wait long, so this catches them.
-const WRITE_WAIT_LIMIT: Duration = Duration::from_millis(750);
+/// its waits must be shorter than this. SQLite's busy handler waits in steps (53, 78, 103, 128,
+/// 178, 228, 328 ms and so on). With the batch gap nine in ten waits end by 53 ms; with batches
+/// committed back to back (the RFX-71 fault, `BATCH_GAP` 0) they reached 328 ms in the rollback
+/// journal, so this catches them with room for a slow runner.
+const WRITE_WAIT_LIMIT: Duration = Duration::from_millis(250);
 /// The longest any one wait may take: well inside SQLite's 5 s busy timeout, so no write fails.
-/// One wait may pass [`WRITE_WAIT_LIMIT`]: a shared CI runner's disk can stall a single commit
-/// (830 ms on 24 December 2026, DASH-894), which says nothing about how Reelix batches its writes.
+/// A few waits may pass [`WRITE_WAIT_LIMIT`]: on a busy shared CI runner one wait took 830 ms (24
+/// December 2026, DASH-894) while the batching was working, so the longest wait alone is no test.
 const WRITE_STALL_LIMIT: Duration = Duration::from_secs(3);
 
 #[derive(Clone, Copy, Debug)]
