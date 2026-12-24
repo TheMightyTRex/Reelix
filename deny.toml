@@ -19,13 +19,13 @@ ignore = [
     # Reelix's own quick-xml is a fixed version.
     { id = "RUSTSEC-2026-0194", reason = "Accepted 2026-12-09, revisit 2027-03-09: quick-xml 0.38 via librespot-core: plain Reader on Spotify's ProductInfo packet over the authenticated session" },
     { id = "RUSTSEC-2026-0195", reason = "Accepted 2026-12-09, revisit 2027-03-09: quick-xml 0.38 via librespot-core: plain Reader on Spotify's ProductInfo packet over the authenticated session" },
-    # No fixed rsa release exists. The attack needs private-key decryption; librespot and
-    # openidconnect only verify signatures with public keys.
     # rquickjs-sys 0.9 (RUSTSEC-2026-0709, use-after-free bugs in its vendored quickjs-ng) comes only through
     # rustypipe, whose newest release (0.11.4) still asks for rquickjs ^0.9. It runs YouTube's player script to
     # read stream addresses for direct downloads. Accepted 22 December 2026 under the standing "take the
     # recommended option" rule; revisit 2027-03-09 or when rustypipe moves to rquickjs 0.15 or later.
     { id = "RUSTSEC-2026-0709", reason = "Accepted 2026-12-22, revisit 2027-03-09: rquickjs-sys 0.9 via rustypipe 0.11.4 (no release with rquickjs 0.15 yet); only runs YouTube's player script for direct downloads" },
+    # No fixed rsa release exists. The attack needs private-key decryption; librespot and
+    # openidconnect only verify signatures with public keys.
     { id = "RUSTSEC-2023-0071", reason = "Accepted 2026-12-09, revisit 2027-03-09: rsa 0.9 via librespot-core 0.8.0 (needs 0.10); used only for public-key signature verification" },
     # crypto-bigint 0.5 is pinned by elliptic-curve 0.13 (openidconnect's p256/p384), which
     # only verifies token signatures with public keys.
