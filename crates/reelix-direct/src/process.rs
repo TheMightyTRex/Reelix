@@ -134,18 +134,31 @@ impl DirectService {
         stop: &CancellationToken,
         work: impl std::future::Future<Output = Result<()>>,
     ) -> Result<()> {
-        tokio::pin!(work);
-        let mut tick = tokio::time::interval(Duration::from_millis(250));
-        loop {
-            tokio::select! {
-                _ = stop.cancelled() => bail!("Server stopping"),
-                result = &mut work => return result,
-                _ = tick.tick() => {
-                    let state: String = sqlx::query_scalar("SELECT state FROM direct_downloads WHERE id=?")
-                        .bind(id).fetch_one(self.db.pool()).await?;
-                    if state != "running" { bail!("Cancelled"); }
+        // The cancel check runs beside the work, not in a select arm: an arm's body stops the work
+        // from being polled, so work paused in the middle of a query kept its pooled connection
+        // while the check waited for one. With the one-connection test database that waited for
+        // the 30 s pool timeout ("pool timed out while waiting for an open connection", DASH-894).
+        let watch = async {
+            let mut tick = tokio::time::interval(Duration::from_millis(250));
+            loop {
+                tick.tick().await;
+                let state: std::result::Result<String, sqlx::Error> =
+                    sqlx::query_scalar("SELECT state FROM direct_downloads WHERE id=?")
+                        .bind(id)
+                        .fetch_one(self.db.pool())
+                        .await;
+                match state {
+                    Ok(state) if state == "running" => {}
+                    Ok(_) => return Err::<(), anyhow::Error>(anyhow::anyhow!("Cancelled")),
+                    Err(e) => return Err(e.into()),
                 }
             }
+        };
+        tokio::pin!(work, watch);
+        tokio::select! {
+            _ = stop.cancelled() => bail!("Server stopping"),
+            result = &mut work => result,
+            result = &mut watch => result,
         }
     }
 }
