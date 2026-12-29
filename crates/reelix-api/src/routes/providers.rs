@@ -58,6 +58,7 @@ pub fn routes() -> Router<AppState> {
         .route("/indexers/stats", get(indexer_stats))
         .route("/indexers/search", get(indexer_search))
         .route("/indexers/categories", get(indexer_categories))
+        .route("/indexers/{id}/reset", post(indexer_reset))
         .route("/downloadclients/categories", get(clients_categories))
         .route("/downloadclients/{id}/categories", get(client_categories))
         .route("/mediaservers/plex/pin", post(plex_pin))
@@ -122,7 +123,7 @@ pub fn routes() -> Router<AppState> {
 #[openapi(
     paths(
         list, get_one, create, update, remove, schemas, test_unsaved, test_saved,
-        indexer_stats, indexer_search, indexer_categories, clients_categories, client_categories, plex_pin, plex_pin_status,
+        indexer_stats, indexer_reset, indexer_search, indexer_categories, clients_categories, client_categories, plex_pin, plex_pin_status,
         list_tags, create_tag, delete_tag, list_mappings, create_mapping, update_mapping, delete_mapping,
         get_metadata, put_metadata, test_metadata, get_indexer_settings, put_indexer_settings,
         sync_definitions, definitions_status, get_definitions_settings, put_definitions_settings,
@@ -304,6 +305,26 @@ pub async fn test_saved(
 
 // ---------------- indexers ----------------
 
+/// Clears one indexer's back-off at once and returns it (admin).
+#[utoipa::path(post, path = "/api/v1/indexers/{id}/reset", tag = "providers",
+    params(("id" = i64, Path, description = "Indexer id")),
+    security(("session" = []), ("api_key" = [])),
+    responses(
+        (status = 200, description = "The indexer with its new status", body = ProviderDto),
+        (status = 403, description = "Admin only", body = ApiErrorBody),
+        (status = 404, description = "Not found", body = ApiErrorBody),
+    ))]
+pub async fn indexer_reset(
+    State(state): State<AppState>,
+    user: CurrentUser,
+    ApiPath(id): ApiPath<i64>,
+) -> ApiResult<ApiJson<ProviderDto>> {
+    user.require(Permissions::ADMIN)?;
+    let s = svc(&state)?;
+    let row = s.reset_indexer(id).await?;
+    Ok(ApiJson(s.to_dto(&row)))
+}
+
 /// Per-indexer counters (since startup) and back-off state.
 #[utoipa::path(get, path = "/api/v1/indexers/stats", tag = "providers",
     security(("session" = []), ("api_key" = [])),
@@ -328,11 +349,7 @@ pub async fn indexer_stats(
                     grabs: st.grabs,
                     failures: st.failures,
                     avg_response_ms: st.avg_response_ms,
-                    status: IndexerStatusDto {
-                        failure_count: st.status.failure_count,
-                        disabled_until: st.status.disabled_until,
-                        last_failure_reason: st.status.last_failure_reason.clone(),
-                    },
+                    status: reelix_providers::indexer_status_dto(&st.status),
                 },
                 None => IndexerStatsDto {
                     indexer_id: r.id,

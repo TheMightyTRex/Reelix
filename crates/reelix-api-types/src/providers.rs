@@ -180,6 +180,28 @@ pub struct IndexerStatusDto {
     pub failure_count: u32,
     pub disabled_until: Option<DateTime<Utc>>,
     pub last_failure_reason: Option<String>,
+    /// `working`, `paused` (backing off after a failure) or `needs_attention` (the set-up must change).
+    #[serde(default)]
+    pub state: IndexerState,
+    /// Same time as `disabled_until`.
+    #[serde(default)]
+    pub paused_until: Option<DateTime<Utc>>,
+    /// `cookie_missing`, `login_redirect`, `rate_limit`, `network`, `no_results` or `other`.
+    #[serde(default)]
+    pub failure_kind: Option<String>,
+    /// The last failure in plain words.
+    #[serde(default)]
+    pub failure_message: Option<String>,
+}
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Default, Serialize, Deserialize)]
+#[cfg_attr(feature = "openapi", derive(utoipa::ToSchema))]
+#[serde(rename_all = "snake_case")]
+pub enum IndexerState {
+    #[default]
+    Working,
+    Paused,
+    NeedsAttention,
 }
 
 /// `GET /indexers/stats` row.

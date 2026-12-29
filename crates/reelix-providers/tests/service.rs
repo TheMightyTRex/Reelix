@@ -5,7 +5,7 @@ use std::sync::Arc;
 
 use reelix_api_types::HealthLevel;
 use reelix_api_types::providers::{
-    IndexerSettingsDto, MetadataSettingsDto, ProviderInput, ProviderKind, ProviderTestRequest, ProxyDto,
+    IndexerSettingsDto, IndexerState, MetadataSettingsDto, ProviderInput, ProviderKind, ProviderTestRequest, ProxyDto,
     SECRET_MASK,
 };
 use reelix_core::bus::EventBus;
@@ -797,4 +797,50 @@ async fn slskd_client_adds_its_indexer_once_with_the_secret_kept() {
     other.settings["host"] = json!("10.0.0.9");
     e.svc.create(ProviderKind::DownloadClient, &other).await.unwrap();
     assert_eq!(e.svc.list(ProviderKind::Indexer).await.unwrap().len(), 1);
+}
+
+#[tokio::test]
+async fn reset_and_settings_edits_clear_an_indexer_back_off() {
+    let e = env().await;
+    allow_private(&e.svc).await;
+    let server = MockServer::start().await;
+    Mock::given(method("GET"))
+        .respond_with(ResponseTemplate::new(500))
+        .mount(&server)
+        .await;
+    let row = e
+        .svc
+        .create(ProviderKind::Indexer, &indexer_input(&server.uri(), "Site"))
+        .await
+        .unwrap();
+    e.svc.search(&SearchQuery::basic("x"), None, true).await;
+    let st = e.svc.to_dto(&row).status.unwrap();
+    assert_eq!(st.state, IndexerState::Paused);
+    assert_eq!(st.paused_until, st.disabled_until);
+    assert_eq!(st.failure_kind.as_deref(), Some("network"));
+    assert!(st.failure_message.is_some());
+
+    // The reset route's call: back to working, and stored that way.
+    let row = e.svc.reset_indexer(row.id).await.unwrap();
+    let st = e.svc.to_dto(&row).status.unwrap();
+    assert_eq!(st.state, IndexerState::Working);
+    assert_eq!(st.failure_count, 0);
+    let failures: i64 = sqlx::query_scalar("SELECT failure_count FROM indexer_status WHERE provider_id = ?")
+        .bind(row.id)
+        .fetch_one(e.db.pool())
+        .await
+        .unwrap();
+    assert_eq!(failures, 0);
+    assert!(matches!(
+        e.svc.reset_indexer(9999).await,
+        Err(ProviderError::NotFound(_))
+    ));
+
+    // A settings change clears a new back-off too.
+    e.svc.search(&SearchQuery::basic("x"), None, true).await;
+    assert_eq!(e.svc.indexer_manager().status(row.id).unwrap().failure_count, 1);
+    let mut input = indexer_input(&server.uri(), "Site");
+    input.priority = 30;
+    e.svc.update(ProviderKind::Indexer, row.id, &input).await.unwrap();
+    assert_eq!(e.svc.indexer_manager().status(row.id).unwrap().failure_count, 0);
 }

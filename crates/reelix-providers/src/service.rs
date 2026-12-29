@@ -9,7 +9,7 @@ use std::time::Duration;
 use chrono::Utc;
 use reelix_api_types::providers::{
     CategoryNamesDto, ClientCategoriesDto, DefinitionLoadErrorDto, DefinitionSource, DefinitionsSettingsDto,
-    DefinitionsStatusDto, IndexerSettingsDto, IndexerStatusDto, MetadataSettingsDto, PlexPinDto,
+    DefinitionsStatusDto, IndexerSettingsDto, IndexerState, IndexerStatusDto, MetadataSettingsDto, PlexPinDto,
     PlexPinStatusDto, PlexServerDto, ProviderDto, ProviderInput, ProviderKind, ProviderSchemaDto,
     ProviderTestRequest, ProxyDto, TestCheckDto, TestResultDto,
 };
@@ -106,6 +106,29 @@ struct Cache {
     /// (upstream files, custom files, overridden upstream ids, loaded definitions).
     definition_counts: (usize, usize, usize, usize),
     definitions_settings: DefinitionsSettingsDto,
+}
+
+/// The status of an indexer for the API: state, pause and the last failure in plain words.
+pub fn indexer_status_dto(s: &IndexerStatus) -> IndexerStatusDto {
+    use reelix_indexers::manager::FailureKind;
+    let paused_until = s.disabled_until.filter(|d| *d > Utc::now());
+    let kind = s.last_failure_reason.as_deref().map(FailureKind::classify);
+    let state = if s.failure_count > 0 && kind.is_some_and(FailureKind::needs_attention) {
+        IndexerState::NeedsAttention
+    } else if paused_until.is_some() {
+        IndexerState::Paused
+    } else {
+        IndexerState::Working
+    };
+    IndexerStatusDto {
+        failure_count: s.failure_count,
+        disabled_until: paused_until,
+        last_failure_reason: s.last_failure_reason.clone(),
+        state,
+        paused_until,
+        failure_kind: kind.map(|k| serde_json::to_value(k).ok().and_then(|v| v.as_str().map(String::from)).unwrap_or_default()),
+        failure_message: kind.map(|k| k.message().to_owned()),
+    }
 }
 
 /// Owns every configured provider and its live instance.
@@ -443,11 +466,7 @@ impl ProviderService {
         let status = (row.kind == ProviderKind::Indexer)
             .then(|| self.manager.status(row.id))
             .flatten()
-            .map(|s| IndexerStatusDto {
-                failure_count: s.failure_count,
-                disabled_until: s.disabled_until.filter(|d| *d > Utc::now()),
-                last_failure_reason: s.last_failure_reason,
-            });
+            .map(|s| indexer_status_dto(&s));
         let error = read(&self.cache)
             .errors
             .get(&row.kind)
@@ -889,8 +908,14 @@ impl ProviderService {
                     }
                     match self.build_indexer(row) {
                         Ok(inst) => {
-                            self.manager
-                                .register(row.id, &row.name, inst.clone(), Self::rate_limit(row));
+                            let limit = Self::rate_limit(row);
+                            if old.get(&row.id).is_some_and(|(r, _)| r == row) {
+                                // Rebuilt but not edited (definitions reloaded): keep its health.
+                                self.manager.register(row.id, &row.name, inst.clone(), limit);
+                            } else {
+                                // New or edited: start clean, so earlier wrong settings do not hold it back.
+                                self.manager.replace(row.id, &row.name, inst.clone(), limit);
+                            }
                             built.push((row.clone(), inst));
                         }
                         Err(e) => {
@@ -1123,6 +1148,15 @@ impl ProviderService {
             return Ok(failed("address", m));
         }
         Ok(self.run_test(&row).await)
+    }
+
+    /// Clears the back-off of one indexer at once and returns it as saved.
+    pub async fn reset_indexer(&self, id: i64) -> Result<ProviderRow> {
+        let row = self.require(ProviderKind::Indexer, id).await?;
+        self.manager.reset(id);
+        self.persist_indexer_status().await;
+        self.publish(ProviderKind::Indexer.as_str(), "updated", id);
+        Ok(row)
     }
 
     /// Tests a saved instance. For enabled indexers this also clears/records back-off.

@@ -782,7 +782,7 @@ The job runner is a fixed worker pool with **per-kind concurrency limits** (for 
 | Files | `GET /moviefiles`, `GET /episodefiles`, `DELETE …`, `GET /rename/preview`, `POST /rename` |
 | Manual Import | `GET /manualimport?folder=`, `POST /manualimport` |
 | Releases | `GET /releases?movieId=|episodeId=` (interactive search), `POST /releases/grab` |
-| Indexers | CRUD `/indexers`, `GET /indexers/schema`, `POST /indexers/{id}/test`, `GET /indexers/stats`, `GET /indexers/search?q=&cat=` |
+| Indexers | CRUD `/indexers`, `GET /indexers/schema`, `POST /indexers/{id}/test`, `POST /indexers/{id}/reset` (admin; clears the back-off and returns the indexer), `GET /indexers/stats`, `GET /indexers/search?q=&cat=` |
 | Download Clients | CRUD `/downloadclients`, `/downloadclients/schema`, `/test` |
 | Queue | `GET /queue`, `DELETE /queue/{id}?blocklist=&removeFromClient=`, `POST /queue/{id}/import` |
 | History / Blocklist | `GET /history`, `GET/DELETE /blocklist` |
