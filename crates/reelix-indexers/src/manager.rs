@@ -74,11 +74,17 @@ impl FailureKind {
         let r = reason.to_ascii_lowercase();
         if r.contains("cookie is required") {
             Self::CookieMissing
-        } else if r.contains("redirected to login") || r.contains("not logged in") || r.contains("authentication failed") {
+        } else if r.contains("redirected to login")
+            || r.contains("not logged in")
+            || r.contains("authentication failed")
+        {
             Self::LoginRedirect
         } else if r.contains("request limit") || r.contains("rate limited") || r.contains("http 429") {
             Self::RateLimit
-        } else if r.contains("http request failed") || r.contains("timed out") || r.contains("indexer returned http") {
+        } else if r.contains("http request failed")
+            || r.contains("timed out")
+            || r.contains("indexer returned http")
+        {
             Self::Network
         } else if r.contains("no results") {
             Self::NoResults
@@ -91,7 +97,9 @@ impl FailureKind {
     pub fn message(self) -> &'static str {
         match self {
             Self::CookieMissing => "The cookie is missing.",
-            Self::LoginRedirect => "The site sent Reelix to its sign-in page, so the login or cookie is not accepted.",
+            Self::LoginRedirect => {
+                "The site sent Reelix to its sign-in page, so the login or cookie is not accepted."
+            }
             Self::RateLimit => "The site said there were too many requests.",
             Self::Network => "Reelix could not reach the site.",
             Self::NoResults => "The site answered but gave no results.",

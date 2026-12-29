@@ -5,8 +5,8 @@ use std::sync::Arc;
 
 use reelix_api_types::HealthLevel;
 use reelix_api_types::providers::{
-    IndexerSettingsDto, IndexerState, MetadataSettingsDto, ProviderInput, ProviderKind, ProviderTestRequest, ProxyDto,
-    SECRET_MASK,
+    IndexerSettingsDto, IndexerState, MetadataSettingsDto, ProviderInput, ProviderKind, ProviderTestRequest,
+    ProxyDto, SECRET_MASK,
 };
 use reelix_core::bus::EventBus;
 use reelix_db::Db;

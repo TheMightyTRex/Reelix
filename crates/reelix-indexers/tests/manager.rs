@@ -311,9 +311,18 @@ async fn a_passing_test_lifts_a_back_off_set_by_a_failed_one() {
 #[test]
 fn failure_reasons_are_grouped_in_plain_words() {
     let k = FailureKind::classify;
-    assert_eq!(k(&IndexerError::Config("a cookie is required".into()).to_string()), FailureKind::CookieMissing);
-    assert_eq!(k(&IndexerError::Auth("redirected to login page".into()).to_string()), FailureKind::LoginRedirect);
-    assert_eq!(k(&IndexerError::RequestLimit { retry_after: None }.to_string()), FailureKind::RateLimit);
+    assert_eq!(
+        k(&IndexerError::Config("a cookie is required".into()).to_string()),
+        FailureKind::CookieMissing
+    );
+    assert_eq!(
+        k(&IndexerError::Auth("redirected to login page".into()).to_string()),
+        FailureKind::LoginRedirect
+    );
+    assert_eq!(
+        k(&IndexerError::RequestLimit { retry_after: None }.to_string()),
+        FailureKind::RateLimit
+    );
     assert_eq!(k(&IndexerError::Timeout.to_string()), FailureKind::Network);
     assert_eq!(k("something else"), FailureKind::Other);
     assert!(FailureKind::CookieMissing.needs_attention());

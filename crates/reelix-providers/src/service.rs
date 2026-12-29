@@ -9,8 +9,8 @@ use std::time::Duration;
 use chrono::Utc;
 use reelix_api_types::providers::{
     CategoryNamesDto, ClientCategoriesDto, DefinitionLoadErrorDto, DefinitionSource, DefinitionsSettingsDto,
-    DefinitionsStatusDto, IndexerSettingsDto, IndexerState, IndexerStatusDto, MetadataSettingsDto, PlexPinDto,
-    PlexPinStatusDto, PlexServerDto, ProviderDto, ProviderInput, ProviderKind, ProviderSchemaDto,
+    DefinitionsStatusDto, IndexerSettingsDto, IndexerState, IndexerStatusDto, MetadataSettingsDto,
+    PlexPinDto, PlexPinStatusDto, PlexServerDto, ProviderDto, ProviderInput, ProviderKind, ProviderSchemaDto,
     ProviderTestRequest, ProxyDto, TestCheckDto, TestResultDto,
 };
 use reelix_api_types::{HealthCheck, HealthLevel};
@@ -126,7 +126,12 @@ pub fn indexer_status_dto(s: &IndexerStatus) -> IndexerStatusDto {
         last_failure_reason: s.last_failure_reason.clone(),
         state,
         paused_until,
-        failure_kind: kind.map(|k| serde_json::to_value(k).ok().and_then(|v| v.as_str().map(String::from)).unwrap_or_default()),
+        failure_kind: kind.map(|k| {
+            serde_json::to_value(k)
+                .ok()
+                .and_then(|v| v.as_str().map(String::from))
+                .unwrap_or_default()
+        }),
         failure_message: kind.map(|k| k.message().to_owned()),
     }
 }

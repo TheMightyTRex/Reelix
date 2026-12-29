@@ -18,7 +18,6 @@ pub use error::{ProviderError, Result};
 pub use model::{ProviderRow, RemotePathMapping, Tag, apply_mappings};
 pub use reelix_api_types::providers::ProviderKind;
 pub use service::{
-    indexer_status_dto,
     DEFINITIONS_SETTINGS_KEY, DefinitionsSyncOutcome, INDEXER_SETTINGS_KEY, METADATA_SETTINGS_KEY,
-    ProviderOptions, ProviderService, public_http_client,
+    ProviderOptions, ProviderService, indexer_status_dto, public_http_client,
 };
