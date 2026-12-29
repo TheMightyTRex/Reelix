@@ -56,6 +56,63 @@ pub struct IndexerStatus {
     pub last_failure_reason: Option<String>,
 }
 
+/// Why an indexer last failed, in groups a person can act on.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(rename_all = "snake_case")]
+pub enum FailureKind {
+    CookieMissing,
+    LoginRedirect,
+    RateLimit,
+    Network,
+    NoResults,
+    Other,
+}
+
+impl FailureKind {
+    /// Groups a stored failure reason (the text of an [`IndexerError`]).
+    pub fn classify(reason: &str) -> Self {
+        let r = reason.to_ascii_lowercase();
+        if r.contains("cookie is required") {
+            Self::CookieMissing
+        } else if r.contains("redirected to login")
+            || r.contains("not logged in")
+            || r.contains("authentication failed")
+        {
+            Self::LoginRedirect
+        } else if r.contains("request limit") || r.contains("rate limited") || r.contains("http 429") {
+            Self::RateLimit
+        } else if r.contains("http request failed")
+            || r.contains("timed out")
+            || r.contains("indexer returned http")
+        {
+            Self::Network
+        } else if r.contains("no results") {
+            Self::NoResults
+        } else {
+            Self::Other
+        }
+    }
+
+    /// A sentence in plain words.
+    pub fn message(self) -> &'static str {
+        match self {
+            Self::CookieMissing => "The cookie is missing.",
+            Self::LoginRedirect => {
+                "The site sent Reelix to its sign-in page, so the login or cookie is not accepted."
+            }
+            Self::RateLimit => "The site said there were too many requests.",
+            Self::Network => "Reelix could not reach the site.",
+            Self::NoResults => "The site answered but gave no results.",
+            Self::Other => "The site gave an error Reelix did not expect.",
+        }
+    }
+
+    /// True when waiting will not help: the set-up has to change.
+    pub fn needs_attention(self) -> bool {
+        matches!(self, Self::CookieMissing | Self::LoginRedirect)
+    }
+}
+
 /// Counters snapshot for one indexer.
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
 pub struct IndexerStats {
@@ -206,11 +263,26 @@ impl IndexerManager {
         self.entry(id).is_some_and(|e| self.disabled_until(&e).is_none())
     }
 
+    /// Adds or replaces an instance after its settings changed (or it is new): unlike
+    /// [`Self::register`], the old failures and back-off are dropped, so a site is never left
+    /// paused by its own earlier empty or wrong set-up.
+    pub fn replace(&self, id: i64, name: &str, indexer: Arc<dyn Indexer>, limit: RateLimit) {
+        self.register(id, name, indexer, limit);
+        self.reenable(id);
+    }
+
     /// Clears the back-off immediately (manual re-enable / successful health check).
     pub fn reenable(&self, id: i64) {
         if let Some(e) = self.entry(id) {
             *lock(&e.status) = IndexerStatus::default();
         }
+    }
+
+    /// [`Self::reenable`] for the reset route: returns the new state, or None when not registered.
+    pub fn reset(&self, id: i64) -> Option<IndexerStatus> {
+        self.entry(id)?;
+        self.reenable(id);
+        self.status(id)
     }
 
     pub fn stats(&self) -> Vec<IndexerStats> {

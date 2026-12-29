@@ -5,7 +5,7 @@ use std::time::Duration;
 use async_trait::async_trait;
 use chrono::{DateTime, TimeZone, Utc};
 use reelix_core::Protocol;
-use reelix_indexers::manager::backoff_for;
+use reelix_indexers::manager::{FailureKind, backoff_for};
 use reelix_indexers::{
     Indexer, IndexerCapabilities, IndexerError, IndexerManager, IndexerStatus, RateLimit, ReleaseInfo,
     SearchQuery,
@@ -267,4 +267,65 @@ async fn grabs_and_rss_are_counted() {
     ));
     assert_eq!(m.ids(), [1]);
     assert!(m.unregister(1) && m.get(1).is_none());
+}
+
+#[tokio::test]
+async fn replace_and_reset_clear_the_back_off() {
+    let (_now, m) = clock();
+    let fake = Fake::new(1, Mode::Fail);
+    m.register(1, "a", fake.clone(), RateLimit::default());
+    let q = SearchQuery::basic("x");
+    let t = Duration::from_secs(5);
+    m.search(&[1], &q, t).await;
+    assert!(!m.is_available(1));
+
+    // Saving new settings starts clean; a plain register keeps the health.
+    m.register(1, "a", fake.clone(), RateLimit::default());
+    assert!(!m.is_available(1));
+    m.replace(1, "a", fake.clone(), RateLimit::default());
+    assert!(m.is_available(1));
+    assert_eq!(m.status(1).unwrap(), IndexerStatus::default());
+
+    // The reset route clears it at once and reports the new state.
+    m.search(&[1], &q, t).await;
+    assert!(!m.is_available(1));
+    assert_eq!(m.reset(1), Some(IndexerStatus::default()));
+    assert!(m.is_available(1));
+    assert_eq!(m.reset(99), None);
+}
+
+#[tokio::test]
+async fn a_passing_test_lifts_a_back_off_set_by_a_failed_one() {
+    let (_now, m) = clock();
+    let fake = Fake::new(1, Mode::Fail);
+    m.register(1, "a", fake.clone(), RateLimit::default());
+    let t = Duration::from_secs(5);
+    assert!(m.test(1, t).await.is_err());
+    assert!(!m.is_available(1));
+    fake.set(Mode::Ok);
+    m.test(1, t).await.unwrap();
+    assert!(m.is_available(1));
+    assert_eq!(m.status(1).unwrap().failure_count, 0);
+}
+
+#[test]
+fn failure_reasons_are_grouped_in_plain_words() {
+    let k = FailureKind::classify;
+    assert_eq!(
+        k(&IndexerError::Config("a cookie is required".into()).to_string()),
+        FailureKind::CookieMissing
+    );
+    assert_eq!(
+        k(&IndexerError::Auth("redirected to login page".into()).to_string()),
+        FailureKind::LoginRedirect
+    );
+    assert_eq!(
+        k(&IndexerError::RequestLimit { retry_after: None }.to_string()),
+        FailureKind::RateLimit
+    );
+    assert_eq!(k(&IndexerError::Timeout.to_string()), FailureKind::Network);
+    assert_eq!(k("something else"), FailureKind::Other);
+    assert!(FailureKind::CookieMissing.needs_attention());
+    assert!(!FailureKind::Network.needs_attention());
+    assert_eq!(FailureKind::CookieMissing.message(), "The cookie is missing.");
 }
